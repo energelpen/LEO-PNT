@@ -207,8 +207,9 @@ def sim_cmd(
     from leo_pnt.sim.scenario import load_scenario
 
     cfg = load_scenario(scenario)
-    if cfg.estimator.type != "batch":
-        raise typer.BadParameter(f"estimator {cfg.estimator.type!r} not available yet")
+    if cfg.estimator.type in ("ekf", "rts"):
+        _sim_ekf(cfg, scenario, runs, save, root)
+        return
     from leo_pnt.sim.runner import run_static_batch
 
     res = run_static_batch(cfg, root, runs)
@@ -741,6 +742,72 @@ def fix_cmd(
             out,
         )
         typer.echo(f"saved -> {d}")
+
+
+def _sim_ekf(cfg: Any, scenario: Path, runs: int | None, save: str | None, root: Path) -> None:
+    import json
+
+    import numpy as np
+
+    from leo_pnt.sim.ekf_runner import run_ekf_mc
+
+    res = run_ekf_mc(cfg, root, runs)
+    typer.echo(json.dumps(res.metrics, indent=2, default=float))
+    if not save:
+        return
+    from leo_pnt.analysis.plots import consistency_plot, error_sigma_plot
+    from leo_pnt.apps.results import run_dir, write_run
+
+    d = run_dir(save, root / "results")
+    write_run(
+        d,
+        "SIMULATED",
+        {
+            "command": "leo-pnt sim",
+            "scenario_file": _posix(scenario),
+            "runs": runs,
+            "scenario": cfg.model_dump(mode="json"),
+        },
+        res.metrics,
+    )
+    band = res.metrics["nees"]["band_95"]
+    consistency_plot(
+        res.t_s,
+        {"EKF": res.nees_ekf.mean(axis=0), "RTS": res.nees_rts.mean(axis=0)},
+        (band[0], band[1]),
+        res.nees_dof,
+        d / "nees.png",
+        f"{cfg.name}: NEES over {res.nees_ekf.shape[0]} runs",
+        "SIMULATED",
+    )
+    brms = res.metrics["final_rms_enu_m"]["batch_ls"]
+    error_sigma_plot(
+        res.t_s,
+        res.err_enu_ekf,
+        res.sig_enu_ekf,
+        d / "ekf_error_sigma.png",
+        f"{cfg.name}: EKF",
+        "SIMULATED",
+        brms,
+    )
+    error_sigma_plot(
+        res.t_s,
+        res.err_enu_rts,
+        res.sig_enu_rts,
+        d / "rts_error_sigma.png",
+        f"{cfg.name}: RTS",
+        "SIMULATED",
+        brms,
+    )
+    np.savez_compressed(
+        d / "mc_arrays.npz",
+        t_s=res.t_s,
+        nees_ekf=res.nees_ekf,
+        nees_rts=res.nees_rts,
+        nis=res.nis,
+        nis_dof=res.nis_dof,
+    )
+    typer.echo(f"saved -> {d}")
 
 
 def _posix(p: Path | None) -> str | None:
