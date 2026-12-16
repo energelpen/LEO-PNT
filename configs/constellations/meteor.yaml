@@ -1,0 +1,34 @@
+# Meteor-M N2-3 / N2-4 LRPT (VHF). Values below were checked on verified_on against the listed sources.
+# Anything not checked is listed under `unverified` and must not be relied on.
+name: meteor
+band: VHF
+downlink:
+  low_hz: 137.0e+6
+  high_hz: 138.0e+6
+modulation: LRPT, QPSK (carrier recovered with the 4th power; images are not decoded)
+observables: [DOPPLER, DOPPLER_RATE]
+tle:
+  provider: celestrak
+  group: weather
+  name_prefix: METEOR-M2
+# CelesTrak GROUP=weather on 2026-12-16 listed METEOR-M 2, METEOR-M2 2, METEOR-M2 3 and
+# METEOR-M2 4. Only N2-3 and N2-4 are used (brief Section 2); fixture:
+# tests/fixtures/meteor_2026-12-16.tle.
+satellites:
+  METEOR-M2 3: {carrier_hz: 137.9e+6}
+  METEOR-M2 4: {carrier_hz: 137.1e+6}
+symbol_rate: 72.0e+3
+rolloff: 0.6
+sources:
+  - title: CelesTrak GP data, GROUP=weather (TLE)
+    url: https://celestrak.org/NORAD/elements/gp.php?GROUP=weather&FORMAT=tle
+    note: object list, fetched 2026-12-16
+  - title: docs/LEO_PNT_BRIEF.md Section 2 (Meteor-M N2-3 / N2-4, 137.1 / 137.9 MHz, LRPT QPSK)
+verified_on: 2026-12-16
+unverified:
+  - which satellite uses 137.1 and which 137.9 MHz (the operator switches frequencies; set from a real recording)
+  - symbol rate 72 ksym/s and RRC roll-off 0.6 (common LRPT receiver settings, not checked against an operator source)
+  - whether each satellite is currently transmitting LRPT
+  - polarization (RHCP assumed)
+notes: >
+  Only the carrier is measured. Receive-only; no image or telemetry content is decoded or stored.
