@@ -764,6 +764,58 @@ def report_cmd(
         typer.echo(f"week {w}: {len(figs)} figures" + (f"; skipped: {'; '.join(notes)}" if notes else ""))
 
 
+@app.command("meteor-study")
+def meteor_study_cmd(
+    tle_file: Path = typer.Option(Path("tests/fixtures/meteor_2026-12-16.tle")),
+    site: Path = typer.Option(Path("configs/site.yaml")),
+    start: str = typer.Option("2026-12-16T00:00:00Z", help="Search start for the best pass (ISO UTC)."),
+    pattern: Path = typer.Option(Path("results/2026-12-16_week03_antenna_qfh_137/pattern")),
+    link: Path = typer.Option(Path("configs/link/meteor_lrpt.yaml")),
+    eirp_offsets: str = typer.Option("0,-10,-20,-25,-30", help="Comma-separated EIRP offsets [dB]."),
+    save: str | None = typer.Option(None),
+    root: Path = typer.Option(Path(".")),
+) -> None:
+    """Meteor LRPT carrier tracking on synthetic QPSK vs C/N0 (SIMULATED)."""
+
+    import yaml
+
+    from leo_pnt.orbits.tle import load_tle_file
+    from leo_pnt.sim.meteor_study import run_study
+
+    con = yaml.safe_load((root / "configs/constellations/meteor.yaml").read_text(encoding="utf-8"))
+    carriers = {k: float(v["carrier_hz"]) for k, v in con["satellites"].items()}
+    offs = [float(x) for x in eirp_offsets.split(",")]
+    out = run_study(
+        load_tle_file(tle_file),
+        load_site(site).geodetic(),
+        TimeTag.from_iso(start),
+        pattern,
+        link,
+        carriers,
+        offs,
+    )
+    for c in out["cases"]:
+        typer.echo(
+            f"{c['sat_id']} EIRP{c['eirp_offset_db']:+.0f} dB  C/N0 {c['true_cn0_dbhz_mean']:.1f} dB-Hz  "
+            f"lock {c['lock_fraction']:.2f}  err {c['doppler_err_rms_hz']}  sigma {c['median_sigma_freq_hz']}"
+        )
+    if save:
+        from leo_pnt.apps.results import run_dir, write_run
+
+        d = run_dir(save, root / "results")
+        cfg = {
+            "command": "leo-pnt meteor-study",
+            "tle_file": _posix(tle_file),
+            "pattern": _posix(pattern),
+            "link": _posix(link),
+            "carriers_hz": carriers,
+            "eirp_offsets_db": offs,
+            "start": start,
+        }
+        write_run(d, "SIMULATED", cfg, out)
+        typer.echo(f"saved -> {d}")
+
+
 def _sim_ekf(cfg: Any, scenario: Path, runs: int | None, save: str | None, root: Path) -> None:
     import json
 
