@@ -45,7 +45,7 @@ Status:
 - Walker stays within 50 km of Orekit over 1 day. This test is skipped if Orekit or its data
   are missing.
 
-Full suite: see the PR. `ruff check .`, `ruff format --check` and `mypy leo_pnt` (strict) are clean.
+Full suite: 124 passed, 1 skipped (network). `ruff check .`, `ruff format --check` and `mypy leo_pnt` (strict) are clean.
 
 ## Results (all SIMULATED)
 
