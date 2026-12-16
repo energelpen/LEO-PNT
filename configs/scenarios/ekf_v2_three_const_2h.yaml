@@ -1,0 +1,59 @@
+# Week 8: Orbcomm + Meteor + Iridium, 2 h, EKF v2.
+# Truth (SIMULATED) as in Week 6 variant d. Iridium per-burst Doppler sigma 10 Hz (1.85 m/s) is an
+# ASSUMPTION (gr-iridium frequency accuracy not yet measured); Iridium is on its own L-band SDR.
+name: ekf_v2_three_const_2h
+start_utc: "2026-12-16T06:00:00Z"
+duration_s: 7200
+rate_hz: 0.1
+site: configs/site.yaml
+groups:
+  - name: orbcomm
+    tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+    carrier_hz: 137.5e+6
+    kinds: [DOPPLER]
+    sigma: {DOPPLER: 0.5}
+    frontend: vhf0
+    min_elevation_deg: 10
+    sat_freq_offset_sigma: 2.0e-8
+  - name: meteor_m23
+    tle_file: tests/fixtures/meteor_2026-12-16.tle
+    name_prefix: METEOR-M2 3
+    carrier_hz: 137.9e+6
+    kinds: [DOPPLER]
+    sigma: {DOPPLER: 0.5}
+    frontend: vhf0
+    min_elevation_deg: 10
+    sat_freq_offset_sigma: 2.0e-8
+  - name: meteor_m24
+    tle_file: tests/fixtures/meteor_2026-12-16.tle
+    name_prefix: METEOR-M2 4
+    carrier_hz: 137.1e+6
+    kinds: [DOPPLER]
+    sigma: {DOPPLER: 0.5}
+    frontend: vhf0
+    min_elevation_deg: 10
+    sat_freq_offset_sigma: 2.0e-8
+  - name: iridium
+    tle_file: tests/fixtures/iridium_2026-12-16.tle
+    carrier_hz: 1621.25e+6
+    kinds: [DOPPLER]
+    sigma: {DOPPLER: 10.0}
+    frontend: lband0
+    min_elevation_deg: 10
+    sat_freq_offset_sigma: 2.0e-8
+truth_errors:
+  orbit_error: true
+  tle_age_days: 1.0
+  iono: true
+  iono_scale_sigma: 0.3
+estimator:
+  type: ekf
+  init_horizontal_sigma_m: 1000
+  oscillator: TCXO
+  nis_gate_p: 0.0
+  orbit_states: true
+  iono_correction: true
+  iono_scale_state: true
+monte_carlo:
+  runs: 10
+  seed: 7

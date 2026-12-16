@@ -840,6 +840,144 @@ def _week7_sky(c: _Ctx) -> None:
     c.save(fig, "w7_visibility.png", "How many VHF satellites are in view: Meteor fills some Orbcomm gaps.")
 
 
+# ----------------------------------------------------------------------------- week 8
+def week8(c: _Ctx) -> None:
+    runs = {
+        "no fault, FDE": "week08_ekf_v2_om_fde_nofault",
+        "mid-pass step, FDE": "week08_ekf_v2_om_fde_step",
+        "mid-pass step, no FDE": "week08_ekf_v2_om_nofde_step",
+        "whole-pass step, FDE": "week08_ekf_v2_om_fde_step_wholepass",
+        "slow ramp, FDE": "week08_ekf_v2_om_fde_ramp",
+    }
+    ms = c.metrics_map(runs)
+    if ms:
+        names = list(ms)
+        x = np.arange(len(names))
+        fig, axs = plt.subplots(1, 3, figsize=(14, 4))
+        peak = [
+            v["fault_window_peak_horizontal_error_m"]["mean"]
+            if v.get("fault_window_peak_horizontal_error_m")
+            else np.nan
+            for v in ms.values()
+        ]
+        axs[0].bar(x, peak, color="tab:red")
+        axs[0].set_ylabel("Peak horizontal error in fault window [m] (mean of runs)")
+        _title(axs[0], "Effect of the fault on the position", "SIMULATED")
+        det = [
+            (v["integrity"] or {}).get("detection_and_exclusion_rate") if v.get("integrity") else None
+            for v in ms.values()
+        ]
+        fex = [
+            (v["integrity"] or {}).get("false_exclusion_rate_fault_free_epochs")
+            if v.get("integrity")
+            else None
+            for v in ms.values()
+        ]
+        axs[1].bar(x - 0.2, [np.nan if d is None else d for d in det], 0.4, label="fault epochs excluded")
+        axs[1].bar(
+            x + 0.2,
+            [np.nan if d is None else d for d in fex],
+            0.4,
+            label="false exclusions (fault-free epochs)",
+        )
+        axs[1].set_ylim(0, 1)
+        axs[1].legend(fontsize=7)
+        _title(axs[1], "Fault detection and exclusion", "SIMULATED")
+        hpl = [
+            (v["integrity"] or {}).get("hpl_m", {}).get("median") if v.get("integrity") else None
+            for v in ms.values()
+        ]
+        mi = [
+            (v["integrity"] or {}).get("misleading_information_rate") if v.get("integrity") else None
+            for v in ms.values()
+        ]
+        axs[2].bar(x, [np.nan if h is None else h for h in hpl], color="tab:green")
+        for i, r in enumerate(mi):
+            if r is not None:
+                axs[2].text(i, (hpl[i] or 0) * 1.02, f"MI {100 * r:.2f}%", ha="center", fontsize=7)
+        axs[2].set_ylabel("Median horizontal protection level [m]")
+        _title(axs[2], "Protection level (MI = error > HPL)", "SIMULATED")
+        for ax in axs:
+            ax.set_xticks(x, names, fontsize=7, rotation=20)
+            ax.grid(True, axis="y", alpha=0.3)
+        c.save(
+            fig,
+            "w8_integrity.png",
+            "Integrity runs: fault effect, detection/exclusion and protection levels.",
+        )
+    ref = c.metrics_map(
+        {"Orbcomm + Meteor": "week08_ekf_v2_om_2h", "+ Iridium": "week08_ekf_v2_three_const_2h"}
+    )
+    if ref:
+        fig, ax = plt.subplots(figsize=(7, 4))
+        x = np.arange(len(ref))
+        ax.bar(
+            x - 0.2,
+            [v["final_horizontal_error_m"]["ekf"]["rms"] for v in ref.values()],
+            0.4,
+            label="MC horizontal RMS",
+        )
+        ax.bar(
+            x + 0.2,
+            [float(np.hypot(*v["final_mean_sigma_enu_m"]["ekf"][:2])) for v in ref.values()],
+            0.4,
+            label="filter horizontal σ",
+        )
+        for i, v in enumerate(ref.values()):
+            top = max(
+                v["final_horizontal_error_m"]["ekf"]["rms"],
+                float(np.hypot(*v["final_mean_sigma_enu_m"]["ekf"][:2])),
+            )
+            ax.text(
+                i, top * 1.03, f"NEES/n {v['nees']['ekf_time_avg_over_dof']:.2f}", ha="center", fontsize=8
+            )
+        ax.set_xticks(x, list(ref))
+        ax.set_ylabel("Horizontal [m]")
+        ax.legend(fontsize=7)
+        ax.grid(True, axis="y", alpha=0.3)
+        _title(ax, "Three-constellation fusion after 2 h (10 runs)", "SIMULATED")
+        c.save(fig, "w8_three_const.png", "Adding Iridium to Orbcomm + Meteor (2 h, same truth error model).")
+    c.copy(
+        "week08_ekf_v2_three_const_2h",
+        "ekf_error_sigma.png",
+        "w8_error_sigma_three_const.png",
+        "Orbcomm + Meteor + Iridium: RMS error vs filter σ over time.",
+    )
+    _week8_sky(c)
+
+
+def _week8_sky(c: _Ctx) -> None:
+    from leo_pnt.channel.geometry import look_angles
+    from leo_pnt.core.config import load_site
+    from leo_pnt.core.time import TimeTag, UtcGrid
+    from leo_pnt.orbits.sgp4_prop import propagate_itrs
+    from leo_pnt.orbits.tle import load_tle_file
+
+    lab = "SIMULATED: SGP4 prediction from real published TLEs, Greenwich test site"
+    fx = c.root / "tests/fixtures"
+    vhf = load_tle_file(fx / "orbcomm_2026-12-16.tle") + load_tle_file(fx / "meteor_2026-12-16.tle")
+    iri = load_tle_file(fx / "iridium_2026-12-16.tle")
+    site = load_site(c.root / "configs/site.yaml").geodetic()
+    grid = UtcGrid.build(TimeTag.from_iso("2026-12-16T06:00:00Z"), 2 * 3600.0, 10.0)
+    t = grid.offsets_s() / 3600
+    counts = []
+    for recs in (vhf, iri):
+        p = propagate_itrs(recs, grid)
+        el = np.degrees(look_angles(p.pos_m, p.vel_mps, site).elevation_rad)
+        counts.append(np.sum(el >= 10, axis=0))
+    fig, ax = plt.subplots(figsize=(8, 3.5))
+    ax.fill_between(
+        t, counts[0] + counts[1], step="mid", alpha=0.35, color="tab:purple", label="VHF + Iridium"
+    )
+    ax.step(t, counts[0], where="mid", color="tab:blue", lw=1.2, label="Orbcomm + Meteor (VHF)")
+    ax.set_xlabel("Hours after 06:00 UTC")
+    ax.set_ylabel("Satellites above 10°")
+    ax.grid(True, alpha=0.3)
+    ax.legend(fontsize=8)
+    _title(ax, "Visible satellites over the 2 h three-constellation scenario", lab)
+    c.save(fig, "w8_visibility.png", "Iridium NEXT keeps several satellites in view between VHF passes.")
+
+
 WEEKS: dict[int, Callable[[_Ctx], None]] = {
     1: week1,
     2: week2,
@@ -848,6 +986,7 @@ WEEKS: dict[int, Callable[[_Ctx], None]] = {
     5: week5,
     6: week6,
     7: week7,
+    8: week8,
 }
 
 

@@ -17,6 +17,7 @@ be tested against chi-square bounds (Bar-Shalom, Li & Kirubarajan, 2001, Sec. 5.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -121,6 +122,73 @@ def _band(total_dof: F64, n: int, p: float = 0.95) -> tuple[F64, F64]:
     return lo, hi
 
 
+def _integrity_metrics(
+    err_enu: F64,
+    hpl: F64,
+    excluded: list[list[list[str]]],
+    ti: NDArray[np.int64],
+    fault_sats: dict[int, set[str]],
+    est: Any,
+    faults: list[dict[str, Any]],
+    t_s: F64,
+) -> dict[str, Any]:
+    """FDE and protection-level statistics over all runs and epochs."""
+    herr = np.hypot(err_enu[..., 0], err_enu[..., 1])  # (runs, n_ep)
+    faulty = np.array([int(k) in fault_sats for k in ti])
+    det = []
+    false_ex = []
+    first_det: list[float] = []
+    for run_ex in excluded:
+        hit = None
+        for j, k in enumerate(ti):
+            ex = set(run_ex[j])
+            if faulty[j]:
+                ok_j = fault_sats[int(k)] <= ex
+                det.append(ok_j)
+                if ok_j and hit is None:
+                    hit = float(t_s[j] - t_s[np.argmax(faulty)])
+            else:
+                false_ex.append(bool(ex))
+        if faulty.any():
+            first_det.append(hit if hit is not None else math.nan)
+    ok = np.isfinite(hpl)
+    mi = (herr > hpl) & ok
+    out: dict[str, Any] = {
+        "fde_p_fa": est.fde_p_fa,
+        "pl_p_md": est.pl_p_md,
+        "pl_p_ff": est.pl_p_ff,
+        "faults": faults,
+        "fault_epochs_per_run": int(faulty.sum()),
+        "detection_and_exclusion_rate": float(np.mean(det)) if det else None,
+        "runs_with_fault_detected": float(np.mean(np.isfinite(first_det))) if first_det else None,
+        "first_detection_delay_s_median": float(np.nanmedian(first_det))
+        if first_det and np.isfinite(first_det).any()
+        else None,
+        "false_exclusion_rate_fault_free_epochs": float(np.mean(false_ex)) if false_ex else None,
+        "hpl_m": {
+            "median": float(np.median(hpl[ok])) if ok.any() else None,
+            "p95": float(np.percentile(hpl[ok], 95)) if ok.any() else None,
+            "final_median": float(np.nanmedian(hpl[:, -1])),
+        },
+        "misleading_information_rate": float(mi.sum()) / max(int(ok.sum()), 1),
+        "misleading_information_rate_fault_epochs": float(mi[:, faulty].sum())
+        / max(int(ok[:, faulty].sum()), 1)
+        if faulty.any()
+        else None,
+        "hpl_over_error_median": float(np.median(hpl[ok] / np.maximum(herr[ok], 1e-9))) if ok.any() else None,
+    }
+    return out
+
+
+def _fault_window_peak(err_enu: F64, t: F64, faults: Any, after_s: float = 1800.0) -> dict[str, float]:
+    """Per-run peak horizontal error from each fault's start to ``after_s`` past its end."""
+    m = np.zeros(t.size, dtype=bool)
+    for fc in faults:
+        m |= (t >= fc.start_s) & (t <= fc.start_s + fc.duration_s + after_s)
+    peak = np.hypot(err_enu[:, m, 0], err_enu[:, m, 1]).max(axis=1)
+    return summarize(peak)
+
+
 def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFMCResult:
     grid, groups, site, _ = build(cfg, root)
     est = cfg.estimator
@@ -169,6 +237,10 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
         iono=iono_model if est.iono_correction else None,
         iono_scale_sigma=te.iono_scale_sigma,
         iono_scale_tau_s=1e9,
+        fde_p_fa=est.fde_p_fa,
+        fde_max_exclusions=est.fde_max_exclusions,
+        pl_p_md=est.pl_p_md,
+        pl_p_ff=est.pl_p_ff,
     )
     utc0_h = b0.start.sod / 3600.0
     sig_df = {g.name: g.sat_freq_offset_sigma for g in cfg.groups}
@@ -210,6 +282,24 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
     e_bat: list[F64] = []
     chi_b: list[float] = []
     rej: list[int] = []
+    fde_on = est.fde_p_fa > 0.0
+    ti_all = np.unique(b0.t_idx)
+    fault_rows = np.zeros(len(b0), dtype=bool)
+    fault_sat_by_ep: dict[int, set[str]] = {}
+    for fc in te.faults:
+        if fc.sat_id not in b0.sat_ids:
+            raise ValueError(f"fault satellite {fc.sat_id!r} has no observations in this scenario")
+        m = (
+            (b0.sat == b0.sat_ids.index(fc.sat_id))
+            & (b0.kind == K_DOP)
+            & (b0.t_s >= fc.start_s)
+            & (b0.t_s < fc.start_s + fc.duration_s)
+        )
+        fault_rows |= m
+        for k in np.unique(b0.t_idx[m]):
+            fault_sat_by_ep.setdefault(int(k), set()).add(fc.sat_id)
+    hpl_runs: list[F64] = []
+    excl_runs: list[list[list[str]]] = []
     for seed in run_seeds(cfg.monte_carlo.seed, n_runs):
         rng = np.random.default_rng(seed)
         clocks = {
@@ -249,11 +339,14 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
             val[prr] += C * y[prr]
             pr = m & (b0.kind == K_PR)
             val[pr] += C * clocks[fe][b0.t_idx[pr], 0]
+        for fc in te.faults:
+            m = fault_rows & (b0.sat == b0.sat_ids.index(fc.sat_id))
+            val[m] += fc.bias_hz + fc.ramp_hz_s * (b0.t_s[m] - fc.start_s)
         noisy = b0.with_values(val + rng.normal(size=val.size) * b0.sigma)
         xt = _truth_matrix(lay, site_ecef, b0, clocks, lo, df, dx_orb, iono_k)
         x0 = xt[0] + chol_p0 @ rng.normal(size=lay.size)  # full P0 (orbit blocks are correlated)
         x0[lay["vel"]] = 0.0
-        f = EKF(lay, ekf_cfg, x0, p0.copy(), n_sat=n_sat, utc0_h=utc0_h)
+        f = EKF(lay, ekf_cfg, x0, p0.copy(), n_sat=n_sat, utc0_h=utc0_h, enu_rot=rot)
         f.t = float(t_ep[0])  # the prior and the truth draw refer to the scenario start
         res = f.run(noisy, sp, sv)
         ti = np.unique(b0.t_idx)
@@ -275,6 +368,9 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
         out_nis.append(np.array(res.history.nis))
         out_dof.append(np.array(res.history.n_used, dtype=np.float64))
         rej.append(int(sum(res.history.n_rejected)))
+        if fde_on:
+            hpl_runs.append(np.array(res.history.hpl_m))
+            excl_runs.append(res.history.excluded)
         ps_pos = lay["pos"]
         for xx, pp, es, ss in ((xs, ps, e_ekf, s_ekf), (xr, pr_s, e_rts, s_rts)):
             err = (xx[:, ps_pos] - site_ecef) @ rot.T
@@ -357,6 +453,21 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
             "ekf": se[:, -1].mean(axis=0).tolist(),
             "rts": sr[:, -1].mean(axis=0).tolist(),
         },
+        "integrity": _integrity_metrics(
+            ee,
+            np.array(hpl_runs),
+            excl_runs,
+            ti_all,
+            fault_sat_by_ep,
+            est,
+            [f.model_dump() for f in te.faults],
+            t_ep[ti_all],
+        )
+        if fde_on
+        else None,
+        "fault_window_peak_horizontal_error_m": _fault_window_peak(ee, t_ep[ti_all], te.faults)
+        if te.faults
+        else None,
         "batch_ls_mean_reduced_chi2": float(np.mean(chi_b)),
         "notes": "batch LS models a constant drift per front end; the truth oscillator is a random walk",
     }

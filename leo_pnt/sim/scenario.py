@@ -71,6 +71,11 @@ class EstimatorCfg(_M):
     orbit_states: bool = False  # RIC/CW orbit-error states for TLE-based groups
     iono_correction: bool = False  # apply the ionosphere model (truth_errors.iono_model) in the filter
     iono_scale_state: bool = False  # estimate the model's relative error
+    # integrity (Week 8)
+    fde_p_fa: float = 0.0  # innovation chi-square false-alarm probability; 0 disables FDE and PLs
+    fde_max_exclusions: int = 2
+    pl_p_md: float = 1e-3
+    pl_p_ff: float = 1e-7
 
 
 class IonoCfg(_M):
@@ -78,6 +83,16 @@ class IonoCfg(_M):
     vtec_day_tecu: float = 25.0
     peak_local_hour: float = 14.0
     leo_fraction: float = 0.85
+
+
+class FaultCfg(_M):
+    """A measurement fault injected into the truth (Doppler rows of one satellite)."""
+
+    sat_id: str
+    start_s: float
+    duration_s: float
+    bias_hz: float = 0.0  # step
+    ramp_hz_s: float = 0.0  # plus a ramp from start_s
 
 
 class TruthErrorsCfg(_M):
@@ -92,6 +107,7 @@ class TruthErrorsCfg(_M):
     iono: bool = False
     iono_model: IonoCfg = IonoCfg()
     iono_scale_sigma: float = 0.3  # truth VTEC = model x (1 + N(0, sigma)) per run
+    faults: list[FaultCfg] = Field(default_factory=list)
 
 
 class MonteCarloCfg(_M):

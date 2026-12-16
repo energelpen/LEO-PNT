@@ -1,0 +1,217 @@
+{
+  "label": "SIMULATED",
+  "created_utc": "2026-12-16T09:34:44+00:00",
+  "git": {
+    "commit": "570ffede6df348ae83f43a8853aa0faa30df80a6",
+    "dirty": false
+  },
+  "scenario": "ekf_v2_three_const_2h",
+  "estimators": [
+    "ekf_v1",
+    "rts",
+    "batch_ls"
+  ],
+  "n_runs": 10,
+  "n_epochs": 721,
+  "n_obs": 1895,
+  "states": [
+    "pos",
+    "vel",
+    "drift:lband0",
+    "drift:vhf0",
+    "df:ORBCOMM FM19",
+    "df:ORBCOMM FM20",
+    "df:ORBCOMM FM112",
+    "df:ORBCOMM FM113",
+    "df:ORBCOMM FM108",
+    "df:ORBCOMM FM116",
+    "df:IRIDIUM 106",
+    "df:IRIDIUM 103",
+    "df:IRIDIUM 109",
+    "df:IRIDIUM 102",
+    "df:IRIDIUM 105",
+    "df:IRIDIUM 104",
+    "df:IRIDIUM 114",
+    "df:IRIDIUM 112",
+    "df:IRIDIUM 111",
+    "df:IRIDIUM 124",
+    "df:IRIDIUM 153",
+    "df:IRIDIUM 144",
+    "df:IRIDIUM 157",
+    "df:IRIDIUM 140",
+    "df:IRIDIUM 145",
+    "df:IRIDIUM 148",
+    "df:IRIDIUM 150",
+    "df:IRIDIUM 143",
+    "df:IRIDIUM 161",
+    "df:IRIDIUM 152",
+    "df:IRIDIUM 147",
+    "df:IRIDIUM 110",
+    "df:IRIDIUM 162",
+    "df:IRIDIUM 160",
+    "df:IRIDIUM 166",
+    "df:IRIDIUM 165",
+    "df:IRIDIUM 154",
+    "df:IRIDIUM 163",
+    "df:IRIDIUM 159",
+    "df:IRIDIUM 175",
+    "df:IRIDIUM 181",
+    "orb:ORBCOMM FM19",
+    "orb:ORBCOMM FM20",
+    "orb:ORBCOMM FM112",
+    "orb:ORBCOMM FM113",
+    "orb:ORBCOMM FM108",
+    "orb:ORBCOMM FM116",
+    "orb:IRIDIUM 106",
+    "orb:IRIDIUM 103",
+    "orb:IRIDIUM 109",
+    "orb:IRIDIUM 102",
+    "orb:IRIDIUM 105",
+    "orb:IRIDIUM 104",
+    "orb:IRIDIUM 114",
+    "orb:IRIDIUM 112",
+    "orb:IRIDIUM 111",
+    "orb:IRIDIUM 124",
+    "orb:IRIDIUM 153",
+    "orb:IRIDIUM 144",
+    "orb:IRIDIUM 157",
+    "orb:IRIDIUM 140",
+    "orb:IRIDIUM 145",
+    "orb:IRIDIUM 148",
+    "orb:IRIDIUM 150",
+    "orb:IRIDIUM 143",
+    "orb:IRIDIUM 161",
+    "orb:IRIDIUM 152",
+    "orb:IRIDIUM 147",
+    "orb:IRIDIUM 110",
+    "orb:IRIDIUM 162",
+    "orb:IRIDIUM 160",
+    "orb:IRIDIUM 166",
+    "orb:IRIDIUM 165",
+    "orb:IRIDIUM 154",
+    "orb:IRIDIUM 163",
+    "orb:IRIDIUM 159",
+    "orb:IRIDIUM 175",
+    "orb:IRIDIUM 181",
+    "iono_scale"
+  ],
+  "oscillator": {
+    "name": "TCXO",
+    "h0": 2e-19,
+    "h_m2": 2e-20,
+    "initial_offset_sigma": 5e-07,
+    "source": "typical TCXO (Brown & Hwang Table 9.2 order of magnitude)"
+  },
+  "nees": {
+    "dof": 265,
+    "band_95": [
+      250.9216118078613,
+      279.4572288043204
+    ],
+    "ekf_fraction_epochs_in_band": 1.0,
+    "ekf_time_avg_over_dof": 0.9689214391917457,
+    "rts_fraction_epochs_in_band": 1.0,
+    "rts_time_avg_over_dof": 0.9892696056107937,
+    "ekf_position_only_time_avg_over_3": 0.9502709905327965,
+    "ekf_position_only_final_avg_over_3": 0.8653173084911175,
+    "ekf_final_by_block_avg_over_dim": {
+      "df": 1.0190618122727635,
+      "drift": 1.17814168988984,
+      "iono_scale": 1.1094583534023104,
+      "orb": 0.9860808104389184,
+      "pos": 0.8653173084911175
+    }
+  },
+  "truth_errors": {
+    "orbit_error": true,
+    "iono": true,
+    "tle_age_days": 1.0
+  },
+  "filter_models": {
+    "orbit_states": true,
+    "iono_correction": true,
+    "iono_scale_state": true
+  },
+  "nis": {
+    "fraction_epochs_in_band": 0.955617198335645,
+    "total_over_dof": 1.0030295171363055,
+    "rows_rejected_by_gate": 0
+  },
+  "final_horizontal_error_m": {
+    "ekf": {
+      "mean": 187.82654945838735,
+      "std": 111.46507749890729,
+      "rms": 215.54774374392719,
+      "p50": 158.22696072682066,
+      "p95": 358.08151718043666,
+      "max": 376.3903198501075
+    },
+    "rts": {
+      "mean": 187.82654945838735,
+      "std": 111.46507749890729,
+      "rms": 215.54774374392719,
+      "p50": 158.22696072682066,
+      "p95": 358.08151718043666,
+      "max": 376.3903198501075
+    },
+    "batch_ls": {
+      "mean": 692.260188510687,
+      "std": 275.8875444059333,
+      "rms": 740.0856112905817,
+      "p50": 814.174493129035,
+      "p95": 929.900189196313,
+      "max": 939.2110803527196
+    }
+  },
+  "initial_epoch_horizontal_error_m": {
+    "ekf": {
+      "mean": 1155.809578177852,
+      "std": 781.148904209993,
+      "rms": 1372.9785251420683,
+      "p50": 1021.2801679804558,
+      "p95": 2420.4417263456385,
+      "max": 3138.8584300973243
+    },
+    "rts": {
+      "mean": 187.8265494584575,
+      "std": 111.46507749793068,
+      "rms": 215.54774374353374,
+      "p50": 158.22696072501168,
+      "p95": 358.081517179359,
+      "max": 376.39031984835964
+    }
+  },
+  "final_rms_enu_m": {
+    "ekf": [
+      90.59229275305125,
+      195.58595636405784,
+      65.79014994948045
+    ],
+    "rts": [
+      90.59229275305125,
+      195.58595636405784,
+      65.79014994948045
+    ],
+    "batch_ls": [
+      591.2598516191756,
+      445.12750971224483,
+      254.9310885482249
+    ]
+  },
+  "final_mean_sigma_enu_m": {
+    "ekf": [
+      89.86526855546855,
+      247.3907378798104,
+      70.2914715034044
+    ],
+    "rts": [
+      89.86526855546855,
+      247.3907378798104,
+      70.2914715034044
+    ]
+  },
+  "integrity": null,
+  "fault_window_peak_horizontal_error_m": null,
+  "batch_ls_mean_reduced_chi2": 13.87271795821385,
+  "notes": "batch LS models a constant drift per front end; the truth oscillator is a random walk"
+}
