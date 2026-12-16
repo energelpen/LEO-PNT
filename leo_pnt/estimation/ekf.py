@@ -69,6 +69,13 @@ class EKFConfig:
     fde_max_exclusions: int = 2
     pl_p_md: float = 1e-3
     pl_p_ff: float = 1e-7
+    # GNSS/LEO consistency (Week 10, brief Section 16.3): a windowed joint NIS of the rows that
+    # are *not* on ``consistency_frontend`` (the LEO rows) tests whether the state, which GNSS
+    # dominates, still agrees with LEO. On alarm the rows of that front end are dropped for the
+    # rest of the run (spoofing / GNSS fault response). None disables.
+    consistency_frontend: str | None = None
+    consistency_window: int = 30  # epochs
+    consistency_p_fa: float = 1e-3  # per test (one test per epoch once the window is full)
 
 
 def mean_motions(batch: ObservationBatch, sat_pos: F64, sat_vel: F64) -> dict[str, float]:
@@ -126,6 +133,7 @@ class FilterHistory:
     n_rejected: list[int] = field(default_factory=list)
     hpl_m: list[float] = field(default_factory=list)  # horizontal protection level (FDE runs)
     excluded: list[list[str]] = field(default_factory=list)  # satellites excluded by FDE
+    alarm: list[bool] = field(default_factory=list)  # GNSS/LEO consistency alarm raised (latched)
 
 
 @dataclass
@@ -163,6 +171,9 @@ class EKF:
         self.P = p0 if p0 is not None else self.initial_covariance()
         self.hist = FilterHistory()
         self.t: float | None = None
+        self._cons: list[tuple[float, int]] = []  # (joint NIS, dof) of the reference rows per epoch
+        self.alarm = False
+        self.alarm_t: float | None = None
 
     def initial_covariance(self) -> F64:
         c = self.cfg
@@ -264,6 +275,13 @@ class EKF:
             )
             self._last_excluded = sorted({batch.sat_ids[j] for j in batch.sat[idx[~kf]]})
             keep[idx[~kf]] = False
+        cf = self.cfg.consistency_frontend
+        if cf is not None and cf in batch.frontends:
+            on_cf = batch.frontend == batch.frontends.index(cf)
+            if self.alarm:
+                keep &= ~on_cf
+            else:
+                self._consistency_test(batch, y, big_h, r, keep & ~on_cf)
         if not keep.any():
             return math.nan, 0, int(y.size)
         hk, yk, rk = big_h[keep], y[keep], r[keep]
@@ -281,6 +299,21 @@ class EKF:
             k_en = (rot @ k[ps])[:2]
             self._last_hpl = ekf_hpl(p_en, k_en, s, self.cfg.fde_p_fa, self.cfg.pl_p_md, self.cfg.pl_p_ff)
         return nis, int(keep.sum()), int((~keep).sum())
+
+    def _consistency_test(
+        self, batch: ObservationBatch, y: F64, big_h: F64, r: F64, ref: NDArray[np.bool_]
+    ) -> None:
+        if ref.any():
+            hr = big_h[ref]
+            s = hr @ self.P @ hr.T + np.diag(r[ref])
+            self._cons.append((float(y[ref] @ np.linalg.solve(s, y[ref])), int(ref.sum())))
+        w = self.cfg.consistency_window
+        if len(self._cons) >= w:
+            win = self._cons[-w:]
+            tot, dof = sum(a for a, _ in win), sum(b for _, b in win)
+            if dof > 0 and tot > chi2.ppf(1.0 - self.cfg.consistency_p_fa, dof):
+                self.alarm = True
+                self.alarm_t = float(batch.t_s[0]) if len(batch) else self.t
 
     def measurement(
         self, batch: ObservationBatch, sat_pos: F64, sat_vel: F64, sat_clock_m: F64 | None = None
@@ -357,6 +390,7 @@ class EKF:
             h.n_rejected.append(nr)
             h.hpl_m.append(self._last_hpl)
             h.excluded.append(list(self._last_excluded))
+            h.alarm.append(self.alarm)
         return EKFResult(self.lay, h, self.x, self.P)
 
 

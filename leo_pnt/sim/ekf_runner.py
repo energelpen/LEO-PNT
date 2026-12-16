@@ -189,6 +189,103 @@ def _fault_window_peak(err_enu: F64, t: F64, faults: Any, after_s: float = 1800.
     return summarize(peak)
 
 
+def _spoof_deltas(
+    cfg: ScenarioConfig, b: ObservationBatch, row_group: Any, sp: F64, sv: F64, site: F64, rot: F64
+) -> F64:
+    """Observable changes when a group's signals are those of a false, dragged-away receiver."""
+    out = np.zeros(len(b))
+    for g in cfg.groups:
+        if g.spoof is None:
+            continue
+        sc = g.spoof
+        m = (row_group == g.name) & (b.t_s >= sc.start_s)
+        if not m.any():
+            continue
+        az = math.radians(sc.azimuth_deg)
+        u_enu = np.array([math.sin(az), math.cos(az), 0.0])
+        u_ecef = rot.T @ u_enu
+        dt = b.t_s[m] - sc.start_s
+        r_f = site + (sc.drag_mps * dt)[:, None] * u_ecef
+        v_f = sc.drag_mps * u_ecef
+        d_t = sp[m] - site
+        d_f = sp[m] - r_f
+        rho_t, rho_f = np.linalg.norm(d_t, axis=1), np.linalg.norm(d_f, axis=1)
+        rr_t = np.einsum("ij,ij->i", d_t / rho_t[:, None], sv[m])
+        rr_f = np.einsum("ij,ij->i", d_f / rho_f[:, None], sv[m] - v_f)
+        k = b.kind[m]
+        dv = np.zeros(int(m.sum()))
+        dv[k == K_PR] = (rho_f - rho_t)[k == K_PR]
+        dv[k == K_PRR] = (rr_f - rr_t)[k == K_PRR]
+        dop = k == K_DOP
+        dv[dop] = -(b.carrier_hz[m][dop] / C) * (rr_f - rr_t)[dop]
+        out[m] = dv
+    return out
+
+
+def _gnss_leo_metrics(cfg: ScenarioConfig, ee: F64, se: F64, t: F64, alarm_t: F64) -> dict[str, Any]:
+    """Error over time, per-window errors (outage / spoofing) and consistency-alarm statistics."""
+    hh = np.hypot(ee[..., 0], ee[..., 1])
+    vv = np.abs(ee[..., 2])
+    sig_h = np.hypot(se[..., 0], se[..., 1])
+    q = [50, 95]
+    step = max(1, len(t) // 400)
+    out: dict[str, Any] = {
+        "series": {
+            "t_s": t[::step].tolist(),
+            "h_err_p50_m": np.percentile(hh, 50, axis=0)[::step].tolist(),
+            "h_err_p95_m": np.percentile(hh, 95, axis=0)[::step].tolist(),
+            "v_err_p50_m": np.percentile(vv, 50, axis=0)[::step].tolist(),
+            "h_sigma_mean_m": sig_h.mean(axis=0)[::step].tolist(),
+        },
+        "h_err_all_epochs_after_600s_m": summarize(hh[:, t >= 600.0].ravel()) if np.any(t >= 600.0) else None,
+        "v_err_all_epochs_after_600s_m": summarize(vv[:, t >= 600.0].ravel()) if np.any(t >= 600.0) else None,
+        "h_err_percentiles_all_epochs_after_600s_m": {
+            str(p): float(np.percentile(hh[:, t >= 600.0], p)) for p in q
+        }
+        if np.any(t >= 600.0)
+        else None,
+    }
+    windows: dict[str, Any] = {}
+    spoof_start = None
+    for g in cfg.groups:
+        for i, o in enumerate(g.outages):
+            w = (t >= o.start_s) & (t < o.start_s + o.duration_s)
+            windows[f"{g.name}_outage{i}"] = {
+                "start_s": o.start_s,
+                "duration_s": o.duration_s,
+                "epochs_with_update": int(w.sum()),
+                "h_err_m": summarize(hh[:, w].ravel()) if w.any() else None,
+                "h_err_at_end_m": summarize(hh[:, np.flatnonzero(w)[-1]]) if w.any() else None,
+            }
+        if g.spoof is not None:
+            spoof_start = g.spoof.start_s
+            w = t >= g.spoof.start_s
+            windows[f"{g.name}_spoofed"] = {
+                **g.spoof.model_dump(),
+                "h_err_m": summarize(hh[:, w].ravel()) if w.any() else None,
+                "h_err_final_m": summarize(hh[:, -1]),
+            }
+    out["windows"] = windows
+    if cfg.estimator.consistency_frontend is not None:
+        fin = np.isfinite(alarm_t)
+        al: dict[str, Any] = {
+            "frontend": cfg.estimator.consistency_frontend,
+            "window_epochs": cfg.estimator.consistency_window,
+            "p_fa_per_test": cfg.estimator.consistency_p_fa,
+            "runs_with_alarm": float(fin.mean()),
+        }
+        if spoof_start is not None:
+            early = fin & (alarm_t < spoof_start)
+            det = fin & (alarm_t >= spoof_start)
+            al["runs_alarm_before_spoofing_started"] = float(early.mean())
+            al["detection_rate"] = float(det.mean())
+            al["time_to_alarm_s"] = summarize(alarm_t[det] - spoof_start) if det.any() else None
+        else:
+            al["false_alarm_runs"] = float(fin.mean())
+        out["consistency_alarm"] = al
+    return out
+
+
 def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFMCResult:
     grid, groups, site, _ = build(cfg, root)
     est = cfg.estimator
@@ -208,6 +305,14 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
         groups, grid, ReceiverTruth(zero.pos_m, zero.vel_mps, zero.clock_bias_s, zero.clock_drift, lo), df
     )
     b0 = geom.batch
+    row_group = np.array([b0.constellations[j] for j in b0.sat]) if len(b0) else np.array([], dtype=str)
+    drop = np.zeros(len(b0), dtype=bool)
+    for g in cfg.groups:
+        for o in g.outages:
+            drop |= (row_group == g.name) & (b0.t_s >= o.start_s) & (b0.t_s < o.start_s + o.duration_s)
+    if drop.any():
+        b0 = b0.select(~drop)
+        row_group = row_group[~drop]
     sp, sv = gather(geom.sat_pos, b0), gather(geom.sat_vel, b0)
     rot = ecef_to_enu_matrix(site.lat_rad, site.lon_rad)
     te = cfg.truth_errors
@@ -241,6 +346,9 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
         fde_max_exclusions=est.fde_max_exclusions,
         pl_p_md=est.pl_p_md,
         pl_p_ff=est.pl_p_ff,
+        consistency_frontend=est.consistency_frontend,
+        consistency_window=est.consistency_window,
+        consistency_p_fa=est.consistency_p_fa,
     )
     utc0_h = b0.start.sod / 3600.0
     sig_df = {g.name: g.sat_freq_offset_sigma for g in cfg.groups}
@@ -300,6 +408,9 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
             fault_sat_by_ep.setdefault(int(k), set()).add(fc.sat_id)
     hpl_runs: list[F64] = []
     excl_runs: list[list[list[str]]] = []
+    alarm_t: list[float] = []
+    gm_groups = [g for g in cfg.groups if g.pr_gm_sigma_m > 0]
+    spoof_delta = _spoof_deltas(cfg, b0, row_group, sp, sv, site_ecef, rot)
     for seed in run_seeds(cfg.monte_carlo.seed, n_runs):
         rng = np.random.default_rng(seed)
         clocks = {
@@ -342,6 +453,18 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
         for fc in te.faults:
             m = fault_rows & (b0.sat == b0.sat_ids.index(fc.sat_id))
             val[m] += fc.bias_hz + fc.ramp_hz_s * (b0.t_s[m] - fc.start_s)
+        for g in gm_groups:
+            a = math.exp(-float(np.diff(t_ep[:2])[0]) / g.pr_gm_tau_s) if len(t_ep) > 1 else 0.0
+            pr_g = (row_group == g.name) & (b0.kind == K_PR)
+            for j in np.unique(b0.sat[pr_g]):
+                e = np.empty(len(t_ep))
+                e[0] = rng.normal(0.0, g.pr_gm_sigma_m)
+                w = rng.normal(0.0, g.pr_gm_sigma_m * math.sqrt(1 - a * a), len(t_ep))
+                for k in range(1, len(t_ep)):
+                    e[k] = a * e[k - 1] + w[k]
+                m = pr_g & (b0.sat == j)
+                val[m] += e[b0.t_idx[m]]
+        val += spoof_delta
         noisy = b0.with_values(val + rng.normal(size=val.size) * b0.sigma)
         xt = _truth_matrix(lay, site_ecef, b0, clocks, lo, df, dx_orb, iono_k)
         x0 = xt[0] + chol_p0 @ rng.normal(size=lay.size)  # full P0 (orbit blocks are correlated)
@@ -371,6 +494,7 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
         if fde_on:
             hpl_runs.append(np.array(res.history.hpl_m))
             excl_runs.append(res.history.excluded)
+        alarm_t.append(f.alarm_t if f.alarm_t is not None else math.nan)
         ps_pos = lay["pos"]
         for xx, pp, es, ss in ((xs, ps, e_ekf, s_ekf), (xr, pr_s, e_rts, s_rts)):
             err = (xx[:, ps_pos] - site_ecef) @ rot.T
@@ -469,6 +593,7 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
         if te.faults
         else None,
         "batch_ls_mean_reduced_chi2": float(np.mean(chi_b)),
+        "gnss_leo": _gnss_leo_metrics(cfg, ee, se, t, np.array(alarm_t)),
         "notes": "batch LS models a constant drift per front end; the truth oscillator is a random walk",
     }
     return EKFMCResult(metrics, t, nees_e, nees_s, nis, dof, ee, se, er, sr, eb, nd)

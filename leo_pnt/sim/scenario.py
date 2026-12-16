@@ -33,6 +33,22 @@ class ShellCfg(_M):
     phase_offset_deg: float = 0.0
 
 
+class OutageCfg(_M):
+    """No observations of the group in [start_s, start_s + duration_s) (jamming, blockage)."""
+
+    start_s: float
+    duration_s: float
+
+
+class SpoofCfg(_M):
+    """Consistent spoofing of the group: its observables are those of a false receiver that is
+    dragged away from the true position at ``drag_mps`` towards ``azimuth_deg`` from ``start_s``."""
+
+    start_s: float
+    drag_mps: float = 1.0
+    azimuth_deg: float = 90.0
+
+
 class GroupCfg(_M):
     name: str
     carrier_hz: float
@@ -46,6 +62,12 @@ class GroupCfg(_M):
     walker: list[ShellCfg] | None = None
     rinex_nav: str | None = None
     sat_freq_offset_sigma: float = 0.0  # fractional, truth draw per satellite (fixed per scenario seed)
+    # residual pseudorange error (iono/tropo/multipath/broadcast orbit+clock) not modelled by the
+    # filter: first-order Gauss-Markov per satellite, truth only (Week 10)
+    pr_gm_sigma_m: float = 0.0
+    pr_gm_tau_s: float = 600.0
+    outages: list[OutageCfg] = Field(default_factory=list)
+    spoof: SpoofCfg | None = None
 
 
 class ReceiverCfg(_M):
@@ -76,6 +98,10 @@ class EstimatorCfg(_M):
     fde_max_exclusions: int = 2
     pl_p_md: float = 1e-3
     pl_p_ff: float = 1e-7
+    # GNSS/LEO consistency monitor (Week 10)
+    consistency_frontend: str | None = None
+    consistency_window: int = 30
+    consistency_p_fa: float = 1e-3
 
 
 class IonoCfg(_M):
