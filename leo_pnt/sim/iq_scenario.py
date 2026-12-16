@@ -70,7 +70,14 @@ def build_orbcomm_scene(
     min_el_deg: float = 0.0,
     seed: int = 0,
     margin_s: float = 30.0,
+    modulation: str = "sdpsk",
+    symbol_rate: float = 4800.0,
+    rolloff: float = 0.4,
+    tx_freqs_hz: dict[str, float] | None = None,
 ) -> OrbcommScene:
+    """Synthetic scene; ``tx_freqs_hz`` (sat name -> carrier) fixes each emitter's carrier
+    instead of the evenly spaced synthetic channel plan, and limits the scene to those satellites.
+    ``modulation``/``symbol_rate``/``rolloff`` select the waveform (e.g. Meteor LRPT QPSK)."""
     pad = margin_s
     grid = UtcGrid.build(start.add_seconds(-pad), duration_s + 2 * pad, 1.0)
     prop = propagate_itrs(records, grid)
@@ -80,28 +87,45 @@ def build_orbcomm_scene(
     t = grid.t_s - pad
     inside = (t >= 0) & (t <= duration_s)
     vis = [i for i in range(len(prop.sat_ids)) if np.any(el_deg[i, inside] > min_el_deg)]
+    if tx_freqs_hz is not None:
+        vis = [i for i in vis if prop.sat_ids[i] in tx_freqs_hz]
     n = len(vis)
     span = (n - 1) * channel_spacing_hz
-    if span / 2 + 10e3 > fs_hz / 2:
+    if tx_freqs_hz is None and span / 2 + 10e3 > fs_hz / 2:
         raise ValueError(f"{n} channels at {channel_spacing_hz} Hz do not fit in fs={fs_hz}")
     gens, offs, profs, truth = [], [], [], []
     for k, i in enumerate(vis):
-        off = -span / 2 + k * channel_spacing_hz
-        f_tx = center_hz + off
+        if tx_freqs_hz is not None:
+            f_tx = tx_freqs_hz[prop.sat_ids[i]]
+            off = f_tx - center_hz
+            if abs(off) + symbol_rate * (1 + rolloff) / 2 > fs_hz / 2:
+                raise ValueError(f"{prop.sat_ids[i]} at {f_tx} Hz is outside the sampled band")
+        else:
+            off = -span / 2 + k * channel_spacing_hz
+            f_tx = center_hz + off
         rr = range_rate(prop.pos_m[i], prop.vel_mps[i], np.broadcast_to(r0, prop.pos_m[i].shape))
         dop = doppler_hz(rr.rho_dot_mps, f_tx)
         c = cn0_dbhz(rng[i], el_deg[i], az_deg[i], pattern, link)
         c = np.where(el_deg[i] > 0.0, c, -60.0)  # below the horizon: nothing
         spec = IQSpec(
-            fs_hz=fs_hz, duration_s=duration_s, modulation="sdpsk", seed=seed + 1 + k, add_noise=False
+            fs_hz=fs_hz,
+            duration_s=duration_s,
+            modulation=modulation,
+            symbol_rate=symbol_rate,
+            rolloff=rolloff,
+            seed=seed + 1 + k,
+            add_noise=False,
         )
         gens.append(IQGenerator(spec, t, dop))
         offs.append(off)
         profs.append((t, c))
         truth.append(EmitterTruth(prop.sat_ids[i], off, f_tx, t, dop, el_deg[i], c))
     src = SyntheticSource(gens, offs, center_hz, start, t0_s=0.0, seed=seed, cn0_profiles=profs)
-    meta = {
-        "channel_plan": "synthetic (real channel frequencies unverified)",
+    meta: dict[str, object] = {
+        "channel_plan": "configured carriers"
+        if tx_freqs_hz
+        else "synthetic (real channel frequencies unverified)",
+        "modulation": modulation,
         "link": link.name,
         "antenna": pattern.name,
         "n_emitters": n,

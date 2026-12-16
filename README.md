@@ -5,11 +5,12 @@ signals of opportunity (Orbcomm, Meteor-M, Iridium; optional Globalstar/Starlink
 GNSS, plus simulation of a proposed dedicated LEO-PNT constellation. The full specification is
 in [docs/LEO_PNT_BRIEF.md](docs/LEO_PNT_BRIEF.md); progress is in [docs/weekly/](docs/weekly/).
 
-Status: **Week 6**: time/frames, SGP4 and passes; Doppler models and static batch LS;
+Status: **Week 7**: time/frames, SGP4 and passes; Doppler models and static batch LS;
 SDR I/O, synthetic IQ, Orbcomm carrier tracking and EM-simulated antennas; satellite
 association, mirror-aware initialisation and a static Doppler fix (`leo-pnt fix`);
 EKF v1 + RTS smoother with NEES/NIS-consistent Monte Carlo and tight GNSS+LEO (docs/EKF_DESIGN.md);
-EKF v2 with TLE orbit-error (RIC/CW) and ionosphere states; weekly figures (`leo-pnt report --week N`).
+EKF v2 with TLE orbit-error (RIC/CW) and ionosphere states; weekly figures (`leo-pnt report --week N`);
+Meteor-M LRPT front end and Orbcomm + Meteor fusion.
 All results so far are SIMULATED; the real-data steps are listed as PENDING HARDWARE
 in the weekly reports.
 

@@ -1,0 +1,13 @@
+name: meteor_lrpt
+carrier_hz: 137.9e+6
+eirp_dbw: 7.0
+tx_polarization: RHCP
+t_ant_k: 440.0          # galactic background at 137.5 MHz, 60*lambda^2.55 approximation
+rx_noise_figure_db: 2.0 # LNA in front of the SDR (assumed)
+misc_loss_db: 1.0       # cable + atmosphere (assumed)
+sources:
+  - title: ITU-R P.372 galactic noise (approximated as T = 60 lambda^2.55 K)
+verified_on: 2026-12-16
+unverified:
+  - eirp_dbw is an ASSUMPTION (no published LRPT EIRP checked); absolute C/N0 is indicative only
+  - man-made noise on an urban rooftop can raise T_ant well above the galactic value

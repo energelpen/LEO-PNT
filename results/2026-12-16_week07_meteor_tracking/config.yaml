@@ -1,0 +1,14 @@
+command: leo-pnt meteor-study
+tle_file: tests/fixtures/meteor_2026-12-16.tle
+pattern: results/2026-12-16_week03_antenna_qfh_137/pattern
+link: configs/link/meteor_lrpt.yaml
+carriers_hz:
+  METEOR-M2 3: 137900000.0
+  METEOR-M2 4: 137100000.0
+eirp_offsets_db:
+- 0.0
+- -10.0
+- -20.0
+- -25.0
+- -30.0
+start: '2026-12-16T00:00:00Z'
