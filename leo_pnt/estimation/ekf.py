@@ -9,7 +9,12 @@ State (named blocks, :class:`~leo_pnt.estimation.models.StateLayout`):
   from the oscillator's Allan parameters (``q_D = c^2 * 2 pi^2 h_-2``) plus white-FM noise
   folded into the measurement (``h0``);
 * ``bias:<frontend>:<system>`` (1, only with pseudoranges): ``B`` [m], ``dB/dt = D``;
-* ``df:<sat>`` (1 per satellite): ``S = c * dtdot_s`` [m/s], a random walk with PSD ``q_sat``.
+* ``df:<sat>`` (1 per satellite): ``S = c * dtdot_s`` [m/s], a random walk with PSD ``q_sat``;
+* v2 (Week 6), optional: ``orb:<sat>`` (6): RIC orbit error ``[dr, dv]`` relative to the TLE orbit,
+  Clohessy-Wiltshire dynamics and a TLE-age prior (:mod:`leo_pnt.orbits.orbit_error`);
+  ``iono_scale`` (1): relative error ``k`` of the ionosphere model, ``I = (1 + k) I_model``,
+  first-order Gauss-Markov (:mod:`leo_pnt.channel.ionosphere`). A per-satellite constant STEC
+  offset is unobservable from Doppler (only dI/dt enters), so the residual is a model scale.
 
 Measurements use the same models and analytic Jacobians as the batch solver
 (:func:`~leo_pnt.estimation.models.predict`). Each epoch is a vector update; every row first
@@ -27,8 +32,10 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import chi2
 
+from leo_pnt.channel.ionosphere import IonoModel
 from leo_pnt.core.constants import C
-from leo_pnt.estimation.models import K_PR, StateLayout, predict
+from leo_pnt.estimation.models import K_DOP, K_PR, K_PRR, StateLayout, predict
+from leo_pnt.orbits.orbit_error import TleAgeErrorModel, cw_stm, ecef_maps, ric_basis
 from leo_pnt.sim.clocks import OscillatorProfile
 from leo_pnt.sim.measurement_sim import ObservationBatch
 
@@ -50,9 +57,31 @@ class EKFConfig:
     init_bias_sigma_m: float = 1e5
     gate_p: float = 0.999  # per-row NIS gate probability (0 or 1 disables)
     light_time: bool = True
+    # v2
+    orbit_model: TleAgeErrorModel | None = None  # prior/process noise of orb:<sat> states
+    tle_age_days: float = 1.0
+    iono: IonoModel | None = None  # apply this model's delay/rate (None: no iono term)
+    iono_scale_sigma: float = 0.3  # prior sigma of the iono_scale state (if in the layout)
+    iono_scale_tau_s: float = 3600.0
 
 
-def ekf_layout(batch: ObservationBatch, sat_freq_constellations: set[str] | None = None) -> StateLayout:
+def mean_motions(batch: ObservationBatch, sat_pos: F64, sat_vel: F64) -> dict[str, float]:
+    """Mean motion [rad/s] of each satellite at its first row (for the CW orbit-error dynamics)."""
+    _, n = ric_basis(sat_pos, sat_vel)
+    out: dict[str, float] = {}
+    for j, sid in enumerate(batch.sat_ids):
+        rows = np.flatnonzero(batch.sat == j)
+        if rows.size:
+            out[sid] = float(n[rows[0]])
+    return out
+
+
+def ekf_layout(
+    batch: ObservationBatch,
+    sat_freq_constellations: set[str] | None = None,
+    orbit_constellations: set[str] | None = None,
+    iono_scale: bool = False,
+) -> StateLayout:
     """Filter layout; ``df:<sat>`` only for constellations in ``sat_freq_constellations`` (all if None)."""
     lay = StateLayout()
     lay.add("pos", 3)
@@ -70,6 +99,11 @@ def ekf_layout(batch: ObservationBatch, sat_freq_constellations: set[str] | None
         if sat_freq_constellations is not None and batch.constellations[s] not in sat_freq_constellations:
             continue
         lay.add(f"df:{batch.sat_ids[s]}", 1)
+    for s in sorted(set(batch.sat.tolist())):
+        if orbit_constellations and batch.constellations[s] in orbit_constellations:
+            lay.add(f"orb:{batch.sat_ids[s]}", 6)
+    if iono_scale:
+        lay.add("iono_scale", 1)
     return lay
 
 
@@ -100,10 +134,20 @@ class EKFResult:
 
 
 class EKF:
-    def __init__(self, layout: StateLayout, cfg: EKFConfig, x0: F64, p0: F64 | None = None) -> None:
+    def __init__(
+        self,
+        layout: StateLayout,
+        cfg: EKFConfig,
+        x0: F64,
+        p0: F64 | None = None,
+        n_sat: dict[str, float] | None = None,
+        utc0_h: float = 0.0,
+    ) -> None:
         self.lay = layout
         self.cfg = cfg
         self.x = np.array(x0, dtype=np.float64)
+        self.n_sat: dict[str, float] = dict(n_sat or {})  # mean motion per satellite (CW dynamics)
+        self.utc0_h = utc0_h  # UTC hour of day at t = 0 (ionosphere local time)
         self.P = p0 if p0 is not None else self.initial_covariance()
         self.hist = FilterHistory()
         self.t: float | None = None
@@ -122,7 +166,14 @@ class EKF:
                 d[sl] = c.init_sat_sigma_mps**2
             elif name.startswith("bias:"):
                 d[sl] = c.init_bias_sigma_m**2
-        return np.diag(d)
+            elif name == "iono_scale":
+                d[sl] = c.iono_scale_sigma**2
+        p = np.diag(d)
+        for name, sl in self.lay.blocks.items():
+            if name.startswith("orb:"):
+                om = c.orbit_model or TleAgeErrorModel()
+                p[sl, sl] = om.prior_cov(self.n_sat.get(name[4:], 1.05e-3), c.tle_age_days)
+        return p
 
     def _q_drift(self) -> float:
         c = self.cfg
@@ -161,6 +212,13 @@ class EKF:
                         q[bsl, sl] = q[sl, bsl] = qd * dt**2 / 2
             elif name.startswith("df:"):
                 q[sl, sl] = self.cfg.q_sat * dt
+            elif name.startswith("orb:"):
+                f[sl, sl] = cw_stm(self.n_sat.get(name[4:], 1.05e-3), dt)
+                q[sl, sl] = (self.cfg.orbit_model or TleAgeErrorModel()).process_noise(dt)
+            elif name == "iono_scale":
+                phi = np.exp(-dt / self.cfg.iono_scale_tau_s)
+                f[sl, sl] = phi
+                q[sl, sl] = self.cfg.iono_scale_sigma**2 * (1 - phi**2)
         return f, q
 
     def predict_to(self, t: float) -> F64:
@@ -175,9 +233,7 @@ class EKF:
     def update(
         self, batch: ObservationBatch, sat_pos: F64, sat_vel: F64, sat_clock_m: F64 | None = None
     ) -> tuple[float, int, int]:
-        h, big_h = predict(
-            self.lay, self.x, batch, sat_pos, sat_vel, sat_clock_m, self.cfg.light_time, bias_rate=False
-        )
+        h, big_h = self.measurement(batch, sat_pos, sat_vel, sat_clock_m)
         r = batch.sigma**2
         y = batch.value - h
         s_diag = np.einsum("ij,jk,ik->i", big_h, self.P, big_h) + r
@@ -196,6 +252,58 @@ class EKF:
         self.P = 0.5 * (self.P + self.P.T)
         nis = float(yk @ np.linalg.solve(s, yk))
         return nis, int(keep.sum()), int((~keep).sum())
+
+    def measurement(
+        self, batch: ObservationBatch, sat_pos: F64, sat_vel: F64, sat_clock_m: F64 | None = None
+    ) -> tuple[F64, F64]:
+        """Predicted rows and Jacobian, including the v2 orbit-error and ionosphere terms."""
+        lay, x = self.lay, self.x
+        orb_rows: list[tuple[NDArray[np.bool_], slice]] = []
+        sp, sv = sat_pos, sat_vel
+        maps = None
+        if any(n.startswith("orb:") for n in lay.blocks):
+            q, nn = ric_basis(sat_pos, sat_vel)
+            maps = ecef_maps(q, nn)
+            sp, sv = sat_pos.copy(), sat_vel.copy()
+            for j, sid in enumerate(batch.sat_ids):
+                key = f"orb:{sid}"
+                if not lay.has(key):
+                    continue
+                m = batch.sat == j
+                if not m.any():
+                    continue
+                dx = x[lay[key]]
+                sp[m] += maps[0][m] @ dx[:3]
+                sv[m] += maps[1][m] @ dx[:3] + maps[2][m] @ dx[3:]
+                orb_rows.append((m, lay[key]))
+        h, big_h = predict(lay, x, batch, sp, sv, sat_clock_m, self.cfg.light_time, bias_rate=False)
+        if maps is not None and orb_rows:
+            h_rs = -big_h[:, lay["pos"]]
+            h_vs = -big_h[:, lay["vel"]] if lay.has("vel") else np.zeros_like(h_rs)
+            for m, sl in orb_rows:
+                big_h[np.ix_(m, range(sl.start, sl.start + 3))] = np.einsum(
+                    "ri,rij->rj", h_rs[m], maps[0][m]
+                ) + np.einsum("ri,rij->rj", h_vs[m], maps[1][m])
+                big_h[np.ix_(m, range(sl.start + 3, sl.stop))] = np.einsum("ri,rij->rj", h_vs[m], maps[2][m])
+        if self.cfg.iono is not None:
+            r_rx = x[lay["pos"]]
+            lon = float(np.arctan2(r_rx[1], r_rx[0]))
+            utc_h = self.utc0_h + batch.t_s / 3600.0
+            delay, rate = self.cfg.iono.delay_and_rate(
+                sp, sv, np.broadcast_to(r_rx, sp.shape), utc_h, lon, batch.carrier_hz
+            )
+            term = np.zeros(h.size)
+            dop = batch.kind == K_DOP
+            term[dop] = batch.carrier_hz[dop] / C * rate[dop]
+            prr = batch.kind == K_PRR
+            term[prr] = -rate[prr]
+            pr = batch.kind == K_PR
+            term[pr] = delay[pr]
+            k = x[lay["iono_scale"]][0] if lay.has("iono_scale") else 0.0
+            h += (1.0 + k) * term
+            if lay.has("iono_scale"):
+                big_h[:, lay["iono_scale"].start] = term
+        return h, big_h
 
     def run(
         self, batch: ObservationBatch, sat_pos: F64, sat_vel: F64, sat_clock_m: F64 | None = None
