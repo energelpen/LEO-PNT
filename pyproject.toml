@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "SDR-based LEO positioning (signals of opportunity) and dedicated LEO-PNT constellation simulation"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Proprietary (not yet chosen)" }
+license = { text = "Proprietary (no licence, owner's choice)" }
 dependencies = [
     "numpy>=1.26",
     "sgp4>=2.23",
@@ -55,7 +55,7 @@ packages = ["leo_pnt"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["sgp4.*", "skyfield.*"]
+module = ["sgp4.*", "skyfield.*", "scipy.*", "pyubx2.*", "georinex.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

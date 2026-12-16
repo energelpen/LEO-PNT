@@ -1,0 +1,24 @@
+# Week 2 acceptance scenario: static receiver, Orbcomm-only Doppler, batch least squares.
+# SIMULATED: truth orbits = SGP4 of the fixture TLEs (estimator uses the same orbits, i.e.
+# no ephemeris error yet; orbit errors enter in Week 6).
+name: static_sop_orbcomm
+start_utc: "2026-12-16T06:00:00Z"
+duration_s: 21600          # 6 h
+rate_hz: 1.0
+site: configs/site.yaml
+receiver:
+  clock_drift: 3.0e-7      # 0.3 ppm receiver TCXO offset (truth); estimated
+groups:
+  - name: orbcomm
+    tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+    carrier_hz: 137.5e6     # nominal; per-channel frequencies unverified (configs/constellations/orbcomm.yaml)
+    kinds: [DOPPLER]
+    sigma: {DOPPLER: 0.5}   # Hz, 1 s tracking output (assumption, to be measured in Week 3)
+    min_elevation_deg: 10
+estimator:
+  type: batch
+  init_horizontal_sigma_m: 20000
+  estimate_sat_freq: false
+monte_carlo:
+  runs: 200
+  seed: 1
