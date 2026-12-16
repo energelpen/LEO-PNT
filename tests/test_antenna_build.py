@@ -78,3 +78,19 @@ def test_wire_packages_contain_cut_lists() -> None:
         "v", {"arm_m": 0.504, "angle_deg": 120.0, "gap_m": 0.04, "radius_m": 0.0015}, 137.5e6, "run"
     )
     assert "**504 mm**" in v.files["README.md"]
+
+
+def test_array_factor_broadside_gain() -> None:
+    import numpy as np
+
+    from leo_pnt.antennas.array import array_factor, array_gain_dbi, grating_lobe_free_spacing_m
+
+    f = 5020e6
+    lam = 299792458.0 / f
+    af = array_factor(2, 2, 0.6 * lam, f, np.array([np.pi / 2]), np.array([0.0]))
+    assert abs(af[0] - 4.0) < 1e-9
+    el = np.array([90.0, 60.0, 30.0])
+    _, g = array_gain_dbi(el, np.array([7.0, 6.0, 3.0]), 2, 2, 0.6 * lam, f)
+    assert abs(g[0] - (7.0 + 10 * np.log10(4))) < 1e-6
+    assert g[2] < g[0]
+    assert abs(grating_lobe_free_spacing_m(f) - lam) < 1e-12
