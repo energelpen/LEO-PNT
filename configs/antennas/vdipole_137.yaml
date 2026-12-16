@@ -1,0 +1,19 @@
+name: vdipole_137
+type: v_dipole
+freq_hz: 137.5e+6
+design: auto            # arm length tuned for minimum |S11| at freq_hz (free space)
+params:
+  angle_deg: 120.0
+  radius_m: 1.5e-3      # 3 mm aluminium rod/tube
+  gap_m: 0.04
+  height_m: 1.5         # above the roof surface
+conductivity_s_m: 3.5e+7 # aluminium
+ground: {kind: real, eps_r: 5.0, sigma_s_m: 0.01}
+sweep: [124.0e+6, 151.0e+6, 55]
+sources:
+  - title: Common 137 MHz V-dipole build (arms ~53 cm, 120 deg, horizontal, N-S)
+    note: used only as the starting point; the NEC2 run decides the length
+verified_on: 2026-12-16
+unverified:
+  - roof ground constants (eps_r 5, sigma 0.01 S/m are assumptions for concrete)
+  - mast height above the roof

@@ -1,0 +1,16 @@
+name: orbcomm_downlink
+carrier_hz: 137.5e+6
+eirp_dbw: 12.0
+tx_polarization: RHCP
+t_ant_k: 440.0          # galactic background at 137.5 MHz, 60*lambda^2.55 approximation
+rx_noise_figure_db: 2.0 # LNA in front of the SDR (assumed)
+misc_loss_db: 1.0       # cable + atmosphere (assumed)
+sources:
+  - title: Microwave Journal - Architecture of ORBCOMM (subscriber transmitter up to ~40 W, 5 dB adjustable)
+    url: https://microwavejournal.com/articles/39512-architecture-of-orbcomm-little-leo-global-satellite-system-for-mobile-and-personal-communications
+  - title: ITU-R P.372 galactic noise (approximated as T = 60 lambda^2.55 K)
+verified_on: 2026-12-16
+unverified:
+  - eirp_dbw is an ASSUMPTION (no published satellite EIRP found); absolute C/N0 is indicative only
+  - tx_polarization RHCP (see constellations/orbcomm.yaml)
+  - man-made noise on an urban rooftop can raise T_ant well above the galactic value

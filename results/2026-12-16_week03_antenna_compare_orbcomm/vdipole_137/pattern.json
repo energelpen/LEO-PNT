@@ -1,0 +1,16 @@
+{
+  "name": "v_dipole",
+  "freq_hz": 137500000.0,
+  "meta": {
+    "ground": "real(eps_r=5.0, sigma=0.01 S/m)",
+    "params": {
+      "arm_m": 0.5038174302835621,
+      "angle_deg": 120.0,
+      "radius_m": 0.0015,
+      "gap_m": 0.04,
+      "height_m": 1.5
+    },
+    "mismatch_loss_db": 0.020451194144609223,
+    "tool": "NEC2 (PyNEC)"
+  }
+}

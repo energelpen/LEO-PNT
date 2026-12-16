@@ -1,0 +1,43 @@
+command: leo-pnt antenna compare
+antennas:
+- configs/antennas/vdipole_137.yaml
+- configs/antennas/qfh_137.yaml
+- configs/antennas/turnstile_137.yaml
+link_file: configs/link/orbcomm.yaml
+link:
+  name: orbcomm_downlink
+  carrier_hz: 137500000.0
+  eirp_dbw: 12.0
+  tx_polarization: RHCP
+  t_ant_k: 440.0
+  rx_noise_figure_db: 2.0
+  misc_loss_db: 1.0
+  t_sys_k: 609.6190258137229
+link_meta:
+  sources:
+  - title: Microwave Journal - Architecture of ORBCOMM (subscriber transmitter up
+      to ~40 W, 5 dB adjustable)
+    url: https://microwavejournal.com/articles/39512-architecture-of-orbcomm-little-leo-global-satellite-system-for-mobile-and-personal-communications
+  - title: ITU-R P.372 galactic noise (approximated as T = 60 lambda^2.55 K)
+  verified_on: '2026-12-16'
+  unverified:
+  - eirp_dbw is an ASSUMPTION (no published satellite EIRP found); absolute C/N0 is
+    indicative only
+  - tx_polarization RHCP (see constellations/orbcomm.yaml)
+  - man-made noise on an urban rooftop can raise T_ant well above the galactic value
+site:
+  name: greenwich-test-site
+  lat_deg: 51.4769
+  lon_deg: -0.0005
+  height_m: 46.0
+  min_elevation_deg: 10.0
+  note: Royal Observatory Greenwich, used only as a reproducible public test site.
+  approximate: false
+  source: ''
+  horizontal_sigma_m: null
+  vertical_sigma_m: null
+tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+start_utc: '2026-12-16T06:00:00.000Z'
+hours: 24.0
+step_s: 10.0
+min_el_deg: 0.0

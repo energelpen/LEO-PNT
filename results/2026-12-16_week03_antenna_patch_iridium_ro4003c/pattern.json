@@ -1,0 +1,12 @@
+{
+  "name": "patch_RO4003C",
+  "freq_hz": 1621250000.0,
+  "meta": {
+    "tool": "analytic cavity model (infinite ground)",
+    "substrate": "RO4003C",
+    "side_m": 0.0501458456245117,
+    "trunc_m": 0.005280926675880716,
+    "eff_rad": 0.8297210105658218,
+    "mismatch_loss_db": 2.3102648669140557e-09
+  }
+}

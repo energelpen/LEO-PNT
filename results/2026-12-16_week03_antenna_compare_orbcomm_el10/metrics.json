@@ -1,0 +1,170 @@
+{
+  "label": "SIMULATED",
+  "created_utc": "2026-12-16T05:13:01+00:00",
+  "git": {
+    "commit": "51fb6e653738fdaa2e5e867c9c8dd53e32643f63",
+    "dirty": false
+  },
+  "label_note": "simulated patterns; real TLE geometry; EIRP is assumed (see link_meta)",
+  "comparison": {
+    "vdipole_137": {
+      "mean_cn0_dbhz": 70.44325701955869,
+      "median_cn0_dbhz": 71.3840792831052,
+      "p10_cn0_dbhz": 63.99965466024421,
+      "visible_samples": 3083,
+      "frac_above_40_dbhz": 1.0,
+      "frac_above_45_dbhz": 1.0,
+      "frac_above_50_dbhz": 1.0,
+      "mean_minus_isotropic_db": -2.1708143444040076
+    },
+    "qfh_137": {
+      "mean_cn0_dbhz": 74.96377052155711,
+      "median_cn0_dbhz": 74.88448865686874,
+      "p10_cn0_dbhz": 71.58814349627838,
+      "visible_samples": 3083,
+      "frac_above_40_dbhz": 1.0,
+      "frac_above_45_dbhz": 1.0,
+      "frac_above_50_dbhz": 1.0,
+      "mean_minus_isotropic_db": 2.349699157594415
+    },
+    "turnstile_137": {
+      "mean_cn0_dbhz": 73.55854802734106,
+      "median_cn0_dbhz": 73.82814210139247,
+      "p10_cn0_dbhz": 70.70118321511501,
+      "visible_samples": 3083,
+      "frac_above_40_dbhz": 1.0,
+      "frac_above_45_dbhz": 1.0,
+      "frac_above_50_dbhz": 1.0,
+      "mean_minus_isotropic_db": 0.9444766633783672
+    },
+    "isotropic_rhcp_0dBi": {
+      "mean_cn0_dbhz": 72.6140713639627,
+      "median_cn0_dbhz": 72.22516037713598,
+      "p10_cn0_dbhz": 70.08555049940097,
+      "visible_samples": 3083,
+      "frac_above_40_dbhz": 1.0,
+      "frac_above_45_dbhz": 1.0,
+      "frac_above_50_dbhz": 1.0,
+      "mean_minus_isotropic_db": 0.0
+    }
+  },
+  "antenna_metrics": {
+    "vdipole_137": {
+      "model": "NEC2 method of moments (PyNEC)",
+      "design_params": {
+        "arm_m": 0.5038174302835621,
+        "angle_deg": 120.0,
+        "radius_m": 0.0015,
+        "gap_m": 0.04,
+        "height_m": 1.5
+      },
+      "ground": "real(eps_r=5.0, sigma=0.01 S/m)",
+      "z_in_ohm_at_f": [
+        56.89115288070689,
+        2.4938233960585676
+      ],
+      "s11_db_at_f": -23.280877982077076,
+      "s11_min_freq_hz": 137000000.0,
+      "s11_10db_bandwidth_hz": 9000000.0,
+      "radiation_efficiency_free_space": 0.9985601161050862,
+      "efficiency_note": "integrated on a 5-degree grid; numerical error about +-1%",
+      "axial_ratio_zenith_db": 14.347335258632349,
+      "g_rhcp_azmean_el5_dbi": -8.739457950892284,
+      "g_rhcp_azmean_el10_dbi": -2.6831370246939605,
+      "g_rhcp_azmean_el20_dbi": 0.6150680568428448,
+      "g_rhcp_azmean_el30_dbi": -0.6941888292060048,
+      "g_rhcp_azmean_el45_dbi": -5.773634216632482,
+      "g_rhcp_azmean_el60_dbi": -1.6095655567646068,
+      "g_rhcp_azmean_el90_dbi": -0.29750213759552274,
+      "g_linear_azmean_el5_dbi": -7.030163987631809,
+      "g_linear_azmean_el10_dbi": -1.8903668619081582,
+      "g_linear_azmean_el20_dbi": 0.7000403393511465,
+      "g_linear_azmean_el30_dbi": -1.1286119638557066,
+      "g_linear_azmean_el45_dbi": -7.147295775473269,
+      "g_linear_azmean_el60_dbi": -1.7773443373147255,
+      "g_linear_azmean_el90_dbi": 1.5589958303719187
+    },
+    "qfh_137": {
+      "model": "NEC2 method of moments (PyNEC)",
+      "design_params": {
+        "loop_large_m": 2.3657284035356403,
+        "loop_small_m": 2.2097634517392457,
+        "d_over_h": 0.44,
+        "radius_m": 0.003,
+        "height_m": 1.5,
+        "sense": "RHCP",
+        "dims": {
+          "loop0": {
+            "length_m": 2.3657284035356403,
+            "diameter_m": 0.3143630940515645,
+            "height_m": 0.7144615773899193
+          },
+          "loop1": {
+            "length_m": 2.2097634517392457,
+            "diameter_m": 0.293638134780229,
+            "height_m": 0.6673593972277931
+          }
+        },
+        "top_z_m": 2.2144615773899194
+      },
+      "ground": "real(eps_r=5.0, sigma=0.01 S/m)",
+      "z_in_ohm_at_f": [
+        50.227692367268865,
+        -2.620935967115938
+      ],
+      "s11_db_at_f": -31.620941285305612,
+      "s11_min_freq_hz": 137500000.0,
+      "s11_10db_bandwidth_hz": 9500000.0,
+      "radiation_efficiency_free_space": 1.0059047885967085,
+      "efficiency_note": "integrated on a 5-degree grid; numerical error about +-1%",
+      "axial_ratio_zenith_db": 2.530646340604974,
+      "g_rhcp_azmean_el5_dbi": -2.815523938351202,
+      "g_rhcp_azmean_el10_dbi": 1.6694889468494116,
+      "g_rhcp_azmean_el20_dbi": 2.60204622043878,
+      "g_rhcp_azmean_el30_dbi": 1.6396012239003308,
+      "g_rhcp_azmean_el45_dbi": 3.3231730638141257,
+      "g_rhcp_azmean_el60_dbi": 3.6131227320683283,
+      "g_rhcp_azmean_el90_dbi": 4.388600545294328,
+      "g_linear_azmean_el5_dbi": -5.692488047348245,
+      "g_linear_azmean_el10_dbi": -1.2068376650280535,
+      "g_linear_azmean_el20_dbi": -0.23423661741999224,
+      "g_linear_azmean_el30_dbi": -1.159645008468866,
+      "g_linear_azmean_el45_dbi": 0.4673012957433484,
+      "g_linear_azmean_el60_dbi": 0.7487043998984909,
+      "g_linear_azmean_el90_dbi": 1.5081263946501975
+    },
+    "turnstile_137": {
+      "model": "NEC2 method of moments (PyNEC)",
+      "design_params": {
+        "arm_m": 0.52,
+        "droop_deg": 30.0,
+        "height_m": 1.5
+      },
+      "ground": "real(eps_r=5.0, sigma=0.01 S/m)",
+      "z_in_ohm_at_f": [
+        60.423400778681376,
+        31.908269642408833
+      ],
+      "s11_db_at_f": -10.691099424869211,
+      "s11_min_freq_hz": 133000000.0,
+      "s11_10db_bandwidth_hz": 8500000.0,
+      "radiation_efficiency_free_space": 1.0017327069588342,
+      "efficiency_note": "integrated on a 5-degree grid; numerical error about +-1%",
+      "axial_ratio_zenith_db": 0.4872360469794148,
+      "g_rhcp_azmean_el5_dbi": -5.596698135127241,
+      "g_rhcp_azmean_el10_dbi": -0.4769181337529133,
+      "g_rhcp_azmean_el20_dbi": 2.3710713942403956,
+      "g_rhcp_azmean_el30_dbi": 1.1699827165876258,
+      "g_rhcp_azmean_el45_dbi": -4.4936772094270685,
+      "g_rhcp_azmean_el60_dbi": -0.9057411302557893,
+      "g_rhcp_azmean_el90_dbi": 3.0272291279848385,
+      "g_linear_azmean_el5_dbi": -7.879272416270861,
+      "g_linear_azmean_el10_dbi": -2.63386862441636,
+      "g_linear_azmean_el20_dbi": 0.29253623387664385,
+      "g_linear_azmean_el30_dbi": -0.9957485273313964,
+      "g_linear_azmean_el45_dbi": -6.789549066595242,
+      "g_linear_azmean_el60_dbi": -3.282292656516001,
+      "g_linear_azmean_el90_dbi": 0.47829318078040833
+    }
+  }
+}

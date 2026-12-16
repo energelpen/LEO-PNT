@@ -1,0 +1,94 @@
+{
+  "label": "SIMULATED",
+  "created_utc": "2026-12-16T05:12:10+00:00",
+  "git": {
+    "commit": "51fb6e653738fdaa2e5e867c9c8dd53e32643f63",
+    "dirty": false
+  },
+  "model": "NEC2 method of moments (PyNEC)",
+  "design_params": {
+    "loop_large_m": 2.3657284035356403,
+    "loop_small_m": 2.2097634517392457,
+    "d_over_h": 0.44,
+    "radius_m": 0.003,
+    "height_m": 1.5,
+    "sense": "RHCP",
+    "dims": {
+      "loop0": {
+        "length_m": 2.3657284035356403,
+        "diameter_m": 0.3143630940515645,
+        "height_m": 0.7144615773899193
+      },
+      "loop1": {
+        "length_m": 2.2097634517392457,
+        "diameter_m": 0.293638134780229,
+        "height_m": 0.6673593972277931
+      }
+    },
+    "top_z_m": 2.2144615773899194
+  },
+  "ground": "real(eps_r=5.0, sigma=0.01 S/m)",
+  "z_in_ohm_at_f": [
+    50.227692367268865,
+    -2.620935967115938
+  ],
+  "s11_db_at_f": -31.620941285305612,
+  "s11_min_freq_hz": 137500000.0,
+  "s11_10db_bandwidth_hz": 9500000.0,
+  "radiation_efficiency_free_space": 1.0059047885967085,
+  "efficiency_note": "integrated on a 5-degree grid; numerical error about +-1%",
+  "axial_ratio_zenith_db": 2.530646340604974,
+  "g_rhcp_azmean_el5_dbi": -2.815523938351202,
+  "g_rhcp_azmean_el10_dbi": 1.6694889468494116,
+  "g_rhcp_azmean_el20_dbi": 2.60204622043878,
+  "g_rhcp_azmean_el30_dbi": 1.6396012239003308,
+  "g_rhcp_azmean_el45_dbi": 3.3231730638141257,
+  "g_rhcp_azmean_el60_dbi": 3.6131227320683283,
+  "g_rhcp_azmean_el90_dbi": 4.388600545294328,
+  "g_linear_azmean_el5_dbi": -5.692488047348245,
+  "g_linear_azmean_el10_dbi": -1.2068376650280535,
+  "g_linear_azmean_el20_dbi": -0.23423661741999224,
+  "g_linear_azmean_el30_dbi": -1.159645008468866,
+  "g_linear_azmean_el45_dbi": 0.4673012957433484,
+  "g_linear_azmean_el60_dbi": 0.7487043998984909,
+  "g_linear_azmean_el90_dbi": 1.5081263946501975,
+  "sensitivity": {
+    "length_-1cm": {
+      "s11_db_at_f": -26.355984649594973,
+      "s11_min_freq_hz": 138000000.0,
+      "axial_ratio_zenith_db": 2.6801926215779917
+    },
+    "length_+1cm": {
+      "s11_db_at_f": -23.705613520891184,
+      "s11_min_freq_hz": 137000000.0,
+      "axial_ratio_zenith_db": 2.3870183737865425
+    },
+    "height_0.5m": {
+      "g_rhcp_azmean_el5_dbi": -7.200813941227997,
+      "g_rhcp_azmean_el10_dbi": -2.0038574344977715,
+      "g_rhcp_azmean_el20_dbi": 1.7641745313991575,
+      "g_rhcp_azmean_el30_dbi": 2.787800522077494,
+      "g_rhcp_azmean_el45_dbi": 3.229013803352465,
+      "g_rhcp_azmean_el60_dbi": 3.9074312459250837,
+      "g_rhcp_azmean_el90_dbi": 4.690774356660799
+    },
+    "height_3m": {
+      "g_rhcp_azmean_el5_dbi": 0.9373577316221273,
+      "g_rhcp_azmean_el10_dbi": 3.074678171482831,
+      "g_rhcp_azmean_el20_dbi": -0.7061950061657274,
+      "g_rhcp_azmean_el30_dbi": 2.6956106260032895,
+      "g_rhcp_azmean_el45_dbi": 3.261316365412954,
+      "g_rhcp_azmean_el60_dbi": 3.7191567401583696,
+      "g_rhcp_azmean_el90_dbi": 4.867168152342481
+    },
+    "free_space": {
+      "g_rhcp_azmean_el5_dbi": -1.1195781918397665,
+      "g_rhcp_azmean_el10_dbi": -0.3079499065333376,
+      "g_rhcp_azmean_el20_dbi": 0.9212001041700345,
+      "g_rhcp_azmean_el30_dbi": 1.8347047419318852,
+      "g_rhcp_azmean_el45_dbi": 2.9714800529194463,
+      "g_rhcp_azmean_el60_dbi": 3.9008247667355747,
+      "g_rhcp_azmean_el90_dbi": 4.457532823250786
+    }
+  }
+}

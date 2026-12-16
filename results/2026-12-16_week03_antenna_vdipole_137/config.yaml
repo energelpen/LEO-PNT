@@ -1,0 +1,28 @@
+command: leo-pnt antenna sim
+config_file: configs/antennas/vdipole_137.yaml
+config:
+  name: vdipole_137
+  type: v_dipole
+  freq_hz: 137500000.0
+  design: auto
+  params:
+    angle_deg: 120.0
+    radius_m: 0.0015
+    gap_m: 0.04
+    height_m: 1.5
+  conductivity_s_m: 35000000.0
+  ground:
+    kind: real
+    eps_r: 5.0
+    sigma_s_m: 0.01
+  sweep:
+  - 124000000.0
+  - 151000000.0
+  - 55
+  sources:
+  - title: Common 137 MHz V-dipole build (arms ~53 cm, 120 deg, horizontal, N-S)
+    note: used only as the starting point; the NEC2 run decides the length
+  verified_on: '2026-12-16'
+  unverified:
+  - roof ground constants (eps_r 5, sigma 0.01 S/m are assumptions for concrete)
+  - mast height above the roof

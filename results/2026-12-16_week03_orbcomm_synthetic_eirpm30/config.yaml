@@ -1,0 +1,30 @@
+command: leo-pnt process
+recording_meta:
+  global:
+    core:datatype: cf32_le
+    core:sample_rate: 153600.0
+    core:version: 1.2.0
+    core:sha512: fd0ac29ff380467fde80567f4e5b6f1e620f8c413c901c3deb0a6459333747423d35619a951578e005a8219b20fedd480b47a0f4488eb238bc28a6995b89839e
+    core:recorder: leo-pnt
+    core:description: SYNTHETIC Orbcomm-like SDPSK from TLE geometry (not a real recording)
+    core:extensions:
+    - name: leo_pnt
+      version: 0.1.0
+      optional: true
+    leo_pnt:time_source: simulation truth
+    leo_pnt:receive_only: true
+    core:hw: synthetic
+    leo_pnt:synthetic: true
+    leo_pnt:channels:
+      '-12500.0': ORBCOMM FM113
+      '12500.0': ORBCOMM FM117
+    leo_pnt:tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+    leo_pnt:eirp_dbw: -18.0
+    leo_pnt:time_sigma_s: 0.0
+  captures:
+  - core:sample_start: 0
+    core:frequency: 137500000.0
+    core:datetime: '2026-12-16T07:08:29.404332Z'
+  annotations: []
+tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+truth_file: data/synthetic/orbcomm_synth_eirp-30.truth.json

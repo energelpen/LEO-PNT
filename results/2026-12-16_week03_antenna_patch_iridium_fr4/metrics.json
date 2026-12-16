@@ -1,0 +1,42 @@
+{
+  "label": "SIMULATED",
+  "created_utc": "2026-12-16T05:12:19+00:00",
+  "git": {
+    "commit": "51fb6e653738fdaa2e5e867c9c8dd53e32643f63",
+    "dirty": false
+  },
+  "model": "analytic cavity / transmission-line model, infinite ground plane",
+  "substrate": {
+    "name": "FR-4",
+    "eps_r": 4.4,
+    "tan_d": 0.02,
+    "h_m": 0.0016,
+    "source": "typical FR-4 datasheet values (eps_r 4.2-4.7); verify the board used"
+  },
+  "side_m": 0.044076430982815336,
+  "corner_truncation_leg_m": 0.006081879639173003,
+  "feed_from_edge_m": 0.015557666428498545,
+  "q_total": 26.26075475761388,
+  "q_rad": 58.63781893354546,
+  "radiation_efficiency": 0.4478467179581718,
+  "mode_freqs_hz": [
+    1590381694.5197482,
+    1652118305.4802518
+  ],
+  "s11_db_at_f": -83.35129760602827,
+  "axial_ratio_broadside_db_at_f": 0.0827260468231086,
+  "axial_ratio_zenith_db": 0.13154151061004804,
+  "g_rhcp_azmean_el5_dbi": -4.955762199793899,
+  "g_rhcp_azmean_el10_dbi": -4.178939619013454,
+  "g_rhcp_azmean_el20_dbi": -2.742190466931877,
+  "g_rhcp_azmean_el30_dbi": -1.456230212125866,
+  "g_rhcp_azmean_el45_dbi": 0.17170997863652576,
+  "g_rhcp_azmean_el60_dbi": 1.3955317717455407,
+  "g_rhcp_azmean_el90_dbi": 2.415795559803554,
+  "sensitivity": {
+    "s11_10db_bandwidth_hz": 83899687.50000024,
+    "df_per_side_mm_hz": -35759593.587700605,
+    "df_per_eps_0p2_hz": -34648352.18003249,
+    "ar3db_bandwidth_hz": 21319437.5
+  }
+}

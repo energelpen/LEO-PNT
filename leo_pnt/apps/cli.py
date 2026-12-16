@@ -6,7 +6,7 @@ import csv
 import io
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import typer
 
@@ -237,6 +237,405 @@ def sim_cmd(
         )
         nees_hist(res.nees[res.converged], 3, d / "nees.png", f"{cfg.name}: position NEES", "SIMULATED")
         typer.echo(f"saved -> {d}")
+
+
+antenna_app = typer.Typer(
+    help="Antenna EM simulation (NEC2 wire antennas, analytic patch).", no_args_is_help=True
+)
+app.add_typer(antenna_app, name="antenna")
+iq_app = typer.Typer(help="Synthetic IQ recordings.", no_args_is_help=True)
+app.add_typer(iq_app, name="iq")
+
+
+@antenna_app.command("sim")
+def antenna_sim_cmd(
+    config: Path = typer.Argument(..., help="configs/antennas/<name>.yaml"),
+    save: str | None = typer.Option(None, help="Save run to results/<date>_<SAVE>/."),
+    root: Path = typer.Option(Path("."), help="Repository root."),
+) -> None:
+    """Design/simulate one antenna: S11, impedance, pattern (RHCP/LHCP), AR, efficiency, sensitivity."""
+    import json
+
+    from leo_pnt.antennas.runner import run_antenna, write_antenna_run
+
+    run = run_antenna(config)
+    summary = {k: v for k, v in run.metrics.items() if k != "sensitivity"}
+    typer.echo(json.dumps(summary, indent=2, default=str))
+    if save:
+        from leo_pnt.apps.results import run_dir, write_run
+
+        d = run_dir(save, root / "results")
+        write_antenna_run(run, d)
+        write_run(
+            d,
+            "SIMULATED",
+            {"command": "leo-pnt antenna sim", "config_file": _posix(config), "config": _plain(run.config)},
+            run.metrics,
+        )
+        typer.echo(f"saved -> {d}")
+
+
+@antenna_app.command("compare")
+def antenna_compare_cmd(
+    antennas: list[Path] = typer.Option(
+        [
+            Path("configs/antennas/vdipole_137.yaml"),
+            Path("configs/antennas/qfh_137.yaml"),
+            Path("configs/antennas/turnstile_137.yaml"),
+        ],
+        "--antenna",
+        "-a",
+    ),
+    link: Path = typer.Option(Path("configs/link/orbcomm.yaml")),
+    site: Path = typer.Option(Path("configs/site.yaml")),
+    tle_file: Path = typer.Option(..., help="TLE file for the pass geometry."),
+    start: str = typer.Option(..., help="Window start, ISO-8601 UTC."),
+    hours: float = typer.Option(24.0),
+    step: float = typer.Option(10.0, help="Geometry step [s]."),
+    min_el: float = typer.Option(0.0, help="Count samples above this elevation [deg]."),
+    save: str | None = typer.Option(None),
+    root: Path = typer.Option(Path(".")),
+) -> None:
+    """Pass-integrated C/N0 with simulated patterns vs an isotropic antenna (brief 15.3)."""
+    import json
+
+    from leo_pnt.antennas.patterns import isotropic
+    from leo_pnt.antennas.runner import run_antenna, write_antenna_run
+    from leo_pnt.channel.link_budget import LinkParams, compare_antennas, pass_geometry
+    from leo_pnt.orbits.tle import load_tle_file
+
+    lp = LinkParams.from_yaml(link)
+    runs = {}
+    for a in antennas:
+        r = run_antenna(a)
+        runs[r.name] = r
+    pats = {name: r.pattern for name, r in runs.items()}
+    pats["isotropic_rhcp_0dBi"] = isotropic(lp.carrier_hz, "RHCP")
+    site_cfg = load_site(site)
+    t0 = TimeTag.from_iso(start)
+    geom = pass_geometry(load_tle_file(tle_file), site_cfg.geodetic(), t0, hours * 3600, step)
+    table = compare_antennas(geom, pats, lp, min_el)
+    iso = table["isotropic_rhcp_0dBi"]["mean_cn0_dbhz"]
+    for row in table.values():
+        row["mean_minus_isotropic_db"] = row["mean_cn0_dbhz"] - iso
+    typer.echo(json.dumps(table, indent=2))
+    if save:
+        from leo_pnt.analysis.plots import elevation_cuts
+        from leo_pnt.apps.results import run_dir, write_run
+
+        d = run_dir(save, root / "results")
+        for name, r in runs.items():
+            write_antenna_run(r, d / name)
+        elevation_cuts(
+            pats,
+            lp.tx_polarization,
+            d / "elevation_cuts.png",
+            f"Realised gain for a {lp.tx_polarization} transmitter",
+            "SIMULATED",
+        )
+        write_run(
+            d,
+            "SIMULATED",
+            {
+                "command": "leo-pnt antenna compare",
+                "antennas": [_posix(a) for a in antennas],
+                "link_file": _posix(link),
+                "link": {**{k: v for k, v in lp.__dict__.items() if k != "meta"}, "t_sys_k": lp.t_sys_k},
+                "link_meta": _plain(lp.meta),
+                "site": site_cfg.model_dump(),
+                "tle_file": _posix(tle_file),
+                "start_utc": t0.iso(),
+                "hours": hours,
+                "step_s": step,
+                "min_el_deg": min_el,
+            },
+            {
+                "label_note": "simulated patterns; real TLE geometry; EIRP is assumed (see link_meta)",
+                "comparison": table,
+                "antenna_metrics": {
+                    n: {k: v for k, v in r.metrics.items() if k != "sensitivity"} for n, r in runs.items()
+                },
+            },
+        )
+        typer.echo(f"saved -> {d}")
+
+
+@iq_app.command("synth")
+def iq_synth_cmd(
+    out: Path = typer.Option(
+        Path("data/synthetic/orbcomm_synth"), help="SigMF base path (data/ is git-ignored)."
+    ),
+    tle_file: Path = typer.Option(...),
+    site: Path = typer.Option(Path("configs/site.yaml")),
+    start: str = typer.Option(
+        ..., help="Search start (ISO UTC); the window is centred on the first good pass."
+    ),
+    duration: float = typer.Option(240.0, help="Recording length [s]."),
+    min_pass_el: float = typer.Option(30.0),
+    pattern: Path = typer.Option(..., help="Antenna pattern base path (from `antenna sim --save`)."),
+    link: Path = typer.Option(Path("configs/link/orbcomm.yaml")),
+    eirp_offset_db: float = typer.Option(0.0, help="Added to the configured EIRP (sensitivity runs)."),
+    fs: float = typer.Option(153600.0),
+    seed: int = typer.Option(0),
+) -> None:
+    """Write a synthetic Orbcomm SigMF recording from real TLE geometry plus a truth JSON."""
+    import dataclasses
+    import json
+
+    from leo_pnt.antennas.patterns import AntennaPattern
+    from leo_pnt.channel.link_budget import LinkParams
+    from leo_pnt.orbits.tle import load_tle_file
+    from leo_pnt.sdr.capture import record
+    from leo_pnt.sim.iq_scenario import best_window, build_orbcomm_scene
+
+    recs = load_tle_file(tle_file)
+    geo = load_site(site).geodetic()
+    lp = LinkParams.from_yaml(link)
+    lp = dataclasses.replace(lp, eirp_dbw=lp.eirp_dbw + eirp_offset_db)
+    st = best_window(recs, geo, TimeTag.from_iso(start), 24.0, duration, min_pass_el)
+    sc = build_orbcomm_scene(recs, geo, st, duration, AntennaPattern.load(pattern), lp, fs_hz=fs, seed=seed)
+    channels = {f"{e.offset_hz:.1f}": e.sat_id for e in sc.emitters}
+    info = record(
+        sc.source,
+        out,
+        duration,
+        description="SYNTHETIC Orbcomm-like SDPSK from TLE geometry (not a real recording)",
+        hw="synthetic",
+        time_source="simulation truth",
+        extra={
+            "synthetic": True,
+            "channels": channels,
+            "tle_file": _posix(tle_file),
+            "eirp_dbw": lp.eirp_dbw,
+        },
+    )
+    truth = {
+        "start_utc": st.iso(),
+        "center_hz": sc.center_hz,
+        "meta": sc.meta,
+        "emitters": [
+            {
+                "sat_id": e.sat_id,
+                "offset_hz": e.offset_hz,
+                "f_tx_hz": e.f_tx_hz,
+                "t_s": e.t_s.tolist(),
+                "doppler_hz": e.doppler_hz.tolist(),
+                "el_deg": e.el_deg.tolist(),
+                "cn0_dbhz": e.cn0_dbhz.tolist(),
+            }
+            for e in sc.emitters
+        ],
+    }
+    out.with_name(out.name + ".truth.json").write_text(json.dumps(truth), encoding="utf-8")
+    typer.echo(f"wrote {info.data_path} ({info.n_samples} samples, start {st.iso()}), channels {channels}")
+
+
+@app.command("process")
+def process_cmd(
+    recording: Path = typer.Argument(..., help="SigMF recording (.sigmf-meta or base path)."),
+    tle_file: Path | None = typer.Option(
+        None, help="TLEs for Doppler prediction of the channels in the metadata."
+    ),
+    site: Path = typer.Option(Path("configs/site.yaml")),
+    truth: Path | None = typer.Option(None, help="Truth JSON (synthetic recordings) for error statistics."),
+    save: str | None = typer.Option(None),
+    root: Path = typer.Option(Path(".")),
+) -> None:
+    """Orbcomm front end on a recording: detect/channelise, acquire, track; write observations."""
+    import json
+
+    import numpy as np
+
+    from leo_pnt.dsp.frontends.orbcomm import process_source
+    from leo_pnt.sdr.capture import SigMFSource
+
+    src = SigMFSource(recording)
+    meta = src.info.meta["global"]
+    chan_map = {float(k): v for k, v in (meta.get("leo_pnt:channels") or {}).items()}
+    channels = sorted(chan_map) if chan_map else None
+    predict = {}
+    if tle_file is not None and chan_map and src.info.start is not None:
+        from leo_pnt.orbits.tle import load_tle_file
+        from leo_pnt.sim.iq_scenario import predictor, tle_doppler_predictor
+
+        by_name = {r.name: r for r in load_tle_file(tle_file)}
+        geo = load_site(site).geodetic()
+        for off, sat in chan_map.items():
+            if sat in by_name:
+                predict[off] = predictor(
+                    *tle_doppler_predictor(
+                        by_name[sat], geo, src.info.start, src.info.duration_s, src.center_freq_hz + off
+                    )
+                )
+    res = process_source(src, src.info.duration_s, channels_hz=channels, predict=predict)
+    summary: dict[str, Any] = {"channels": []}
+    tr = json.loads(truth.read_text(encoding="utf-8")) if truth else None
+    for r in res:
+        row: dict[str, Any] = {
+            "offset_hz": r.offset_hz,
+            "sat_hint": chan_map.get(r.offset_hz),
+            "tracked": r.tracker is not None,
+        }
+        if r.acquisition is not None:
+            row["acq_peak_to_noise_db"] = r.acquisition.peak_to_noise_db
+        if r.tracker is not None:
+            o = r.tracker.out.arrays()
+            row.update(
+                n_outputs=int(o["t_s"].size),
+                lock_fraction=float(np.mean(o["locked"])),
+                first_output_s=float(o["t_s"][0]) if o["t_s"].size else None,
+                n_doppler_obs=sum(1 for ob in r.observations if ob.kind.value == "DOPPLER"),
+                median_sigma_freq_hz=float(np.median(o["sigma_freq_hz"])),
+            )
+            if tr is not None:
+                em = min(tr["emitters"], key=lambda e: abs(e["offset_hz"] - r.offset_hz))
+                f_true = em["f_tx_hz"] + np.interp(o["t_s"], em["t_s"], em["doppler_hz"])
+                err = o["freq_hz"] + r.offset_hz + tr["center_hz"] - f_true
+                ok = (o["locked"] > 0) & (np.arange(err.size) >= 50)
+                cn0_true = np.interp(o["t_s"], em["t_s"], em["cn0_dbhz"])
+                row.update(
+                    truth_sat=em["sat_id"],
+                    doppler_err_rms_hz=float(np.sqrt(np.mean(err[ok] ** 2))) if ok.any() else None,
+                    doppler_err_mean_hz=float(np.mean(err[ok])) if ok.any() else None,
+                    kf_sigma_mean_hz=float(np.mean(o["sigma_freq_hz"][ok])) if ok.any() else None,
+                    rms_over_sigma=float(np.sqrt(np.mean(err[ok] ** 2)) / np.mean(o["sigma_freq_hz"][ok]))
+                    if ok.any()
+                    else None,
+                    truth_cn0_dbhz_range=[float(cn0_true.min()), float(cn0_true.max())],
+                )
+        summary["channels"].append(row)
+    typer.echo(json.dumps(summary, indent=2))
+    if save:
+        from leo_pnt.apps.results import run_dir, write_run
+
+        d = run_dir(save, root / "results")
+        rows = [
+            [
+                ob.t_rx.iso(),
+                ob.sat_id,
+                ob.kind.value,
+                f"{ob.value:.6f}",
+                f"{ob.sigma:.6g}",
+                f"{ob.carrier_hz:.0f}",
+                f"{ob.cn0_dbhz:.2f}",
+            ]
+            for r in res
+            for ob in r.observations
+        ]
+        buf = io.StringIO()
+        w = csv.writer(buf, lineterminator="\n")
+        w.writerow(
+            ["t_rx_utc", "sat_id", "kind", "value", "sigma", "carrier_hz", "cn0_dbhz_4th_power_domain"]
+        )
+        w.writerows(rows)
+        (d / "observations.csv").write_text(buf.getvalue(), encoding="utf-8")
+        label: Literal["SIMULATED", "REAL DATA"] = (
+            "SIMULATED" if meta.get("leo_pnt:synthetic") else "REAL DATA"
+        )
+        write_run(
+            d,
+            label,
+            {
+                "command": "leo-pnt process",
+                "recording_meta": _plain(src.info.meta),
+                "tle_file": _posix(tle_file) if tle_file else None,
+                "truth_file": _posix(truth) if truth else None,
+            },
+            summary,
+        )
+        typer.echo(f"saved -> {d}")
+
+
+@app.command("capture")
+def capture_cmd(
+    constellation: str = typer.Option("orbcomm", "--constellation", "-c"),
+    site: Path = typer.Option(Path("configs/site.yaml")),
+    hours: float = typer.Option(12.0),
+    start: str | None = typer.Option(None),
+    tle_file: Path | None = typer.Option(None),
+    cache_dir: Path = typer.Option(Path("data/tle")),
+    config_dir: Path = typer.Option(Path("configs")),
+    sample_rate: float = typer.Option(1.2288e6),
+    min_max_el: float = typer.Option(20.0, help="Only passes culminating above this [deg]."),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Print the plan only."),
+    device: str = typer.Option("rtlsdr", help="rtlsdr | soapy"),
+    out_dir: Path = typer.Option(Path("data/recordings")),
+    gain: str = typer.Option("auto"),
+    ppm: int = typer.Option(0),
+) -> None:
+    """Plan (and with hardware, record) pass-driven SigMF captures."""
+    import time as _time
+
+    from leo_pnt.channel.geometry import predict_passes
+    from leo_pnt.orbits.tle import TleCache, filter_records, load_tle_file
+    from leo_pnt.sdr.scheduler import format_jobs, plan_captures
+
+    site_cfg = load_site(site)
+    cfg = load_constellation(constellation, config_dir)
+    t0 = TimeTag.from_iso(start) if start else TimeTag.now()
+    if tle_file is not None:
+        records = load_tle_file(tle_file)
+    else:
+        if cfg.tle.group is None:
+            raise typer.BadParameter("constellation has no CelesTrak group")
+        records = TleCache(cache_dir).get(cfg.tle.group).records
+    records = filter_records(records, cfg.tle.name_prefix)
+    passes = predict_passes(
+        records,
+        site_cfg.geodetic(),
+        t0,
+        hours * 3600,
+        math.radians(site_cfg.min_elevation_deg),
+        20.0,
+        cfg.name,
+    )
+    jobs = plan_captures(passes, cfg.downlink.centre_hz, sample_rate, min_max_elevation_deg=min_max_el)
+    typer.echo(format_jobs(jobs))
+    if dry_run:
+        return
+    from leo_pnt.sdr.capture import RtlSdrSource, SoapySource, record  # pragma: no cover - hardware
+
+    for j in jobs:  # pragma: no cover - hardware
+        wait = j.start.seconds_since(TimeTag.now())
+        if wait < -j.duration_s:
+            continue
+        if wait > 0:
+            typer.echo(f"waiting {wait:.0f} s for {j.name()}")
+            _time.sleep(wait)
+        src = (
+            RtlSdrSource(j.center_freq_hz, j.sample_rate_hz, gain if gain == "auto" else float(gain), ppm)
+            if device == "rtlsdr"
+            else SoapySource(j.center_freq_hz, j.sample_rate_hz)
+        )
+        try:
+            dur = j.stop.seconds_since(TimeTag.now())
+            info = record(
+                src,
+                out_dir / j.name(),
+                dur,
+                hw=device,
+                description=f"{cfg.name} pass capture: {', '.join(j.sats)}",
+                extra={"sats_predicted": j.sats, "site_name": site_cfg.name},
+            )
+            typer.echo(f"recorded {info.data_path}")
+        finally:
+            src.close()
+
+
+def _posix(p: Path | None) -> str | None:
+    return None if p is None else str(p).replace("\\", "/")
+
+
+def _plain(x: Any) -> Any:
+    import datetime as _dt
+
+    if isinstance(x, dict):
+        return {str(k): _plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_plain(v) for v in x]
+    if isinstance(x, (_dt.date, _dt.datetime)):
+        return x.isoformat()
+    return x
 
 
 if __name__ == "__main__":  # pragma: no cover

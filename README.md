@@ -31,7 +31,7 @@ leo_pnt/core       time scales, frames, typed data model, config models
 leo_pnt/orbits     TLE fetch/cache, vectorised SGP4
 leo_pnt/channel    geometry and pass prediction
 leo_pnt/apps       `leo-pnt` CLI
-leo_pnt/antennas   (Week 3+) antenna EM simulation
+leo_pnt/antennas   NEC2 wire antennas, analytic patch, pattern tables (docs/ANTENNAS.md)
 leo_pnt/sensors    (Week 2+) GNSS / IMU / baro readers
 configs/           constellation, site, receiver, scenario, filter, antenna YAML
 results/           saved runs (config, metrics, git commit), labelled SIMULATED or REAL DATA

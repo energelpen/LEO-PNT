@@ -59,7 +59,7 @@ packages = ["leo_pnt"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["sgp4.*", "skyfield.*", "scipy.*", "pyubx2.*", "georinex.*"]
+module = ["sgp4.*", "skyfield.*", "scipy.*", "pyubx2.*", "georinex.*", "PyNEC", "rtlsdr", "SoapySDR"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

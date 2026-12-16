@@ -1,0 +1,23 @@
+command: leo-pnt antenna sim
+config_file: configs/antennas/patch_iridium_ro4003c.yaml
+config:
+  name: patch_iridium_ro4003c
+  type: patch
+  freq_hz: 1621250000.0
+  substrate: RO4003C
+  params:
+    sense: RHCP
+  sweep:
+  - 1500000000.0
+  - 1750000000.0
+  - 501
+  sources:
+  - title: Balanis, Antenna Theory (4th ed.), ch. 14 - transmission-line and cavity
+      models
+  - title: Garg et al., Microstrip Antenna Design Handbook, ch. 8 - single-feed CP
+      by corner truncation
+  verified_on: '2026-12-16'
+  unverified:
+  - infinite ground plane (finite-ground effects need openEMS)
+  - probe inductance and exact feed point (tune in openEMS / with a NanoVNA)
+  - which truncated diagonal gives RHCP for the chosen feed side (confirm in openEMS)
