@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Data: never commit IQ recordings or large data (see data/README.md)
+data/*
+!data/README.md
+*.sigmf-data
+*.iq
+*.cfile
+*.cu8
+*.cs16
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
