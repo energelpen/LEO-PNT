@@ -70,7 +70,7 @@ class Observation:
     carrier_hz: float
     frontend_id: str
     cn0_dbhz: float | None = None
-    meta: Mapping[str, Any] = field(default=_EMPTY)
+    meta: Mapping[str, Any] = field(default_factory=lambda: _EMPTY)
 
     def __post_init__(self) -> None:
         if not math.isfinite(self.value):
@@ -93,7 +93,7 @@ class SatState:
     vel_mps: F64
     source: EphemerisSource
     cov: F64 | None = None  # 6x6 [m, m/s] in ``frame`` (or RIC if stated in meta)
-    meta: Mapping[str, Any] = field(default=_EMPTY)
+    meta: Mapping[str, Any] = field(default_factory=lambda: _EMPTY)
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "pos_m", _vec3(self.pos_m, "pos_m"))
