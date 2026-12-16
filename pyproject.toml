@@ -29,6 +29,12 @@ dev = [
     "pre-commit>=3.7",
     "astropy>=6.0",  # independent cross-check of time scales in tests
 ]
+# Orekit reference propagation (Java via JPype; jdk4py bundles a Java runtime). Data archive:
+# data/orekit/orekit-data.zip from https://gitlab.orekit.org/orekit/orekit-data (git-ignored).
+orekit = [
+    "orekit-jpype>=13.0",
+    "jdk4py>=21",
+]
 
 [project.scripts]
 leo-pnt = "leo_pnt.apps.cli:app"
