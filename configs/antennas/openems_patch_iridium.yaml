@@ -1,0 +1,26 @@
+# openEMS FDTD model of the Iridium RHCP patch (tools/openems/patch_fdtd.py). SIMULATED.
+# Week 3 cavity-model start (side 50.15, trunc 5.28, feed 17.17 mm) tuned in openEMS in Week 9 (docs/ANTENNAS.md):
+# the opposite truncation diagonal gives RHCP with this feed; side/trunc/feed set for AR < 3 dB and S11 < -10 dB in band.
+name: openems_patch_iridium
+params:
+  f0_hz: 1621.25e+6
+  fc_hz: 400.0e+6            # Gaussian excitation 20 dB corner half-width
+  sweep_hz: [1500.0e+6, 1750.0e+6, 501]
+  band_hz: [1616.0e+6, 1626.5e+6]
+  farfield_hz: [1616.0e+6, 1621.25e+6, 1626.5e+6]
+  side_mm: 48.2
+  trunc_mm: 3.5           # each truncated corner: right isosceles cut of this leg length
+  feed_mm: 12.0              # probe distance from the patch edge along x (centre line)
+  h_mm: 1.524                # RO4003C 60 mil
+  eps_r: 3.38                # RO4003C process Dk (datasheet); design Dk 3.55 - see ANTENNAS.md
+  tan_d: 0.0027
+  ground_mm: 70.0            # square ground plane and substrate (finite, as milled)
+  truncate_diagonal: anti   # RHCP for this feed position
+  cells_per_wavelength: 30
+  substrate_cells: 4
+  max_timesteps: 200000
+  staircase_steps: 4        # corner cuts as staircases with mesh lines on the steps
+  end_criteria: 1.0e-5
+sources:
+  - title: openEMS Simple_Patch_Antenna tutorial (v0.37) - modelling approach
+  - title: Rogers RO4003C datasheet - Dk 3.38 +/- 0.05 (process), Df 0.0027

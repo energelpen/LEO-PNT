@@ -978,6 +978,93 @@ def _week8_sky(c: _Ctx) -> None:
     c.save(fig, "w8_visibility.png", "Iridium NEXT keeps several satellites in view between VHF passes.")
 
 
+# ----------------------------------------------------------------------------- week 9
+def week9(c: _Ctx) -> None:
+    m = c.metrics("week09_trade_study")
+    if m:
+        sop = m["sop"]
+        names = list(sop)
+        x = np.arange(len(names))
+        fig, axs = plt.subplots(1, 2, figsize=(13, 4.2))
+        axs[0].bar(x, [v["global"]["mean_visible"] for v in sop.values()], color="tab:blue")
+        axs[0].set_ylabel("Mean satellites above 10° (global)")
+        _title(axs[0], "Existing constellations: how many in view", "SIMULATED: SGP4 from real TLEs")
+        axs[1].bar(x - 0.2, [100 * v["global"]["p_ge1"] for v in sop.values()], 0.4, label="≥1 in view")
+        axs[1].bar(x + 0.2, [100 * v["global"]["p_ge4"] for v in sop.values()], 0.4, label="≥4 in view")
+        axs[1].set_ylabel("% of place-time (global, area-weighted)")
+        axs[1].legend(fontsize=8)
+        _title(axs[1], "Existing constellations: availability", "SIMULATED: SGP4 from real TLEs")
+        for ax in axs:
+            ax.set_xticks(x, names, fontsize=7, rotation=20)
+            ax.grid(True, axis="y", alpha=0.3)
+        c.save(
+            fig,
+            "w9_sop.png",
+            "Signals of opportunity: satellites in view and availability (GPS as a reference).",
+        )
+
+        ds = m["designs"]
+        fig, axs = plt.subplots(1, 2, figsize=(13, 4.5))
+        alts = sorted({d["altitude_km"] for d in ds})
+        cmap = plt.get_cmap("viridis")
+        for k, a in enumerate(alts):
+            sel = [d for d in ds if d["altitude_km"] == a]
+            col = cmap(k / max(1, len(alts) - 1))
+            for ax, key in ((axs[0], "p_ge6"), (axs[1], "pdop_p95")):
+                yv = [100 * d["global"][key] if key == "p_ge6" else min(d["global"][key], 30) for d in sel]
+                ax.scatter(
+                    [d["n_sats"] for d in sel],
+                    yv,
+                    color=col,
+                    s=[60 if d["pareto"] else 18 for d in sel],
+                    edgecolors=["k" if d["pareto"] else "none" for d in sel],
+                    label=f"{a:g} km",
+                )
+        axs[0].set_ylabel("≥6 satellites in view [% global]")
+        axs[1].set_ylabel("PDOP 95th percentile (30 = cap or unavailable)")
+        axs[1].set_yscale("log")
+        for ax in axs:
+            ax.set_xlabel("Satellites")
+            ax.grid(True, alpha=0.3)
+            ax.legend(fontsize=7, title="Altitude", title_fontsize=7)
+        _title(axs[0], "Dedicated design screening (outlined = Pareto-optimal)", "SIMULATED: Walker + J2")
+        _title(axs[1], "Geometry quality vs constellation size", "SIMULATED: Walker + J2")
+        c.save(fig, "w9_designs.png", "Design screening: availability and PDOP against satellite count.")
+
+        fin = m["finalists"]
+        names = list(fin)
+        x = np.arange(len(names))
+        fig, axs = plt.subplots(1, 2, figsize=(13, 4.2))
+        axs[0].bar(x - 0.2, [100 * v["global"]["p_ge6"] for v in fin.values()], 0.4, label="global")
+        axs[0].bar(x + 0.2, [100 * v["lat70"]["p_ge6"] for v in fin.values()], 0.4, label="|lat| ≤ 70°")
+        axs[0].set_ylim(80, 100.5)
+        axs[0].set_ylabel("≥6 satellites in view [%]")
+        axs[0].legend(fontsize=8)
+        axs[1].bar(x - 0.2, [min(v["global"]["pdop_p95"], 30) for v in fin.values()], 0.4, label="PDOP 95%")
+        axs[1].bar(x + 0.2, [v["global"]["pdop_median"] for v in fin.values()], 0.4, label="PDOP median")
+        axs[1].set_ylabel("PDOP (global)")
+        axs[1].legend(fontsize=8)
+        for ax in axs:
+            ax.set_xticks(x, names, fontsize=7, rotation=15)
+            ax.grid(True, axis="y", alpha=0.3)
+        lab = f"SIMULATED: {m['config']['final_days']:g} days, J2 precession"
+        _title(axs[0], "Finalists: availability for FDE", lab)
+        _title(axs[1], "Finalists: geometry", lab)
+        c.save(fig, "w9_finalists.png", "Finalist constellations over 7 days.")
+    o = c.metrics("week09_walker_vs_orekit")
+    if o:
+        fig, ax = plt.subplots(figsize=(9, 4))
+        for shell, r in o["shells"].items():
+            for s in r["sats"]:
+                ax.plot(s["series_t_days"], s["series_total_km"], lw=1, label=f"{shell} {s['sat']}")
+        ax.set_xlabel("Days from epoch")
+        ax.set_ylabel("Position difference [km]")
+        ax.grid(True, alpha=0.3)
+        ax.legend(fontsize=6, ncol=2)
+        _title(ax, "Our Walker (two-body + J2 secular) vs Orekit numerical (10x10 gravity)", "SIMULATED")
+        c.save(fig, "w9_orekit.png", "Walker vs Orekit: tens of km (< 0.4° of orbital arc) over 7 days.")
+
+
 WEEKS: dict[int, Callable[[_Ctx], None]] = {
     1: week1,
     2: week2,
@@ -987,6 +1074,7 @@ WEEKS: dict[int, Callable[[_Ctx], None]] = {
     6: week6,
     7: week7,
     8: week8,
+    9: week9,
 }
 
 

@@ -890,3 +890,123 @@ def _plain(x: Any) -> Any:
 
 if __name__ == "__main__":  # pragma: no cover
     app()
+
+
+_POSITIONING_REFS = {
+    "Orbcomm only, EKF v2 (Week 6 variant d)": "2026-12-16_week06_ekf_v2_ablation_d",
+    "Orbcomm + Meteor, one SDR (Week 7)": "2026-12-16_week07_ekf_v2_orbcomm_meteor",
+    "Orbcomm + Meteor, 2 h, 10 runs (Week 8)": "2026-12-16_week08_ekf_v2_om_2h",
+    "Orbcomm + Meteor + Iridium, 2 h, 10 runs (Week 8)": "2026-12-16_week08_ekf_v2_three_const_2h",
+}
+
+
+def _positioning_refs(root: Path) -> dict[str, str]:
+    import json
+
+    out = {}
+    for k, run in _POSITIONING_REFS.items():
+        f = root / "results" / run / "metrics.json"
+        if f.exists():
+            m = json.loads(f.read_text(encoding="utf-8"))
+            e = m["final_horizontal_error_m"]["ekf"]
+            out[k] = f"final horizontal RMS {e['rms']:.0f} m, p95 {e['p95']:.0f} m (`results/{run}`)"
+    return out
+
+
+@app.command("trade")
+def trade_cmd(
+    quick: bool = typer.Option(False, help="Tiny resolution for a smoke test (not for the report)."),
+    save: str | None = typer.Option(None),
+    write_doc: bool = typer.Option(True, help="Write docs/CONSTELLATION_TRADE.md from the saved run."),
+    doc_from: str | None = typer.Option(
+        None, help="Only re-render the doc from this saved run directory name."
+    ),
+    root: Path = typer.Option(Path(".")),
+) -> None:
+    """Constellation trade study: SoP visibility/DOP and the dedicated LEO-PNT design space (SIMULATED)."""
+    import dataclasses
+    import json
+
+    from leo_pnt.analysis.trade_study import TradeConfig, recommendation, run_trade, write_markdown
+    from leo_pnt.apps.results import run_dir, write_run
+
+    if doc_from:
+        m = json.loads((root / "results" / doc_from / "metrics.json").read_text(encoding="utf-8"))
+        (root / "docs" / "CONSTELLATION_TRADE.md").write_text(write_markdown(m, doc_from), encoding="utf-8")
+        typer.echo("wrote docs/CONSTELLATION_TRADE.md")
+        return
+
+    cfg = TradeConfig()
+    if quick:
+        cfg = dataclasses.replace(
+            cfg,
+            screen_grid_deg=20,
+            screen_hours=0.5,
+            screen_step_s=900,
+            final_grid_deg=20,
+            final_days=0.1,
+            final_step_s=1800,
+            sop_grid_deg=20,
+            sop_hours=0.5,
+            sop_step_s=900,
+            altitudes_km=(1200.0,),
+            inclined_totals=(168,),
+            polar_totals=(0, 48),
+        )
+    out = run_trade(root, cfg, log=typer.echo)
+    out["recommendation"] = recommendation(out)
+    out["positioning_refs"] = _positioning_refs(root)
+    if save:
+        d = run_dir(save, root / "results")
+        write_run(d, "SIMULATED", {"command": "leo-pnt trade", "quick": quick}, out)
+        typer.echo(f"saved -> {d}")
+        if write_doc:
+            m = json.loads((d / "metrics.json").read_text(encoding="utf-8"))
+            md = write_markdown(m, d.name)
+            (root / "docs" / "CONSTELLATION_TRADE.md").write_text(md, encoding="utf-8")
+            typer.echo("wrote docs/CONSTELLATION_TRADE.md")
+
+
+@app.command("orekit-check")
+def orekit_check_cmd(
+    days: float = typer.Option(7.0),
+    step_s: float = typer.Option(1800.0),
+    n_sats: int = typer.Option(3),
+    degree: int = typer.Option(10, help="Gravity field degree/order of the Orekit reference."),
+    data_zip: Path = typer.Option(Path("data/orekit/orekit-data.zip")),
+    save: str | None = typer.Option(None),
+    root: Path = typer.Option(Path(".")),
+) -> None:
+    """Our Walker (two-body + J2 secular) propagator against an Orekit numerical one (needs .[orekit])."""
+    from leo_pnt.apps.results import run_dir, write_run
+    from leo_pnt.orbits import orekit_prop
+    from leo_pnt.orbits.walker import WalkerShell
+
+    orekit_prop.start(root / data_zip)
+    epoch = TimeTag.from_iso("2026-12-16T00:00:00Z")
+    out = {}
+    for sh in (
+        WalkerShell(55.0, 168, 12, 1, 1200e3, name="55deg:168/12/1@1200km"),
+        WalkerShell(
+            87.0, 48, 6, 1, 1200e3, raan_offset_deg=15.0, phase_offset_deg=7.5, name="87deg:48/6/1@1200km"
+        ),
+    ):
+        r = orekit_prop.walker_vs_orekit(sh, epoch, days, step_s, n_sats, degree)
+        out[sh.label] = r
+        for s in r["sats"]:
+            typer.echo(
+                f"{sh.label} {s['sat']}: max {s['max_total_m'] / 1e3:.1f} km, after 1 d "
+                f"{s['total_after_1d_m'] / 1e3:.1f} km, "
+                f"in-track drift {s['intrack_drift_m_per_day'] / 1e3:.2f} km/day"
+            )
+    if save:
+        d = run_dir(save, root / "results")
+        cfg = {
+            "command": "leo-pnt orekit-check",
+            "days": days,
+            "step_s": step_s,
+            "n_sats": n_sats,
+            "degree": degree,
+        }
+        write_run(d, "SIMULATED", cfg, {"shells": out})
+        typer.echo(f"saved -> {d}")

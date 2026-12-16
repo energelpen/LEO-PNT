@@ -33,6 +33,12 @@ dev = [
     "pre-commit>=3.7",
     "astropy>=6.0",  # independent cross-check of time scales in tests
 ]
+# Orekit reference propagation (Java via JPype; jdk4py bundles a Java runtime). Data archive:
+# data/orekit/orekit-data.zip from https://gitlab.orekit.org/orekit/orekit-data (git-ignored).
+orekit = [
+    "orekit-jpype>=13.0",
+    "jdk4py>=21",
+]
 
 [project.scripts]
 leo-pnt = "leo_pnt.apps.cli:app"
@@ -59,7 +65,7 @@ packages = ["leo_pnt"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["sgp4.*", "skyfield.*", "scipy.*", "pyubx2.*", "georinex.*", "PyNEC", "rtlsdr", "SoapySDR"]
+module = ["sgp4.*", "skyfield.*", "scipy.*", "pyubx2.*", "georinex.*", "PyNEC", "rtlsdr", "SoapySDR", "jdk4py", "orekit_jpype.*", "org.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
