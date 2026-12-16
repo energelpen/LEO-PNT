@@ -1,0 +1,120 @@
+{
+  "label": "SIMULATED",
+  "created_utc": "2026-12-16T05:44:45+00:00",
+  "git": {
+    "commit": "e43e56849a7326ccad748ac4f80539db9e6af030",
+    "dirty": false
+  },
+  "solution": {
+    "lat_deg": 51.47688614604516,
+    "lon_deg": -0.0004915012461223797,
+    "h_m": 45.85606637317687,
+    "enu_sigma_m": [
+      1.1912986262050154,
+      3.036248559217483,
+      3.048109904145348
+    ]
+  },
+  "chi2": 359.3299276382174,
+  "dof": 3598,
+  "chi2_per_dof": 0.0998693517615946,
+  "ambiguity_resolved": true,
+  "delta_chi2_second_solution": null,
+  "n_distinct_solutions": 1,
+  "n_hypotheses": 12,
+  "hypotheses": [
+    "grid:51.55,-0.10",
+    "grid:43.80,4.15",
+    "tca:ORBCOMM FM04:right",
+    "tca:ORBCOMM FM04:left",
+    "tca:ORBCOMM FM113:right",
+    "tca:ORBCOMM FM113:left",
+    "tca:ORBCOMM FM117:right",
+    "tca:ORBCOMM FM117:left",
+    "tca:ORBCOMM FM20:right",
+    "tca:ORBCOMM FM20:left",
+    "tca:ORBCOMM FM32:right",
+    "tca:ORBCOMM FM32:left"
+  ],
+  "assignments": [
+    {
+      "track_id": "UNASSOCIATED:137450",
+      "sat_id": "ORBCOMM FM04",
+      "cost_hz": 0.07914142771825122,
+      "offset_hz": -10.41906233547319,
+      "drift_hz_s": -0.1308494341910828,
+      "margin": 18.406652512190576,
+      "n": 56
+    },
+    {
+      "track_id": "UNASSOCIATED:137475",
+      "sat_id": "ORBCOMM FM20",
+      "cost_hz": 0.7091905097395887,
+      "offset_hz": 6.138007681433616,
+      "drift_hz_s": -0.011835574253200153,
+      "margin": 90.50112245809561,
+      "n": 237
+    },
+    {
+      "track_id": "UNASSOCIATED:137500",
+      "sat_id": "ORBCOMM FM32",
+      "cost_hz": 0.3865995625137108,
+      "offset_hz": -4.045657673122371,
+      "drift_hz_s": -0.10729618748019186,
+      "margin": Infinity,
+      "n": 156
+    },
+    {
+      "track_id": "UNASSOCIATED:137525",
+      "sat_id": "ORBCOMM FM113",
+      "cost_hz": 37.59135675788979,
+      "offset_hz": -42.56787368076671,
+      "drift_hz_s": -0.051002780406036605,
+      "margin": Infinity,
+      "n": 815
+    },
+    {
+      "track_id": "UNASSOCIATED:137550",
+      "sat_id": "ORBCOMM FM117",
+      "cost_hz": 3.673815818227701,
+      "offset_hz": 7.320307114113733,
+      "drift_hz_s": -0.12323354720847694,
+      "margin": 138.76269497531183,
+      "n": 537
+    }
+  ],
+  "n_obs": 3602,
+  "sats": [
+    "ORBCOMM FM04",
+    "ORBCOMM FM113",
+    "ORBCOMM FM117",
+    "ORBCOMM FM20",
+    "ORBCOMM FM32"
+  ],
+  "doppler_residual_rms_hz": {
+    "ORBCOMM FM04": 0.017787962005592056,
+    "ORBCOMM FM113": 0.0076311185942837595,
+    "ORBCOMM FM117": 0.007976461190339791,
+    "ORBCOMM FM20": 0.013418730434770017,
+    "ORBCOMM FM32": 0.017281325112040828
+  },
+  "error_enu_m": [
+    0.5904605724636051,
+    -1.5413659497493084,
+    -0.1439338404447471
+  ],
+  "horizontal_error_m": 1.65059161474928,
+  "solutions_vs_truth": [
+    {
+      "from": "tca:ORBCOMM FM113:right",
+      "chi2": 359.3299276382174,
+      "dof": 3598,
+      "horizontal_error_m": 1.65059161474928,
+      "enu_m": [
+        0.5904605724636051,
+        -1.5413659497493084,
+        -0.1439338404447471
+      ]
+    }
+  ]
+}

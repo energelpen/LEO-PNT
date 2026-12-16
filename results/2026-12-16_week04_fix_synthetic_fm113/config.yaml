@@ -1,0 +1,14 @@
+command: leo-pnt fix
+observations: results/2026-12-16_week04_process_synthetic/observations.csv
+tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+prior:
+- 51.8
+- 0.4
+- 46.0
+grid:
+- 8.0
+- 0.25
+sats:
+- ORBCOMM FM113
+height_sigma_m: null
+truth_site: configs/site.yaml
