@@ -1,0 +1,751 @@
+"""Weekly figure sets: ``leo-pnt report --week N`` (and ``--all``).
+
+Every figure is built by code from saved runs in ``results/`` (their metrics, CSVs and PNGs),
+or recomputed deterministically from a saved run's configuration (TLE fixture, site, times).
+Figures whose source data are git-ignored (synthetic IQ under ``data/``) are skipped with a
+note if the data are missing; regenerate the data with the command shown in the weekly report.
+Each figure's title carries its label (SIMULATED or REAL DATA). Output goes to
+``docs/weekly/figures/WEEK_XX/`` and the list is embedded in ``docs/weekly/WEEK_XX.md``
+between ``<!-- figures:begin -->`` and ``<!-- figures:end -->``.
+"""
+
+from __future__ import annotations
+
+import csv
+import json
+import math
+import shutil
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from numpy.typing import NDArray
+
+F64 = NDArray[np.float64]
+DPI = 110
+FIXTURE_TLE = "tests/fixtures/orbcomm_2026-12-16.tle"
+
+
+@dataclass(frozen=True)
+class Figure:
+    file: str
+    caption: str
+
+
+class _Ctx:
+    def __init__(self, root: Path, week: int) -> None:
+        self.root = root
+        self.week = week
+        self.out = root / "docs" / "weekly" / "figures" / f"WEEK_{week:02d}"
+        self.out.mkdir(parents=True, exist_ok=True)
+        self.figs: list[Figure] = []
+        self.notes: list[str] = []
+
+    def run(self, name: str) -> Path | None:
+        hits = sorted((self.root / "results").glob(f"*_{name}"))
+        return hits[-1] if hits else None
+
+    def metrics(self, name: str) -> dict[str, Any] | None:
+        d = self.run(name)
+        if d is None or not (d / "metrics.json").exists():
+            self.notes.append(f"missing run `{name}`")
+            return None
+        m: dict[str, Any] = json.loads((d / "metrics.json").read_text(encoding="utf-8"))
+        return m
+
+    def metrics_map(self, runs: dict[Any, str]) -> dict[Any, dict[str, Any]]:
+        out: dict[Any, dict[str, Any]] = {}
+        for k, r in runs.items():
+            m = self.metrics(r)
+            if m is not None:
+                out[k] = m
+        return out
+
+    def save(self, fig: Any, file: str, caption: str, dpi: int = DPI) -> None:
+        fig.tight_layout()
+        fig.savefig(self.out / file, dpi=dpi)
+        plt.close(fig)
+        self.figs.append(Figure(file, caption))
+
+    def copy(self, run: str, png: str, file: str, caption: str) -> None:
+        d = self.run(run)
+        if d is None or not (d / png).exists():
+            self.notes.append(f"missing `{run}/{png}`")
+            return
+        shutil.copyfile(d / png, self.out / file)
+        self.figs.append(Figure(file, caption))
+
+
+def _title(ax: Any, text: str, label: str) -> None:
+    ax.set_title(f"{text}\n[{label}]", fontsize=10)
+
+
+def _orbcomm_tracks(root: Path, start_iso: str, hours: float, step_s: float) -> tuple[list[str], F64, Any]:
+    from leo_pnt.channel.geometry import look_angles
+    from leo_pnt.core.config import load_site
+    from leo_pnt.core.time import TimeTag, UtcGrid
+    from leo_pnt.orbits.sgp4_prop import propagate_itrs
+    from leo_pnt.orbits.tle import load_tle_file
+
+    recs = load_tle_file(root / FIXTURE_TLE)
+    site = load_site(root / "configs/site.yaml").geodetic()
+    grid = UtcGrid.build(TimeTag.from_iso(start_iso), hours * 3600.0, step_s)
+    prop = propagate_itrs(recs, grid)
+    la = look_angles(prop.pos_m, prop.vel_mps, site)
+    return [r.name for r in recs], grid.offsets_s(), (prop, la)
+
+
+# ----------------------------------------------------------------------------- week 1
+def week1(c: _Ctx) -> None:
+    from leo_pnt.core.frames import ecef_to_geodetic
+
+    lab = "SIMULATED: SGP4 prediction from real published TLEs, Greenwich test site"
+    names, t, (_prop, la) = _orbcomm_tracks(c.root, "2026-12-16T06:00:00Z", 6.0, 20.0)
+    el = np.degrees(la.elevation_rad)
+    az = la.azimuth_rad
+    fig = plt.figure(figsize=(6, 6))
+    ax: Any = fig.add_subplot(projection="polar")
+    ax.set_theta_zero_location("N")
+    ax.set_theta_direction(-1)
+    for i, n in enumerate(names):
+        m = el[i] >= 10.0
+        if m.any():
+            ax.plot(
+                np.where(m, az[i], np.nan),
+                np.where(m, 90 - el[i], np.nan),
+                lw=1,
+                label=n.replace("ORBCOMM ", ""),
+            )
+    ax.set_rlim(0, 80)
+    ax.set_yticks([0, 30, 60, 80])
+    ax.set_yticklabels(["90°", "60°", "30°", "10°"])
+    ax.legend(fontsize=6, loc="lower left", bbox_to_anchor=(1.0, 0.0))
+    _title(ax, "Orbcomm sky plot, 06:00-12:00 UTC 2026-12-16, above 10°", lab)
+    c.save(
+        fig, "w1_skyplot.png", "Sky plot of Orbcomm passes over 6 h (SGP4 from the checked-in TLE fixture)."
+    )
+
+    fig, axs = plt.subplots(2, 1, figsize=(8, 6), sharex=True)
+    f = 137.5e6
+    for i, n in enumerate(names):
+        m = el[i] >= 0.0
+        if np.any(el[i] >= 10.0):
+            axs[0].plot(t / 3600, np.where(m, el[i], np.nan), lw=1, label=n.replace("ORBCOMM ", ""))
+            axs[1].plot(t / 3600, np.where(m, -f / 299792458.0 * la.range_rate_mps[i], np.nan), lw=1)
+    axs[0].axhline(10, color="k", lw=0.6, ls="--")
+    axs[0].set_ylabel("Elevation [deg]")
+    axs[1].set_ylabel("Doppler at 137.5 MHz [Hz]")
+    axs[1].set_xlabel("Hours after 06:00 UTC")
+    axs[0].legend(fontsize=6, ncol=4)
+    for a in axs:
+        a.grid(True, alpha=0.3)
+    _title(axs[0], "Elevation and geometric Doppler vs time", lab)
+    c.save(
+        fig,
+        "w1_elevation_doppler.png",
+        "Elevation and geometric Doppler (137.5 MHz nominal carrier) for each pass.",
+    )
+
+    names2, _t2, (prop2, _) = _orbcomm_tracks(c.root, "2026-12-16T06:00:00Z", 2.0, 30.0)
+    lat, lon, _ = ecef_to_geodetic(prop2.pos_m)
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    for i, n in enumerate(names2):
+        lo = np.degrees(lon[i])
+        lo = np.where(np.abs(np.diff(lo, prepend=lo[0])) > 180, np.nan, lo)
+        ax.plot(lo, np.degrees(lat[i]), lw=0.8, label=n.replace("ORBCOMM ", ""))
+    ax.plot(-0.0005, 51.4769, "k*", ms=10, label="test site")
+    ax.set_xlim(-180, 180)
+    ax.set_ylim(-90, 90)
+    ax.set_xlabel("Longitude [deg]")
+    ax.set_ylabel("Latitude [deg]")
+    ax.grid(True, alpha=0.3)
+    ax.legend(fontsize=6, ncol=5, loc="lower left")
+    _title(ax, "Orbcomm ground tracks, 06:00-08:00 UTC", lab)
+    c.save(fig, "w1_ground_tracks.png", "Sub-satellite ground tracks over 2 h.")
+
+    m = c.metrics("week01_validation")
+    if m:
+        fig, ax = plt.subplots(figsize=(7, 3.5))
+        items = {
+            "ITRS position max [m]": m["itrs_pos_diff_m"]["max"],
+            "ITRS velocity max [m/s]": m["itrs_vel_diff_mps"]["max"],
+            "AOS time max [s]": m["pass_time_diff_s_max"]["aos"],
+            "TCA time max [s]": m["pass_time_diff_s_max"]["tca"],
+            "LOS time max [s]": m["pass_time_diff_s_max"]["los"],
+            "max elevation [deg]": m["max_elevation_diff_deg_max"],
+        }
+        ax.barh(list(items), list(items.values()), color="tab:blue")
+        ax.set_xscale("log")
+        ax.set_xlabel("|ours - Skyfield| (log)")
+        ax.grid(True, axis="x", alpha=0.3)
+        _title(
+            ax,
+            f"SGP4/pass check vs Skyfield ({m['passes']['ours']} vs {m['passes']['skyfield']} passes)",
+            m["label"],
+        )
+        c.save(
+            fig, "w1_validation.png", "Week 1 acceptance check: our SGP4 and pass predictor against Skyfield."
+        )
+
+
+# ----------------------------------------------------------------------------- week 2
+def week2(c: _Ctx) -> None:
+    c.copy(
+        "week02_static_sop",
+        "horizontal_errors.png",
+        "w2_sop_errors.png",
+        "Orbcomm-only static batch LS: Monte Carlo horizontal errors with the CRLB ellipse.",
+    )
+    c.copy(
+        "week02_static_sop",
+        "nees.png",
+        "w2_sop_nees.png",
+        "Orbcomm-only: position NEES histogram against χ²(3).",
+    )
+    c.copy(
+        "week02_static_gnss_orbcomm",
+        "horizontal_errors.png",
+        "w2_gnss_errors.png",
+        "GPS + Orbcomm static batch LS: errors with the CRLB ellipse.",
+    )
+    runs = {"Orbcomm only": "week02_static_sop", "GPS + Orbcomm": "week02_static_gnss_orbcomm"}
+    fig, axs = plt.subplots(1, 2, figsize=(9, 3.8))
+    for ax, (lab, run) in zip(axs, runs.items(), strict=True):
+        m = c.metrics(run)
+        if not m:
+            continue
+        x = np.arange(3)
+        ax.bar(x - 0.2, m["mc_rms_enu_m"], 0.4, label="MC RMS")
+        ax.bar(x + 0.2, m["crlb_sigma_enu_m"], 0.4, label="CRLB σ")
+        ax.set_xticks(x, ["E", "N", "U"])
+        ax.set_yscale("log")
+        ax.set_ylabel("[m]")
+        ax.legend(fontsize=8)
+        ax.grid(True, axis="y", alpha=0.3)
+        _title(ax, f"{lab}: RMS vs CRLB ({m['n_converged']}/{m['n_runs']} runs)", m["label"])
+    c.save(fig, "w2_rms_vs_crlb.png", "Monte Carlo RMS error against the Cramér-Rao bound per axis.")
+    names, t, (_, la) = _orbcomm_tracks(c.root, "2026-12-16T06:00:00Z", 6.0, 10.0)
+    el = np.degrees(la.elevation_rad)
+    fig, ax = plt.subplots(figsize=(8, 4))
+    for i, n in enumerate(names):
+        m_ = el[i] >= 10
+        if m_.any():
+            ax.plot(
+                t / 3600,
+                np.where(m_, -137.5e6 / 299792458.0 * la.range_rate_mps[i], np.nan),
+                lw=1.2,
+                label=n.replace("ORBCOMM ", ""),
+            )
+    ax.set_xlabel("Hours after 06:00 UTC")
+    ax.set_ylabel("Doppler [Hz]")
+    ax.grid(True, alpha=0.3)
+    ax.legend(fontsize=6, ncol=4)
+    _title(ax, "Doppler curves used by static_sop (above 10°)", "SIMULATED")
+    c.save(
+        fig,
+        "w2_doppler_curves.png",
+        "Noise-free Doppler curves of the static_sop scenario (the batch LS input before noise).",
+    )
+
+
+# ----------------------------------------------------------------------------- week 3
+def week3(c: _Ctx) -> None:
+    for a in ("vdipole_137", "qfh_137", "turnstile_137", "patch_iridium_fr4", "patch_iridium_ro4003c"):
+        c.copy(
+            f"week03_antenna_{a}",
+            "summary.png",
+            f"w3_antenna_{a}.png",
+            f"{a}: EM-simulated S11, pattern cuts and axial ratio.",
+        )
+    c.copy(
+        "week03_antenna_compare_orbcomm",
+        "elevation_cuts.png",
+        "w3_elevation_cuts.png",
+        "RHCP gain vs elevation of the three VHF antennas.",
+    )
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.8))
+    for a, ax in (
+        ("vdipole_137", axs[0]),
+        ("qfh_137", axs[0]),
+        ("turnstile_137", axs[0]),
+        ("patch_iridium_fr4", axs[1]),
+        ("patch_iridium_ro4003c", axs[1]),
+    ):
+        d = c.run(f"week03_antenna_{a}")
+        if d is None or not (d / "s11.csv").exists():
+            continue
+        rows = list(csv.DictReader((d / "s11.csv").open(encoding="utf-8")))
+        f = np.array([float(r["freq_hz"]) for r in rows]) / 1e6
+        s = np.array([float(r["s11_db"]) for r in rows])
+        ax.plot(f, s, label=a)
+    axs[0].axvspan(137.0, 138.0, color="0.85", label="Orbcomm 137-138 MHz")
+    axs[1].axvspan(1616.0, 1626.5, color="0.85", label="Iridium 1616-1626.5 MHz")
+    for ax in axs:
+        ax.axhline(-10, color="k", lw=0.6, ls="--")
+        ax.set_xlabel("Frequency [MHz]")
+        ax.set_ylabel("S11 [dB]")
+        ax.grid(True, alpha=0.3)
+        ax.legend(fontsize=7)
+    _title(axs[0], "VHF antennas (NEC2)", "SIMULATED")
+    _title(axs[1], "Iridium patches (cavity model)", "SIMULATED")
+    c.save(fig, "w3_s11.png", "Simulated S11 of every antenna design against its band.")
+    _week3_tracking(c)
+    _week3_spectrogram(c)
+
+
+def _week3_tracking(c: _Ctx) -> None:
+    from leo_pnt.core.time import TimeTag
+
+    fig, axs = plt.subplots(2, 1, figsize=(8, 6), sharex=True)
+    ok = False
+    for tag, run in (
+        ("EIRP nominal", "week03_orbcomm_synthetic_eirp0"),
+        ("EIRP -30 dB", "week03_orbcomm_synthetic_eirpm30"),
+    ):
+        d = c.run(run)
+        truth_name = "orbcomm_synth_eirp0" if tag == "EIRP nominal" else "orbcomm_synth_eirp-30"
+        tf = c.root / "data" / "synthetic" / f"{truth_name}.truth.json"
+        if d is None or not tf.exists():
+            c.notes.append(f"tracking-error figure: needs `{run}` and git-ignored `{tf.name}`")
+            continue
+        truth = json.loads(tf.read_text(encoding="utf-8"))
+        t0 = TimeTag.from_iso(truth["start_utc"])
+        obs = _read_doppler_rows(d / "observations.csv", t0)
+        for e in truth["emitters"]:
+            ref = truth["center_hz"] + e["offset_hz"]
+            sel = np.abs(obs["carrier_hz"] - round(ref / 1e3) * 1e3) < 1.0
+            if not sel.any():
+                continue
+            ts = obs["t_s"][sel]
+            f_rx = obs["carrier_hz"][sel] + obs["value"][sel]
+            f_true = e["f_tx_hz"] + np.interp(ts, e["t_s"], e["doppler_hz"])
+            sig = obs["sigma"][sel]
+            lbl = f"{tag}, {e['sat_id'].replace('ORBCOMM ', '')}"
+            axs[0].plot(ts, f_true - e["f_tx_hz"], lw=1, label=f"{lbl} truth")
+            axs[0].plot(ts, f_rx - e["f_tx_hz"], ".", ms=2, label=f"{lbl} tracked")
+            axs[1].plot(ts, f_rx - f_true, ".", ms=2, label=f"{lbl} (median σ {np.median(sig):.3f} Hz)")
+            ok = True
+    if not ok:
+        plt.close(fig)
+        return
+    axs[0].set_ylabel("Doppler [Hz]")
+    axs[1].set_ylabel("Tracked - true [Hz]")
+    axs[1].set_xlabel("Time since recording start [s]")
+    for a in axs:
+        a.grid(True, alpha=0.3)
+        a.legend(fontsize=6, markerscale=4)
+    _title(axs[0], "Orbcomm front end on synthetic IQ: tracked vs true Doppler", "SIMULATED")
+    c.save(
+        fig,
+        "w3_tracking.png",
+        "Carrier tracking on synthetic IQ: tracked vs true Doppler and the error "
+        "(the weak channel at -30 dB never locked).",
+    )
+
+
+def _read_doppler_rows(path: Path, t0: Any) -> dict[str, F64]:
+    """DOPPLER rows of an observations CSV in either the Week 3 or the lossless (Week 4+) format."""
+    from leo_pnt.core.time import TimeTag
+
+    t, v, s, f = [], [], [], []
+    for r in csv.DictReader(path.open(newline="", encoding="utf-8")):
+        if r["kind"] != "DOPPLER":
+            continue
+        t.append(TimeTag.from_iso(r["t_rx_utc"]).seconds_since(t0))
+        v.append(float(r["value"]))
+        s.append(float(r["sigma"]))
+        f.append(float(r["carrier_hz"]))
+    return {"t_s": np.array(t), "value": np.array(v), "sigma": np.array(s), "carrier_hz": np.array(f)}
+
+
+def _week3_spectrogram(c: _Ctx) -> None:
+    from scipy.signal import spectrogram
+
+    from leo_pnt.sdr.sigmf_io import iter_sigmf, read_sigmf_info
+
+    meta = c.root / "data" / "synthetic" / "orbcomm_synth_eirp0.sigmf-meta"
+    if not meta.exists():
+        c.notes.append(
+            "spectrogram: needs git-ignored `data/synthetic/orbcomm_synth_eirp0` (`leo-pnt iq synth`)"
+        )
+        return
+    info = read_sigmf_info(meta)
+    n_want = int(info.sample_rate_hz * 20.0)
+    chunks = []
+    got = 0
+    for _, ch in iter_sigmf(meta, chunk_s=1.0):
+        chunks.append(ch)
+        got += ch.size
+        if got >= n_want:
+            break
+    x = np.concatenate(chunks)[:n_want]
+    f, t, s = spectrogram(x, fs=info.sample_rate_hz, nperseg=8192, noverlap=0, return_onesided=False)
+    f = np.fft.fftshift(f)
+    s = np.fft.fftshift(s, axes=0)
+    k = 8  # average 8 bins (~300 Hz) so the PNG stays small
+    f = f[: f.size // k * k].reshape(-1, k).mean(axis=1)
+    s = s[: s.shape[0] // k * k].reshape(-1, k, s.shape[1]).mean(axis=1)
+    fig, ax = plt.subplots(figsize=(8, 4))
+    im = ax.pcolormesh(
+        t,
+        f / 1e3,
+        10 * np.log10(s + 1e-20),
+        shading="auto",
+        cmap="viridis",
+        vmin=np.percentile(10 * np.log10(s + 1e-20), 5),
+    )
+    fig.colorbar(im, ax=ax, label="PSD [dB/Hz, arb.]")
+    ax.set_xlabel("Time [s]")
+    ax.set_ylabel("Offset from 137.5 MHz [kHz]")
+    _title(ax, "Synthetic Orbcomm IQ, first 20 s (2 emitters, synthetic channel plan)", "SIMULATED")
+    c.save(
+        fig,
+        "w3_spectrogram.png",
+        "Spectrogram of the synthetic recording the front end was tested on.",
+        dpi=70,
+    )
+
+
+# ----------------------------------------------------------------------------- week 4
+def week4(c: _Ctx) -> None:
+    c.copy(
+        "week04_fix_synthetic_all",
+        "grid_cost.png",
+        "w4_grid_cost_all.png",
+        "Grid-search cost around the prior, all 5 satellites.",
+    )
+    c.copy(
+        "week04_fix_synthetic_fm113",
+        "grid_cost.png",
+        "w4_grid_cost_fm113.png",
+        "Grid-search cost from a single pass (FM113).",
+    )
+    c.copy(
+        "week04_fix_synthetic_all",
+        "doppler_residuals.png",
+        "w4_residuals.png",
+        "Post-fit Doppler residuals per satellite.",
+    )
+    m = c.metrics("week04_fix_synthetic_all")
+    if m:
+        a = m["assignments"]
+        lab = [
+            f"{x['track_id'].split(':')[1]} kHz\n→ {(x['sat_id'] or 'none').replace('ORBCOMM ', '')}"
+            for x in a
+        ]
+        fig, axs = plt.subplots(1, 2, figsize=(10, 3.8))
+        axs[0].bar(lab, [x["cost_hz"] for x in a], color="tab:blue")
+        axs[0].axhline(50, color="r", lw=0.8, ls="--", label="gate 50 Hz")
+        axs[0].set_ylabel("Fit RMS [Hz]")
+        axs[0].set_yscale("log")
+        axs[0].legend(fontsize=8)
+        margins = [x["margin"] if math.isfinite(x["margin"]) else np.nan for x in a]
+        axs[1].bar(lab, margins, color="tab:green")
+        axs[1].set_ylabel("Margin to 2nd best [Hz] (blank = no competitor)")
+        for ax in axs:
+            ax.tick_params(axis="x", labelsize=7)
+            ax.grid(True, axis="y", alpha=0.3)
+        _title(axs[0], "Track → satellite association cost", m["label"])
+        _title(axs[1], "Association margin", m["label"])
+        c.save(
+            fig,
+            "w4_association.png",
+            "Hungarian association of carrier tracks to TLE satellites: fit cost and margin.",
+        )
+    fig, ax = plt.subplots(figsize=(7, 3.5))
+    labels, vals, colors = [], [], []
+    for run, tag in (("week04_fix_synthetic_all", "5 sats"), ("week04_fix_synthetic_fm113", "FM113 only")):
+        mm = c.metrics(run)
+        if not mm:
+            continue
+        for k, s in enumerate(mm["solutions_vs_truth"]):
+            labels.append(f"{tag}: {s['from']}")
+            vals.append(s["horizontal_error_m"])
+            colors.append("tab:green" if k == 0 else "tab:red")
+    ax.barh(labels, vals, color=colors)
+    ax.set_xscale("log")
+    ax.set_xlabel("Horizontal error of the converged solution [m] (green = chosen)")
+    ax.tick_params(axis="y", labelsize=7)
+    ax.grid(True, axis="x", alpha=0.3)
+    _title(ax, "Distinct solutions and the mirror ambiguity", "SIMULATED")
+    c.save(
+        fig,
+        "w4_mirror.png",
+        "Every distinct batch-LS solution and its error: the mirror solution is rejected by χ².",
+    )
+
+
+# ----------------------------------------------------------------------------- week 5
+def week5(c: _Ctx) -> None:
+    for run, tag in (
+        ("week05_ekf_orbcomm_static", "orbcomm_tcxo"),
+        ("week05_ekf_gnss_orbcomm_tight", "tight"),
+    ):
+        c.copy(
+            run,
+            "ekf_error_sigma.png",
+            f"w5_error_sigma_{tag}.png",
+            f"{run}: Monte Carlo RMS error vs filter 1σ, with the batch LS RMS.",
+        )
+        c.copy(run, "nees.png", f"w5_nees_{tag}.png", f"{run}: mean NEES with the 95% band.")
+    runs = {
+        "Orbcomm TCXO": "week05_ekf_orbcomm_static",
+        "Orbcomm OCXO": "week05_ekf_orbcomm_static_ocxo",
+        "OCXO seed 11": "week05_ekf_orbcomm_static_ocxo_seed11",
+        "OCXO seed 12": "week05_ekf_orbcomm_static_ocxo_seed12",
+        "GPS+Orbcomm tight": "week05_ekf_gnss_orbcomm_tight",
+    }
+    ms = c.metrics_map(runs)
+    if not ms:
+        return
+    fig, axs = plt.subplots(1, 2, figsize=(11, 4))
+    x = np.arange(len(ms))
+    for j, (est, col) in enumerate((("ekf", "tab:blue"), ("rts", "tab:orange"), ("batch_ls", "tab:red"))):
+        axs[0].bar(
+            x + (j - 1) * 0.27,
+            [m["final_horizontal_error_m"][est]["rms"] for m in ms.values()],
+            0.27,
+            label=est,
+            color=col,
+        )
+    axs[0].set_xticks(x, list(ms), fontsize=7, rotation=15)
+    axs[0].set_yscale("log")
+    axs[0].set_ylabel("Final horizontal RMS [m]")
+    axs[0].legend(fontsize=8)
+    _title(axs[0], "EKF vs RTS vs batch LS (100 runs each)", "SIMULATED")
+    axs[1].bar(x - 0.27, [m["nees"]["ekf_time_avg_over_dof"] for m in ms.values()], 0.27, label="EKF NEES/n")
+    axs[1].bar(x, [m["nees"]["rts_time_avg_over_dof"] for m in ms.values()], 0.27, label="RTS NEES/n")
+    axs[1].bar(x + 0.27, [m["nis"]["total_over_dof"] for m in ms.values()], 0.27, label="NIS/dof")
+    axs[1].axhline(1.0, color="k", lw=0.8)
+    axs[1].set_xticks(x, list(ms), fontsize=7, rotation=15)
+    axs[1].set_ylim(0, 1.5)
+    axs[1].legend(fontsize=8)
+    _title(axs[1], "Consistency (1.0 = statistically consistent)", "SIMULATED")
+    for ax in axs:
+        ax.grid(True, axis="y", alpha=0.3)
+    c.save(
+        fig,
+        "w5_compare.png",
+        "Final accuracy of EKF, RTS and constant-drift batch LS, and NEES/NIS consistency per scenario.",
+    )
+
+
+# ----------------------------------------------------------------------------- week 6
+def week6(c: _Ctx) -> None:
+    variants = {
+        "a: v1 (no models)": "week06_ekf_v2_ablation_a",
+        "b: + iono model": "week06_ekf_v2_ablation_b",
+        "c: + orbit states": "week06_ekf_v2_ablation_c",
+        "d: orbit + iono + scale": "week06_ekf_v2_ablation_d",
+    }
+    ms = c.metrics_map(variants)
+    ref = c.metrics("week05_ekf_orbcomm_static")
+    if ms:
+        fig, axs = plt.subplots(1, 2, figsize=(11, 4))
+        names = list(ms)
+        rms = [m["final_horizontal_error_m"]["ekf"]["rms"] for m in ms.values()]
+        sig = [float(np.hypot(*m["final_mean_sigma_enu_m"]["ekf"][:2])) for m in ms.values()]
+        x = np.arange(len(names))
+        axs[0].bar(x - 0.2, rms, 0.4, label="MC horizontal RMS")
+        axs[0].bar(x + 0.2, sig, 0.4, label="filter horizontal σ")
+        if ref:
+            axs[0].axhline(
+                ref["final_horizontal_error_m"]["ekf"]["rms"],
+                color="k",
+                ls="--",
+                lw=0.8,
+                label="Week 5: no orbit/iono errors",
+            )
+        axs[0].set_xticks(x, names, fontsize=7, rotation=12)
+        axs[0].set_ylabel("[m]")
+        axs[0].set_yscale("log")
+        axs[0].legend(fontsize=7)
+        _title(axs[0], "Ablation: truth has TLE orbit error + ionosphere", "SIMULATED")
+        axs[1].bar(
+            x - 0.2,
+            [m["nees"]["ekf_time_avg_over_dof"] for m in ms.values()],
+            0.4,
+            label="NEES/n (all states)",
+        )
+        axs[1].bar(x + 0.2, [m["nis"]["total_over_dof"] for m in ms.values()], 0.4, label="NIS/dof")
+        axs[1].axhline(1.0, color="k", lw=0.8)
+        axs[1].set_yscale("log")
+        axs[1].set_xticks(x, names, fontsize=7, rotation=12)
+        axs[1].legend(fontsize=7)
+        _title(axs[1], "Consistency (1.0 = honest covariance)", "SIMULATED")
+        for ax in axs:
+            ax.grid(True, axis="y", alpha=0.3)
+        c.save(
+            fig,
+            "w6_ablation.png",
+            "Gain from modelling orbit error and the ionosphere: accuracy and honesty of the covariance.",
+        )
+    ages = {
+        0.0: "week06_ekf_v2_tle_age_0d",
+        1.0: "week06_ekf_v2_ablation_d",
+        3.0: "week06_ekf_v2_tle_age_3d",
+        7.0: "week06_ekf_v2_tle_age_7d",
+    }
+    am = c.metrics_map(ages)
+    if len(am) >= 2:
+        fig, ax = plt.subplots(figsize=(6.5, 3.8))
+        a_ = np.array(list(am))
+        ax.plot(
+            a_,
+            [m["final_horizontal_error_m"]["ekf"]["rms"] for m in am.values()],
+            "o-",
+            label="MC horizontal RMS",
+        )
+        ax.plot(
+            a_,
+            [float(np.hypot(*m["final_mean_sigma_enu_m"]["ekf"][:2])) for m in am.values()],
+            "s--",
+            label="filter horizontal σ",
+        )
+        ax.set_xlabel("TLE age [days] (prior from the assumed TLE-age model)")
+        ax.set_ylabel("[m]")
+        ax.grid(True, alpha=0.3)
+        ax.legend(fontsize=8)
+        _title(ax, "EKF v2 accuracy vs TLE age", "SIMULATED")
+        c.save(
+            fig,
+            "w6_tle_age.png",
+            "Static Orbcomm accuracy of EKF v2 as the TLE ages (orbit-error prior grows in-track).",
+        )
+    _week6_models(c)
+    c.copy(
+        "week06_ekf_v2_ablation_d",
+        "ekf_error_sigma.png",
+        "w6_error_sigma_d.png",
+        "EKF v2 (variant d): RMS error vs filter σ over time.",
+    )
+
+
+def _week6_models(c: _Ctx) -> None:
+    from leo_pnt.channel.ionosphere import IonoModel
+    from leo_pnt.core.config import load_site
+    from leo_pnt.core.frames import geodetic_to_ecef
+    from leo_pnt.orbits.orbit_error import TleAgeErrorModel, cw_stm, ric_basis
+
+    names, t, (prop, la) = _orbcomm_tracks(c.root, "2026-12-16T06:00:00Z", 6.0, 10.0)
+    el = np.degrees(la.elevation_rad)
+    i = int(np.argmax(np.max(el, axis=1)))
+    vis = el[i] >= 10.0
+    site = load_site(c.root / "configs/site.yaml").geodetic()
+    r_rx = geodetic_to_ecef(site.lat_rad, site.lon_rad, site.height_m)
+    im = IonoModel()
+    utc_h = 6.0 + t / 3600.0
+    sp, sv = prop.pos_m[i], prop.vel_mps[i]
+    _, rate137 = im.delay_and_rate(
+        sp, sv, np.broadcast_to(r_rx, sp.shape), utc_h, site.lon_rad, np.full(t.size, 137.5e6)
+    )
+    _, rate1621 = im.delay_and_rate(
+        sp, sv, np.broadcast_to(r_rx, sp.shape), utc_h, site.lon_rad, np.full(t.size, 1621.0e6)
+    )
+    stec = im.stec_tecu(sp, np.broadcast_to(r_rx, sp.shape), utc_h, site.lon_rad)
+    tt = (t[vis] - t[vis][0]) / 60
+    fig, axs = plt.subplots(2, 1, figsize=(8, 5.5), sharex=True)
+    axs[0].plot(tt, stec[vis])
+    axs[0].set_ylabel("Slant TEC [TECU]")
+    axs[1].plot(tt, 137.5e6 / 299792458.0 * rate137[vis], label="137.5 MHz (Orbcomm)")
+    axs[1].plot(tt, 1621e6 / 299792458.0 * rate1621[vis], label="1621 MHz (Iridium)")
+    axs[1].axhline(0.5, color="k", ls=":", lw=0.8, label="±0.5 Hz Orbcomm noise σ")
+    axs[1].axhline(-0.5, color="k", ls=":", lw=0.8)
+    axs[1].set_ylabel("Iono Doppler term [Hz]")
+    axs[1].set_xlabel(f"Minutes into the highest pass ({names[i]}, max el {np.max(el[i]):.0f}°)")
+    for a in axs:
+        a.grid(True, alpha=0.3)
+    axs[1].legend(fontsize=7)
+    _title(axs[0], "Ionosphere model on one pass (diurnal thin-shell model, 25 TECU day peak)", "SIMULATED")
+    c.save(
+        fig,
+        "w6_iono_effect.png",
+        "Ionosphere slant TEC and Doppler error over one pass: comparable to the measurement noise "
+        "at VHF, ~140× smaller at L-band.",
+    )
+
+    _q, n = ric_basis(sp[:1], sv[:1])
+    nn = float(n[0])
+    om = TleAgeErrorModel()
+    rng = np.random.default_rng(0)
+    tt6 = np.linspace(0, 6 * 3600, 361)
+    fig, axs = plt.subplots(3, 1, figsize=(8, 6.5), sharex=True)
+    for age, col in ((1.0, "tab:blue"), (7.0, "tab:red")):
+        p0 = om.prior_cov(nn, age)
+        for k in range(3):
+            dx0 = rng.multivariate_normal(np.zeros(6), p0)
+            traj = np.array([cw_stm(nn, float(s)) @ dx0 for s in tt6])
+            for j, ax in enumerate(axs):
+                ax.plot(
+                    tt6 / 3600,
+                    traj[:, j] / 1e3,
+                    color=col,
+                    lw=0.8,
+                    alpha=0.8,
+                    label=f"{age:.0f}-day TLE" if (k == 0 and j == 0) else None,
+                )
+        sig = np.array(
+            [np.sqrt(np.diag(cw_stm(nn, float(s)) @ p0 @ cw_stm(nn, float(s)).T))[:3] for s in tt6]
+        )
+        for j, ax in enumerate(axs):
+            ax.plot(tt6 / 3600, sig[:, j] / 1e3, color=col, ls="--", lw=1)
+            ax.plot(tt6 / 3600, -sig[:, j] / 1e3, color=col, ls="--", lw=1)
+    for ax, nm in zip(axs, ("Radial", "In-track", "Cross-track"), strict=True):
+        ax.set_ylabel(f"{nm} [km]")
+        ax.grid(True, alpha=0.3)
+    axs[0].legend(fontsize=7)
+    axs[-1].set_xlabel("Hours")
+    _title(
+        axs[0],
+        "TLE orbit error in RIC: 3 draws from the prior per age, CW-propagated (dashed ±1σ)",
+        "SIMULATED",
+    )
+    c.save(
+        fig,
+        "w6_orbit_error_ric.png",
+        "Orbit-error states: random draws from the assumed TLE-age prior propagated with "
+        "Clohessy-Wiltshire dynamics.",
+    )
+
+
+WEEKS: dict[int, Callable[[_Ctx], None]] = {1: week1, 2: week2, 3: week3, 4: week4, 5: week5, 6: week6}
+
+
+def embed(md: Path, figs: list[Figure], notes: list[str], week: int) -> None:
+    lines = [
+        "<!-- figures:begin -->",
+        "## Figures",
+        "",
+        f"Regenerate with `leo-pnt report --week {week}`. Every figure is built from saved runs in "
+        "`results/` (or recomputed from their configuration); titles carry the SIMULATED / REAL DATA label.",
+        "",
+    ]
+    for f in figs:
+        lines += [f"![{f.caption}](figures/WEEK_{week:02d}/{f.file})", "", f"*{f.caption}*", ""]
+    if notes:
+        lines += ["Skipped: " + "; ".join(notes), ""]
+    lines.append("<!-- figures:end -->")
+    block = "\n".join(lines)
+    text = md.read_text(encoding="utf-8") if md.exists() else f"# Week {week}\n"
+    if "<!-- figures:begin -->" in text:
+        a = text.index("<!-- figures:begin -->")
+        b = text.index("<!-- figures:end -->") + len("<!-- figures:end -->")
+        text = text[:a] + block + text[b:]
+    else:
+        text = text.rstrip() + "\n\n" + block + "\n"
+    md.write_text(text, encoding="utf-8")
+
+
+def build_week(week: int, root: Path) -> tuple[list[Figure], list[str]]:
+    if week not in WEEKS:
+        raise ValueError(f"no figure set for week {week}")
+    ctx = _Ctx(root, week)
+    WEEKS[week](ctx)
+    embed(root / "docs" / "weekly" / f"WEEK_{week:02d}.md", ctx.figs, ctx.notes, week)
+    return ctx.figs, ctx.notes
