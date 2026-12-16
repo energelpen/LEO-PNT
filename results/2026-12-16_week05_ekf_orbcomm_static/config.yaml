@@ -1,0 +1,46 @@
+command: leo-pnt sim
+scenario_file: configs/scenarios/ekf_orbcomm_static.yaml
+runs: null
+scenario:
+  name: ekf_orbcomm_static
+  label: SIMULATED
+  start_utc: '2026-12-16T06:00:00Z'
+  duration_s: 21600.0
+  rate_hz: 0.1
+  site: configs/site.yaml
+  receiver:
+    clock_drift: 0.0
+    clock_bias_s: 0.0
+    lo_offsets: {}
+  groups:
+  - name: orbcomm
+    carrier_hz: 137500000.0
+    kinds:
+    - DOPPLER
+    sigma:
+      DOPPLER: 0.5
+    frontend: vhf0
+    min_elevation_deg: 10.0
+    tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+    tle_group: null
+    name_prefix: null
+    walker: null
+    rinex_nav: null
+    sat_freq_offset_sigma: 2.0e-08
+  estimator:
+    type: ekf
+    init_horizontal_sigma_m: 1000.0
+    init_vertical_sigma_m: 0.0
+    estimate_sat_freq: false
+    sat_freq_prior_sigma: 1.0e-08
+    height_constraint_sigma_m: null
+    oscillator: TCXO
+    motion: static
+    sat_freq_rw_psd: 0.0
+    nis_gate_p: 0.0
+    init_clock_bias_sigma_s: 0.0001
+  monte_carlo:
+    runs: 100
+    seed: 5
+    workers: 1
+  notes: ''

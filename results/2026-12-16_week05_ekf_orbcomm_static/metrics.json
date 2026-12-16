@@ -1,0 +1,128 @@
+{
+  "label": "SIMULATED",
+  "created_utc": "2026-12-16T05:54:07+00:00",
+  "git": {
+    "commit": "999a90b649258a0b1696ac47374eaea759e6c3ee",
+    "dirty": false
+  },
+  "scenario": "ekf_orbcomm_static",
+  "estimators": [
+    "ekf_v1",
+    "rts",
+    "batch_ls"
+  ],
+  "n_runs": 100,
+  "n_epochs": 851,
+  "n_obs": 972,
+  "states": [
+    "pos",
+    "vel",
+    "drift:vhf0",
+    "df:ORBCOMM FM19",
+    "df:ORBCOMM FM20",
+    "df:ORBCOMM FM27",
+    "df:ORBCOMM FM110",
+    "df:ORBCOMM FM112",
+    "df:ORBCOMM FM113",
+    "df:ORBCOMM FM108",
+    "df:ORBCOMM FM116"
+  ],
+  "oscillator": {
+    "name": "TCXO",
+    "h0": 2e-19,
+    "h_m2": 2e-20,
+    "initial_offset_sigma": 5e-07,
+    "source": "typical TCXO (Brown & Hwang Table 9.2 order of magnitude)"
+  },
+  "nees": {
+    "dof": 12,
+    "band_95": [
+      11.05889881156058,
+      12.9789827633681
+    ],
+    "ekf_fraction_epochs_in_band": 1.0,
+    "ekf_time_avg_over_dof": 0.987335165812739,
+    "rts_fraction_epochs_in_band": 1.0,
+    "rts_time_avg_over_dof": 1.03326618491762
+  },
+  "nis": {
+    "fraction_epochs_in_band": 0.9600470035252644,
+    "total_over_dof": 0.9987393891710804,
+    "rows_rejected_by_gate": 0
+  },
+  "final_horizontal_error_m": {
+    "ekf": {
+      "mean": 154.00980073563383,
+      "std": 91.97242434177309,
+      "rms": 179.14618693552978,
+      "p50": 126.04839483363301,
+      "p95": 334.1182720168313,
+      "max": 446.89444930195293
+    },
+    "rts": {
+      "mean": 154.00980073563383,
+      "std": 91.97242434177309,
+      "rms": 179.14618693552978,
+      "p50": 126.04839483363301,
+      "p95": 334.1182720168313,
+      "max": 446.89444930195293
+    },
+    "batch_ls": {
+      "mean": 4688.6173295313865,
+      "std": 3840.1886209630466,
+      "rms": 6048.364293006031,
+      "p50": 3916.056699904763,
+      "p95": 11728.525497842773,
+      "max": 15433.774682667692
+    }
+  },
+  "initial_epoch_horizontal_error_m": {
+    "ekf": {
+      "mean": 1299.6054343027906,
+      "std": 633.3604503160204,
+      "rms": 1444.3366263768335,
+      "p50": 1249.6325563539244,
+      "p95": 2246.9785186421486,
+      "max": 3287.784222249655
+    },
+    "rts": {
+      "mean": 154.0098007353654,
+      "std": 91.97242434184288,
+      "rms": 179.14618693533447,
+      "p50": 126.04839482905285,
+      "p95": 334.11827201677266,
+      "max": 446.8944493036616
+    }
+  },
+  "final_rms_enu_m": {
+    "ekf": [
+      70.65120847950023,
+      164.6261310786534,
+      165.91025170663252
+    ],
+    "rts": [
+      70.65120847950023,
+      164.6261310786534,
+      165.91025170663252
+    ],
+    "batch_ls": [
+      165.29252953145235,
+      6046.105275348043,
+      5019.44267211978
+    ]
+  },
+  "final_mean_sigma_enu_m": {
+    "ekf": [
+      66.03069831749936,
+      162.71374113292654,
+      159.68455457011368
+    ],
+    "rts": [
+      66.03069831749936,
+      162.71374113292654,
+      159.68455457011368
+    ]
+  },
+  "batch_ls_mean_reduced_chi2": 41.53302005669977,
+  "notes": "batch LS models a constant drift per front end; the truth oscillator is a random walk"
+}
