@@ -52,6 +52,7 @@ class OrbcommFrontendConfig:
     fdot_search_hz_s: tuple[float, float, int] = (-40.0, 40.0, 17)
     obs_rate_hz: float = 1.0
     ref_grid_hz: float = 1e3
+    lock_wait_s: float = 5.0  # drop a tracker with no lock over this span and re-acquire
     frontend_id: str = "orbcomm-sdr"
     tracker: dict[str, Any] = field(default_factory=dict)
 
@@ -143,6 +144,16 @@ class ChannelResult:
     acquisition: Acquisition | None
     tracker: KalmanCarrierTracker | None
     observations: list[Observation]
+    past: list[KalmanCarrierTracker] = field(default_factory=list)  # dropped after lock loss
+
+    def trackers(self) -> list[KalmanCarrierTracker]:
+        return self.past + ([self.tracker] if self.tracker is not None else [])
+
+    def outputs(self) -> dict[str, F64]:
+        """Tracker outputs of every lock attempt on this channel, concatenated in time."""
+        arrs = [t.out.arrays() for t in self.trackers()]
+        keys = list(arrs[0]) if arrs else ["t_s"]
+        return {k: np.concatenate([a[k] for a in arrs]) if arrs else np.zeros(0) for k in keys}
 
 
 def _acquire_with_rate(
@@ -216,6 +227,11 @@ def process_source(
                     d.retune(res)
                     r.tracker.retune(res, d.group_delay_s)
                 r.tracker.process(d(x))
+                lk = r.tracker.out.locked
+                n_wait = round(cfg.lock_wait_s / (tc.t_int_s * tc.output_every))
+                if len(lk) >= n_wait and not any(lk[-n_wait:]):
+                    r.past.append(r.tracker)  # lost (or never had) lock: back to acquisition
+                    r.tracker = None
                 continue
             rate_hint = None
             if pred is not None:
@@ -236,16 +252,14 @@ def process_source(
         if x.size < block:
             break
     for r in results:
-        if r.tracker is not None:
-            r.observations = tracker_observations(r, start, src.center_freq_hz, cfg, constellation)
+        r.observations = tracker_observations(r, start, src.center_freq_hz, cfg, constellation)
     return results
 
 
 def tracker_observations(
     r: ChannelResult, start: TimeTag, center_hz: float, cfg: OrbcommFrontendConfig, constellation: str
 ) -> list[Observation]:
-    assert r.tracker is not None
-    o = r.tracker.out.arrays()
+    o = r.outputs()
     if o["t_s"].size == 0:
         return []
     step = max(1, round(1.0 / cfg.obs_rate_hz / (np.median(np.diff(o["t_s"])) if o["t_s"].size > 1 else 1.0)))
