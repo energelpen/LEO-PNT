@@ -218,7 +218,7 @@ class BomLine:
 @dataclass
 class BuildPackage:
     name: str
-    files: dict[str, str] = field(default_factory=dict)  # relative path -> text content
+    files: dict[str, str | bytes] = field(default_factory=dict)  # relative path -> text or binary
     bom: list[BomLine] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
 
@@ -234,7 +234,10 @@ class BuildPackage:
         for rel, text in self.files.items():
             p = d / rel
             p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_text(text, encoding="utf-8")
+            if isinstance(text, bytes):
+                p.write_bytes(text)
+            else:
+                p.write_text(text, encoding="utf-8", newline="\n")
         return d
 
 
@@ -248,7 +251,7 @@ def tuning_per_mm(freq_hz: float, length_mm: float) -> float:
 
 
 # ----------------------------------------------------------------------------- drawings
-def _drawing(draw: Any, title: str, files: dict[str, str], stem: str) -> None:
+def _drawing(draw: Any, title: str, files: dict[str, str | bytes], stem: str) -> None:
     import io
 
     import matplotlib
@@ -264,7 +267,7 @@ def _drawing(draw: Any, title: str, files: dict[str, str], stem: str) -> None:
     for ext in ("svg", "pdf"):
         buf = io.BytesIO()
         fig.savefig(buf, format=ext, bbox_inches="tight")
-        files[f"{stem}.{ext}"] = buf.getvalue().decode("latin-1")
+        files[f"{stem}.{ext}"] = buf.getvalue().decode("utf-8") if ext == "svg" else buf.getvalue()
     plt.close(fig)
 
 
