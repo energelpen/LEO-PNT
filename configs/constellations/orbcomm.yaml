@@ -1,0 +1,36 @@
+# ORBCOMM (OG1 + OG2). Values below were checked on verified_on against the listed sources.
+# Anything not checked is listed under `unverified` and must not be relied on.
+name: orbcomm
+band: VHF
+downlink:            # subscriber downlink band
+  low_hz: 137.0e6
+  high_hz: 138.0e6
+modulation: SDPSK, 4800 bit/s subscriber downlink
+polarization: RHCP
+observables: [DOPPLER, DOPPLER_RATE, CARRIER_PHASE]
+tle:
+  provider: celestrak
+  group: orbcomm
+# CelesTrak GROUP=orbcomm on 2026-12-16 listed 14 objects: 6 OG1 (FM04, FM06, FM19, FM20,
+# FM27, FM32) and 8 OG2 (FM108, FM109, FM110, FM112, FM113, FM116, FM117, FM118).
+# Being listed by CelesTrak does NOT mean the satellite is transmitting.
+expected_satellites: 14
+sources:
+  - title: CelesTrak GP data, GROUP=orbcomm (TLE)
+    url: https://celestrak.org/NORAD/elements/gp.php?GROUP=orbcomm&FORMAT=tle
+    note: object list and count, fetched 2026-12-16
+  - title: Signal Identification Wiki - Orbcomm
+    url: https://sigidwiki.com/wiki/Orbcomm
+    note: 137-138 MHz downlink, SDPSK 4800 bit/s
+  - title: ESA - The Orbcomm Experience
+    url: https://connectivity.esa.int/sites/default/files/1_The_Orbcomm_Experience.pdf
+    note: subscriber downlink 137-138 MHz, 12 subscriber channels + 1 gateway channel
+verified_on: 2026-12-16
+unverified:
+  - polarization            # RHCP taken from the brief/common practice, not checked against a source
+  - per-channel centre frequencies (not listed here until checked against FCC/ITU filings)
+  - which listed satellites are currently transmitting
+  - brief states "~12 OG2 operational"; CelesTrak lists 8 OG2 objects (see note above)
+notes: >
+  Downlink also carries satellite ephemeris packets (to be decoded in Week 4).
+  Receive-only: never decode or store subscriber message content.

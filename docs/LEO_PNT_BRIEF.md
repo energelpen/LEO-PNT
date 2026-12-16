@@ -31,7 +31,7 @@ Build a receiver and simulation framework that determines position, velocity and
 |---|---|
 | **Constellations / bands** | Orbcomm (VHF), Meteor-M (VHF), Iridium NEXT (L-band), Globalstar (S-band), Starlink/OneWeb (Ku-band, experimental), proposed dedicated LEO-PNT constellation (simulated), plus any constellation defined in YAML |
 | **Observables** | Doppler (pseudorange rate), Doppler rate, integrated carrier phase (delta-range), pseudorange/TOA (dedicated constellation; Iridium/Starlink frame timing, experimental), TDOA between receivers |
-| **Sensors** | SDR RF front ends, IMU (accel + gyro), barometer, GNSS receiver when available (calibration then holdover), known-height / DEM constraint, wheel speed or zero-velocity updates (optional) |
+| **Sensors** | SDR RF front ends, IMU (accel + gyro), barometer, GNSS receiver (raw pseudorange/Doppler/phase tightly coupled, PVT loosely coupled, calibration then holdover; see Section 16), known-height / DEM constraint, wheel speed or zero-velocity updates (optional) |
 | **Data sources** | Live SDR, recorded IQ (SigMF), synthetic IQ, simulated measurements, external ephemeris files (CCSDS OEM, CSV, `.mat` from other tools) |
 
 The core estimator must not care where a measurement came from: every source produces the same `Observation` objects (Section 5).
@@ -121,6 +121,12 @@ leo_pnt/
     coverage.py        # visibility, availability, revisit, gap statistics
     tradeoff.py        # SoP constellation scoring and dedicated-constellation optimization (pymoo)
     plots.py           # standard figure set (skyplots, Doppler curves, error CDFs, DOP maps)
+  antennas/
+    wire.py            # NEC2 wire models: dipole, V-dipole, turnstile, QFH (Section 15)
+    patch.py           # openEMS patch models (L-band, S-band, C-band)
+    patterns.py        # pattern tables -> gain(el, az, f, pol) for link budgets
+  sensors/
+    gnss.py            # RINEX/UBX/NMEA readers, GNSS broadcast ephemeris, tight GNSS+LEO observations (Section 16)
   apps/
     cli.py             # typer CLI (Section 11)
 configs/
@@ -128,6 +134,7 @@ configs/
   receivers/*.yaml        # hardware profiles (SDR, oscillator Allan params, antenna, LNB)
   scenarios/*.yaml        # simulation scenarios
   filters/*.yaml          # EKF tuning profiles
+  antennas/*.yaml         # antenna geometries and materials
 tests/  notebooks/  docs/  results/  data/ (git-ignored)
 ```
 
@@ -151,6 +158,8 @@ tests/  notebooks/  docs/  results/  data/ (git-ignored)
 | Meteor LRPT (optional) | SatDump | Only to confirm reception; we need the carrier, not images |
 | Orbcomm reference decoders | `fbieberly/ORBCOMM-receiver`, `sam210723/orbcomm-rx` | Study or wrap; check licenses before copying code |
 | Optimization | `scipy.optimize`, `pymoo` (NSGA-II) | Constellation design |
+| Antenna EM simulation | NEC2 (`PyNEC`/`necpp`/`nec2c`), `openEMS` + CSXCAD, `scikit-rf` | See Section 15 |
+| GNSS data | `georinex`, `pyubx2`, `pynmea2`, RTKLIB (external, reference solver) | See Section 16 |
 | Plots | `matplotlib`, `plotly`, `cartopy` | Optional CZML export for Cesium |
 | Legacy compatibility | GNU Octave, `scipy.io.loadmat`, `h5py` | Only if someone hands us `.m` scripts or `.mat` files |
 
@@ -321,6 +330,8 @@ Takeaways to verify: a single inclined shell leaves polar gaps; polar-only geome
 10. IMU tight coupling for moving users; zero-velocity updates when stationary.
 11. Robust estimation and FDE (reject multipath, false locks, wrong associations).
 12. GNSS-calibrated holdover.
+13. Tight GNSS+LEO fusion and GNSS-derived ionosphere correction (Section 16).
+14. Simulated antenna patterns and polarization loss in the link budget instead of isotropic assumptions (Section 15).
 
 ---
 
@@ -335,6 +346,7 @@ leo-pnt solve observations.parquet --filter ekf|batch|rts
 leo-pnt sim --scenario configs/scenarios/static_sop.yaml --runs 200
 leo-pnt trade sop                          # SoP constellation scoring
 leo-pnt trade design                       # dedicated constellation optimization
+leo-pnt antenna sim configs/antennas/qfh_137.yaml   # EM simulation of an antenna
 leo-pnt report --week 6                    # regenerate all figures/tables for a weekly report
 ```
 
@@ -373,4 +385,87 @@ All results go to `results/<date>_<name>/` with `config.yaml`, `metrics.json`, f
 
 ## 14. Documentation to produce
 
-`README.md` (quick-start, hardware, legal note), `docs/AUDIT.md`, `docs/ARCHITECTURE.md`, `docs/MEASUREMENT_MODELS.md`, `docs/EKF_DESIGN.md`, `docs/CONSTELLATION_TRADE.md`, `docs/weekly/WEEK_01.md` … `WEEK_12.md`, `docs/FINAL_REPORT.md` (structured as an internship/thesis report: background, literature, system design, simulation results, real-data results, constellation proposal, conclusions, future work).
+`README.md` (quick-start, hardware, legal note), `docs/AUDIT.md`, `docs/ARCHITECTURE.md`, `docs/ANTENNAS.md`, `docs/GNSS_FUSION.md`, `docs/MEASUREMENT_MODELS.md`, `docs/EKF_DESIGN.md`, `docs/CONSTELLATION_TRADE.md`, `docs/weekly/WEEK_01.md` … `WEEK_12.md`, `docs/FINAL_REPORT.md` (structured as an internship/thesis report: background, literature, system design, simulation results, real-data results, constellation proposal, conclusions, future work).
+
+---
+
+## 15. Antenna design and physical (EM) simulation
+
+Every antenna we use gets a physical design, an EM simulation, and (where built) a measurement. The simulated pattern feeds `channel/pathloss.py` and `link_budget.py` instead of an assumed isotropic or textbook gain.
+
+### 15.1 Antennas in scope
+
+| Band | Use | Antenna types to design and compare |
+|---|---|---|
+| VHF 137–138 MHz | Orbcomm, Meteor-M | V-dipole (120° half-dipole tilt), turnstile/crossed dipole, quadrifilar helix (QFH) |
+| L1/L2/L5 GNSS (1176–1610 MHz) | GNSS fusion and ground truth | Commercial active patch as reference; optional stacked dual-band patch |
+| L-band 1616–1626.5 MHz | Iridium | RHCP microstrip patch (single feed with truncated corners, or dual feed with hybrid), optional QFH |
+| S-band 2483.5–2500 MHz | Globalstar (optional) | RHCP/LHCP patch matching the downlink polarization (verify) |
+| C-band 5010–5030 MHz | Proposed LEO-PNT signal option | Patch / small array (simulation only) |
+| Ku-band 10.7–12.7 GHz | Starlink/OneWeb (stretch) | Off-the-shelf LNB + dish; model only (feed + reflector gain approximation) |
+
+### 15.2 Open-source tools (verify current status and licence before use)
+
+| Need | Tool | Notes |
+|---|---|---|
+| Wire antennas (dipoles, V-dipole, turnstile, QFH) | NEC2 via `PyNEC` / `necpp`, or `nec2c` as an external process | Method of moments; fast; good for wire geometries |
+| Patches, feeds, ground planes, finite substrates | `openEMS` (FDTD) + `CSXCAD` Python interface | GPL: run as a tool, do not vendor its code |
+| Parameter sweeps and optimization | `scipy.optimize`, `pymoo` | Optimize dimensions for S11, axial ratio, gain at low elevation |
+| S-parameters, matching networks, baluns | `scikit-rf` | Import VNA Touchstone files for measured-vs-simulated comparison |
+| Geometry export for building | `gmsh` / DXF / STL export | Printable QFH jigs, patch outlines |
+
+### 15.3 Required outputs per antenna
+
+- Geometry as code (parameterized), in `leo_pnt/antennas/` with configs in `configs/antennas/*.yaml` (dimensions, substrate εr and loss tangent, ground plane size, `source`, `verified_on`).
+- Simulated S11 / VSWR and bandwidth, input impedance, radiation pattern (gain vs elevation/azimuth), RHCP/LHCP gain and axial ratio vs elevation, efficiency.
+- Pattern exported as a table that `channel/pathloss.py` loads (gain(el, az, f, polarization)); polarization mismatch loss computed from the satellite's transmit polarization.
+- Sensitivity analysis: tolerance of the design to build errors (±1 mm, substrate εr spread) and to nearby ground/mast.
+- Phase-centre offset and variation vs elevation for the GNSS/L-band patches (needed for carrier-phase use), stored in an ANTEX-like table.
+- If built: measured S11 with a NanoVNA (Touchstone file in `data/`, metadata in git) compared against simulation, labelled REAL DATA. Never claim measured performance without a saved measurement.
+- Link-budget impact: re-run C/N0 predictions with the simulated pattern versus an isotropic assumption, and report the change.
+- `leo-pnt antenna sim configs/antennas/qfh_137.yaml` produces all of the above under `results/`.
+
+### 15.4 Design guidance (starting points to verify by simulation)
+
+- VHF: QFH gives near-hemispherical RHCP coverage and better low-elevation gain than a V-dipole; the V-dipole is the cheap baseline. Compare both on pass-integrated C/N0, not just peak gain.
+- L-band: Iridium is RHCP; GNSS patches are RHCP too. A shared wideband or stacked patch covering GNSS L1 and Iridium (1575–1626 MHz) is worth evaluating, with a filter/diplexer study so Iridium and GNSS do not desensitize each other.
+- Ground plane size strongly affects low-elevation gain and multipath rejection; simulate it explicitly.
+
+---
+
+## 16. Combining LEO with existing GNSS
+
+GNSS is not only ground truth: it is a measurement source in the same filter. The goal is the best combined solution when GNSS is healthy, degraded, jammed or spoofed.
+
+### 16.1 Integration levels (implement in this order and compare)
+
+1. **Loose:** GNSS PVT fixes (from a u-blox or phone receiver) as position/velocity observations in the EKF. Simple; used for calibration and holdover.
+2. **Tight:** raw GNSS pseudorange, Doppler and carrier phase (RINEX or u-blox UBX `RXM-RAWX`) as `Observation` objects alongside LEO Doppler/pseudorange. One receiver clock per time system (GPS, Galileo, BeiDou, GLONASS inter-system biases as states). This works with fewer than 4 GNSS satellites, which is exactly the degraded case where LEO helps.
+3. **Optional, deep/ultra-tight (stretch, simulation only):** LEO-aided GNSS tracking loops; mention but do not build unless time allows.
+
+### 16.2 What each side contributes
+
+- GNSS: precise ephemeris (broadcast, or IGS precise products for post-processing), absolute timing, strong range geometry from MEO.
+- LEO: fast-changing geometry (fast convergence for carrier-phase methods), much higher received power for jamming resistance, an independent signal path for spoofing detection, availability when GNSS is denied.
+- Combined DOP: compute range-DOP and Doppler-DOP for GNSS-only, LEO-only and combined, per scenario.
+
+### 16.3 Required capabilities
+
+- `sensors/gnss.py` (or `dsp/frontends/gnss.py`): read RINEX 3 obs/nav (`georinex`), UBX raw (`pyubx2`), NMEA (`pynmea2`); broadcast ephemeris to `SatState` for GPS/Galileo/BeiDou/GLONASS. RTKLIB (`rnx2rtkp`, BSD-2) may be wrapped as an external reference solver for cross-checking.
+- Ionosphere: use GNSS dual-frequency measurements (or Klobuchar/NeQuick broadcast models) to estimate TEC, then apply it to LEO VHF/L-band links. This ties GNSS directly into LEO accuracy.
+- Time: GNSS-disciplined time tags for SDR captures; GNSS-derived receiver clock and LO calibration (Mode 2, GNSS-calibrated holdover).
+- **Integrity and spoofing detection:** consistency checks between GNSS and LEO solutions (solution separation, innovation tests), flagging GNSS spoofing/jamming and automatically down-weighting the affected source.
+- Scenarios in `configs/scenarios/`: open sky, urban canyon (few GNSS sats), jamming (GNSS C/N0 drop / loss), spoofing (consistent false GNSS), with Monte Carlo results.
+
+### 16.4 Comparison to report
+
+Same EKF, same trajectory: (a) GNSS-only, (b) LEO-only, (c) loose GNSS+LEO, (d) tight GNSS+LEO, each in open-sky, urban-canyon, jammed and spoofed cases. Report horizontal/vertical error CDFs, convergence time, availability, and spoofing detection rate / time-to-alarm. All results from saved runs, labelled SIMULATED or REAL DATA.
+
+### 16.5 Milestone placement
+
+- Week 2: GNSS RINEX/UBX readers and broadcast-ephemeris `SatState`; GNSS in the measurement simulator.
+- Week 3: antenna EM simulations for VHF (V-dipole, QFH) and L-band patch; patterns loaded by `link_budget.py`.
+- Week 4: real GNSS raw logging alongside the first real Orbcomm fix.
+- Week 5–6: tight GNSS+LEO in EKF v1/v2; GNSS-derived TEC applied to LEO links.
+- Week 8: GNSS/LEO consistency-based spoofing and jamming detection alongside FDE.
+- Week 10: full GNSS+LEO comparison table (16.4) and antenna measurement-vs-simulation report if built.

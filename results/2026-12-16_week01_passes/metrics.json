@@ -1,0 +1,19 @@
+{
+  "label": "REAL DATA",
+  "created_utc": "2026-12-16T04:23:21+00:00",
+  "git": {
+    "commit": "068c2336af41d53e91492c26f6e97b915e228f71",
+    "dirty": false
+  },
+  "label_note": "TLE-based prediction from real published TLEs (no RF measured)",
+  "n_tles": 14,
+  "n_passes": 62,
+  "tle_age_days_at_start": {
+    "min_days": 0.30117183999999997,
+    "max_days": 1.218647,
+    "mean_days": 0.6752586042857143
+  },
+  "max_elevation_deg_max": 88.1341880800992,
+  "max_abs_doppler_hz_at_centre": 3089.135091283563,
+  "mean_pass_duration_s": 496.93359375
+}

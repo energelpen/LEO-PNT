@@ -1,0 +1,7 @@
+# Public test site for pass prediction demos (not the user's location).
+name: greenwich-test-site
+lat_deg: 51.4769
+lon_deg: -0.0005
+height_m: 46.0    # approximate ellipsoidal height; fine for pass prediction
+min_elevation_deg: 10.0
+note: Royal Observatory Greenwich, used only as a reproducible public test site.

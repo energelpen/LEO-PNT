@@ -1,0 +1,64 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "leo-pnt"
+version = "0.1.0"
+description = "SDR-based LEO positioning (signals of opportunity) and dedicated LEO-PNT constellation simulation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary (not yet chosen)" }
+dependencies = [
+    "numpy>=1.26",
+    "sgp4>=2.23",
+    "skyfield>=1.49",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+    "typer>=0.12",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "hypothesis>=6.100",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "types-PyYAML",
+    "pre-commit>=3.7",
+    "astropy>=6.0",  # independent cross-check of time scales in tests
+]
+
+[project.scripts]
+leo-pnt = "leo_pnt.apps.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["leo_pnt"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["docs", "results", "data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "NPY"]
+ignore = ["N802", "N803", "N806", "RUF001", "RUF002", "RUF003"]  # math notation (dX_dY, R, J2 ...) and Greek/unicode in docs
+
+[tool.ruff.lint.per-file-ignores]
+"leo_pnt/apps/cli.py" = ["B008"]  # typer.Option defaults
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["leo_pnt"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["sgp4.*", "skyfield.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["network: test needs internet access (skipped unless LEO_PNT_NETWORK_TESTS=1)"]
