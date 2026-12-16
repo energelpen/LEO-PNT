@@ -1,0 +1,11 @@
+# Ku-band (Starlink/OneWeb downlink, stretch goal): model only, off-the-shelf LNB + dish (brief Section 15).
+# All parameters are ASSUMPTIONS for planning, not measurements.
+name: ku_lnb_dish
+type: ku_model
+params:
+  f_hz: 11.7e+9
+  dish_diameters_m: [0.45, 0.6, 0.8]
+  aperture_efficiency: 0.6
+  horn_gain_dbi: 10
+  sat_altitude_m: 550.0e+3
+  sat_speed_mps: 7.6e+3

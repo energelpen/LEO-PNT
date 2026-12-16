@@ -659,3 +659,71 @@ Source design: `results/{results_dir}`. {TUBE_GAP_NOTE}
 
     _drawing(draw, f"{name}: turnstile", pk.files, "drawing")
     return pk
+
+
+# ----------------------------------------------------------------------------- Ku-band (model only)
+def dish_gain_dbi(d_m: float, f_hz: float, eff: float) -> float:
+    """Parabolic reflector gain, eff × (π D / λ)²."""
+    return 10 * math.log10(eff * (math.pi * d_m * f_hz / 299792458.0) ** 2)
+
+
+def dish_hpbw_deg(d_m: float, f_hz: float, k: float = 70.0) -> float:
+    """Half-power beamwidth ≈ k λ / D (degrees); k ≈ 70 for a typical edge taper."""
+    return k * 299792458.0 / f_hz / d_m
+
+
+def ku_package(name: str, cfg: dict[str, Any]) -> BuildPackage:
+    p = cfg["params"]
+    f = float(p["f_hz"])
+    rows = []
+    for d in p["dish_diameters_m"]:
+        g = dish_gain_dbi(float(d), f, float(p["aperture_efficiency"]))
+        bw = dish_hpbw_deg(float(d), f)
+        rate = math.degrees(float(p["sat_speed_mps"]) / float(p["sat_altitude_m"]))
+        rows.append(f"| {float(d):.2f} m | {g:.1f} dBi | {bw:.2f}° | {bw / rate:.1f} s |")
+    pk = BuildPackage(name)
+    pk.files["README.md"] = f"""# {name}: Ku-band receive options (MODEL ONLY, no custom build)
+
+Brief Section 15: Starlink/OneWeb are a stretch goal. Ku-band antennas are bought, not built.
+The numbers below are a simple reflector model (gain = η(πD/λ)², beamwidth ≈ 70λ/D). Parameters
+come from `{cfg.get("_path", "")}` and are ASSUMPTIONS, not measurements.
+
+## Dish options at {f / 1e9:.2f} GHz (aperture efficiency {p["aperture_efficiency"]})
+| Dish | Gain | Half-power beamwidth | Time a satellite stays in the beam |
+|---|---|---|---|
+{chr(10).join(rows)}
+
+The dwell time is for a satellite at {float(p["sat_altitude_m"]) / 1e3:.0f} km passing overhead
+at {float(p["sat_speed_mps"]) / 1e3:.1f} km/s, as seen by a fixed dish pointed at zenith (worst case).
+
+## What this means
+- A fixed dish sees each LEO satellite for only seconds. Useful Doppler tracking needs either
+  an az/el rotator driven from the TLE (as for the VHF/L-band passes), or the **bare LNB feed
+  horn** pointed at zenith. A typical horn has about {p["horn_gain_dbi"]} dBi (ASSUMPTION) and a
+  much wider beam, so you trade gain for visibility time.
+- The LNB: a "universal" Ku LNB (9.75/10.6 GHz LO) converts 10.7–12.75 GHz down to
+  950–2150 MHz, which an RTL-SDR (up to about 1.7 GHz) or a wider SDR can receive.
+  - LNB LO drift is tens of kHz to MHz. Use a **PLL LNB with an external 25/27 MHz reference**
+    if you want usable Doppler, otherwise the LO error swamps the satellite Doppler.
+  - Power it through a bias-tee (13/18 V selects polarization, the 22 kHz tone selects the band).
+- Starlink downlink signal structure and polarization: see brief Section 2 and the published
+  research. **Verify before buying**; nothing here is measured.
+
+## NanoVNA
+Not applicable at Ku-band with a NanoVNA V1/H (up to 1.5–3 GHz). Check the LNB output with the SDR
+instead (noise floor rises when the LNB is powered).
+"""
+    pk.bom = [
+        BomLine("Universal Ku PLL LNB (single output)", "1", 25, "PLL type for LO stability"),
+        BomLine("Offset dish 60 cm with mount (optional)", "1", 40),
+        BomLine("Bias-tee 13/18 V + 22 kHz (or satellite finder supply)", "1", 15),
+        BomLine(
+            "Wideband SDR above 1.7 GHz (e.g. Airspy/HackRF class)",
+            "1",
+            200,
+            "the RTL-SDR covers only part of the IF",
+        ),
+        BomLine("Az/el rotator for dish tracking (optional)", "1", 300, "only for the dish option"),
+    ]
+    pk.files["BOM.md"] = f"# {name}: bill of materials\n\n" + pk.bom_md()
+    return pk

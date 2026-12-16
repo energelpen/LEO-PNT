@@ -299,6 +299,10 @@ def antenna_build_cmd(
     cfg = yaml.safe_load((root / config).read_text(encoding="utf-8"))
     cfg["_path"] = _posix(config)
     name = str(cfg["name"])
+    if cfg.get("type") == "ku_model":
+        d = build.ku_package(name, cfg).write(root)
+        typer.echo(f"wrote model notes -> {d}")
+        return
     run = results or (cfg.get("build") or {}).get("results")
     if not run:
         raise typer.BadParameter("no saved simulation: pass --results or set build.results in the config")
