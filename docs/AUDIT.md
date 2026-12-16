@@ -41,12 +41,12 @@ The repo copies are identical to the copies in `Personal Projects/_leo-pnt-input
 | Orbcomm OG2 count | "~12 OG2 operational (verify)" | CelesTrak `GROUP=orbcomm` on 2026-12-16 lists 14 objects: 6 OG1 (FM04, FM06, FM19, FM20, FM27, FM32) and 8 OG2 (FM108, 109, 110, 112, 113, 116, 117, 118). Being listed does not prove transmission. | Stored in `configs/constellations/orbcomm.yaml` with source and `verified_on`; transmitting status listed under `unverified` |
 | Orbcomm per-channel frequencies | not given | Not verified (only the 137–138 MHz band, SDPSK 4800 bit/s and 12+1 channel plan were confirmed) | Left out of config; listed under `unverified` |
 
-## Open questions for the user
+## Owner decisions (2026-12-16)
 
-1. The repo was empty, so I created `main` with only the original spec files and opened the
-   Week 1 work as a PR from `week-01`. Is `main` as the default branch fine?
-2. Licence: `pyproject.toml` says "Proprietary (not yet chosen)". Which licence do you want
-   (MIT/BSD-3/Apache-2.0/GPL-3.0)? GPL tools (gr-iridium, openEMS) are only wrapped as
-   external processes, so any licence works.
-3. Test site: demos use a public site (Royal Observatory Greenwich). For real passes, give me
-   your antenna location (or put it in a local, git-ignored `configs/site.local.yaml`).
+1. Default branch: **`main`** (kept).
+2. Licence: **no licence, by the owner's choice**. No LICENSE file is added; `pyproject.toml`
+   states "Proprietary (no licence, owner's choice)".
+3. Antenna site: **building rooftop**. Coordinates not yet given; demos keep the Greenwich test
+   site. Template: `configs/site.local.yaml.example` (copy to the git-ignored
+   `configs/site.local.yaml`). Rooftop blockage and multipath are taken into account in the
+   antenna/ground-plane work (brief Section 15).

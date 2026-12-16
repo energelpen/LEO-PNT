@@ -193,5 +193,51 @@ def passes_cmd(
         typer.echo(f"saved -> {d}")
 
 
+@app.command("sim")
+def sim_cmd(
+    scenario: Path = typer.Option(..., help="Scenario YAML (configs/scenarios/*.yaml)."),
+    runs: int | None = typer.Option(None, help="Monte Carlo runs (default from scenario)."),
+    save: str | None = typer.Option(None, help="Save run to results/<date>_<SAVE>/."),
+    root: Path = typer.Option(Path("."), help="Repository root for relative paths."),
+) -> None:
+    """Run a simulation scenario (Monte Carlo) and report accuracy vs the CRLB."""
+    import json
+
+    from leo_pnt.apps.results import run_dir, write_run
+    from leo_pnt.sim.scenario import load_scenario
+
+    cfg = load_scenario(scenario)
+    if cfg.estimator.type != "batch":
+        raise typer.BadParameter(f"estimator {cfg.estimator.type!r} not available yet")
+    from leo_pnt.sim.runner import run_static_batch
+
+    res = run_static_batch(cfg, root, runs)
+    metrics = res.metrics
+    typer.echo(json.dumps(metrics, indent=2))
+    if save:
+        d = run_dir(save, root / "results")
+        write_run(
+            d,
+            "SIMULATED",
+            {
+                "command": "leo-pnt sim",
+                "scenario_file": str(scenario).replace("\\", "/"),
+                "scenario": cfg.model_dump(mode="json"),
+            },
+            metrics,
+        )
+        from leo_pnt.analysis.plots import error_scatter, nees_hist
+
+        error_scatter(
+            res.err_enu[res.converged],
+            res.crlb_enu,
+            d / "horizontal_errors.png",
+            f"{cfg.name}: batch LS errors vs CRLB",
+            "SIMULATED",
+        )
+        nees_hist(res.nees[res.converged], 3, d / "nees.png", f"{cfg.name}: position NEES", "SIMULATED")
+        typer.echo(f"saved -> {d}")
+
+
 if __name__ == "__main__":  # pragma: no cover
     app()
