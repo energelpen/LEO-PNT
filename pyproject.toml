@@ -17,6 +17,10 @@ dependencies = [
     "pyyaml>=6.0",
     "typer>=0.12",
     "httpx>=0.27",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "georinex>=1.16",  # RINEX 3 nav/obs reader (GNSS as a measurement source)
+    "pyubx2>=1.2",  # u-blox UBX raw measurements
 ]
 
 [project.optional-dependencies]
