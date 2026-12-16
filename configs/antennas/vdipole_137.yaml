@@ -17,3 +17,5 @@ verified_on: 2026-12-16
 unverified:
   - roof ground constants (eps_r 5, sigma 0.01 S/m are assumptions for concrete)
   - mast height above the roof
+build:
+  results: 2026-12-16_week03_antenna_vdipole_137   # simulated design used for the build files

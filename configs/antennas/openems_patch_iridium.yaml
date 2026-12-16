@@ -2,6 +2,9 @@
 # Week 3 cavity-model start (side 50.15, trunc 5.28, feed 17.17 mm) tuned in openEMS in Week 9 (docs/ANTENNAS.md):
 # the opposite truncation diagonal gives RHCP with this feed; side/trunc/feed set for AR < 3 dB and S11 < -10 dB in band.
 name: openems_patch_iridium
+type: openems_patch
+polarization: RHCP
+substrate: {name: Rogers RO4003C, copper_um: 35}
 params:
   f0_hz: 1621.25e+6
   fc_hz: 400.0e+6            # Gaussian excitation 20 dB corner half-width
@@ -24,3 +27,5 @@ params:
 sources:
   - title: openEMS Simple_Patch_Antenna tutorial (v0.37) - modelling approach
   - title: Rogers RO4003C datasheet - Dk 3.38 +/- 0.05 (process), Df 0.0027
+build:
+  results: 2026-12-16_week09_patch_iridium_nominal

@@ -16,3 +16,5 @@ verified_on: 2026-12-16
 unverified:
   - roof ground constants
   - hybrid/phasing line losses (ideal sources)
+build:
+  results: 2026-12-16_week03_antenna_turnstile_137   # simulated design used for the build files

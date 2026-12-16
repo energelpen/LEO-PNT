@@ -279,6 +279,51 @@ def antenna_sim_cmd(
         typer.echo(f"saved -> {d}")
 
 
+@antenna_app.command("build")
+def antenna_build_cmd(
+    config: Path = typer.Argument(..., help="configs/antennas/<name>.yaml"),
+    results: str | None = typer.Option(
+        None, help="Saved simulation run (default: the config's build.results)."
+    ),
+    root: Path = typer.Option(Path("."), help="Repository root."),
+) -> None:
+    """Build files for a simulated design: drawings, Gerber/DXF/STL, cut list, tuning steps, BOM.
+
+    Writes hardware/antennas/<name>/ from the config and its saved simulation run (SIMULATED design)."""
+    import json
+
+    import yaml
+
+    from leo_pnt.antennas import build
+
+    cfg = yaml.safe_load((root / config).read_text(encoding="utf-8"))
+    cfg["_path"] = _posix(config)
+    name = str(cfg["name"])
+    run = results or (cfg.get("build") or {}).get("results")
+    if not run:
+        raise typer.BadParameter("no saved simulation: pass --results or set build.results in the config")
+    mfile = root / "results" / run / "metrics.json"
+    metrics = json.loads(mfile.read_text(encoding="utf-8"))
+    if metrics.get("label") != "SIMULATED":
+        raise typer.BadParameter(f"{run} is not a SIMULATED antenna run")
+    kind = str(cfg.get("type", "openems_patch"))
+    if kind == "openems_patch":
+        pk = build.patch_package(name, cfg, metrics, run)
+    else:
+        dp = metrics["design_params"]
+        f = float(cfg["freq_hz"])
+        if kind == "qfh":
+            pk = build.qfh_package(name, dp, f, run)
+        elif kind == "v_dipole":
+            pk = build.vdipole_package(name, dp, f, run)
+        elif kind == "turnstile":
+            pk = build.turnstile_package(name, dp, f, run)
+        else:
+            raise typer.BadParameter(f"no build package for type {kind!r}")
+    d = pk.write(root)
+    typer.echo(f"wrote {len(pk.files)} files -> {d}")
+
+
 @antenna_app.command("compare")
 def antenna_compare_cmd(
     antennas: list[Path] = typer.Option(

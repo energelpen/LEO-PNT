@@ -17,3 +17,5 @@ verified_on: 2026-12-16
 unverified:
   - roof ground constants
   - feed/balun (infinite-balun coax along a leg not modelled; ideal parallel source)
+build:
+  results: 2026-12-16_week03_antenna_qfh_137   # simulated design used for the build files
