@@ -1,0 +1,36 @@
+# Dual-feed RHCP Iridium patch: square patch, two probes in quadrature via an ideal 90 deg hybrid
+# (tools/openems/patch_dual.py). SIMULATED. More tolerant of build errors than the single-feed design.
+name: openems_patch_iridium_dual
+type: openems_patch_dual
+polarization: RHCP
+substrate:
+  name: Rogers RO4003C
+  copper_um: 35
+params:
+  f0_hz: 1621250000.0
+  fc_hz: 400000000.0
+  sweep_hz:
+  - 1500000000.0
+  - 1750000000.0
+  - 501
+  band_hz:
+  - 1616000000.0
+  - 1626500000.0
+  farfield_hz:
+  - 1616000000.0
+  - 1621250000.0
+  - 1626500000.0
+  side_mm: 48.0
+  feed_mm: 12.0
+  h_mm: 1.524
+  eps_r: 3.38
+  tan_d: 0.0027
+  ground_mm: 70.0
+  cells_per_wavelength: 30
+  substrate_cells: 4
+  max_timesteps: 200000
+  end_criteria: 1.0e-05
+  sense: RHCP
+sources:
+- title: openEMS Simple_Patch_Antenna tutorial (v0.37) - modelling approach
+- title: Rogers RO4003C datasheet - Dk 3.38 +/- 0.05 (process), Df 0.0027
