@@ -165,3 +165,54 @@ def elevation_cuts(patterns: Mapping[str, object], pol: str, path: Path, title: 
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
+
+
+def residual_plot(
+    t_s: F64, resid: F64, sat_labels: Sequence[str], path: Path, title: str, label: str, unit: str = "Hz"
+) -> None:
+    """Post-fit residuals vs time, one colour per satellite."""
+    fig, ax = plt.subplots(figsize=(8, 4))
+    labs = np.asarray(sat_labels)
+    for s in sorted(set(sat_labels)):
+        m = labs == s
+        ax.plot(t_s[m], resid[m], ".", ms=2, label=f"{s} (rms {np.sqrt(np.mean(resid[m] ** 2)):.3g} {unit})")
+    ax.set_xlabel("Time since first observation [s]")
+    ax.set_ylabel(f"Residual [{unit}]")
+    ax.grid(True, alpha=0.3)
+    ax.legend(fontsize=7, markerscale=4)
+    ax.set_title(f"{title}\n[{label}]", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def grid_cost_plot(
+    lat: F64,
+    lon: F64,
+    cost: F64,
+    marks: Mapping[str, tuple[float, float]],
+    path: Path,
+    title: str,
+    label: str,
+) -> None:
+    """log10 grid-search cost with hypothesis/solution/truth markers."""
+    fig, ax = plt.subplots(figsize=(6.5, 5.5))
+    c = np.log10(np.maximum(cost, 1e-3))
+    im = ax.pcolormesh(lon, lat, c, shading="auto", cmap="viridis")
+    fig.colorbar(im, ax=ax, label="log10 cost")
+    for i, (name, (la, lo)) in enumerate(marks.items()):
+        ax.plot(
+            lo,
+            la,
+            ["r*", "wo", "k^", "mx", "cs"][i % 5],
+            ms=9,
+            label=name,
+            mfc="none" if i % 5 == 1 else None,
+        )
+    ax.set_xlabel("Longitude [deg]")
+    ax.set_ylabel("Latitude [deg]")
+    ax.legend(fontsize=7)
+    ax.set_title(f"{title}\n[{label}]", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)

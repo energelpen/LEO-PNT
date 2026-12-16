@@ -474,12 +474,12 @@ def process_cmd(
         row: dict[str, Any] = {
             "offset_hz": r.offset_hz,
             "sat_hint": chan_map.get(r.offset_hz),
-            "tracked": r.tracker is not None,
+            "tracked": bool(r.trackers()),
         }
         if r.acquisition is not None:
             row["acq_peak_to_noise_db"] = r.acquisition.peak_to_noise_db
-        if r.tracker is not None:
-            o = r.tracker.out.arrays()
+        if r.trackers():
+            o = r.outputs()
             row.update(
                 n_outputs=int(o["t_s"].size),
                 lock_fraction=float(np.mean(o["locked"])),
@@ -509,26 +509,9 @@ def process_cmd(
         from leo_pnt.apps.results import run_dir, write_run
 
         d = run_dir(save, root / "results")
-        rows = [
-            [
-                ob.t_rx.iso(),
-                ob.sat_id,
-                ob.kind.value,
-                f"{ob.value:.6f}",
-                f"{ob.sigma:.6g}",
-                f"{ob.carrier_hz:.0f}",
-                f"{ob.cn0_dbhz:.2f}",
-            ]
-            for r in res
-            for ob in r.observations
-        ]
-        buf = io.StringIO()
-        w = csv.writer(buf, lineterminator="\n")
-        w.writerow(
-            ["t_rx_utc", "sat_id", "kind", "value", "sigma", "carrier_hz", "cn0_dbhz_4th_power_domain"]
-        )
-        w.writerows(rows)
-        (d / "observations.csv").write_text(buf.getvalue(), encoding="utf-8")
+        from leo_pnt.core.obs_io import write_observations_csv
+
+        write_observations_csv([ob for r in res for ob in r.observations], d / "observations.csv")
         label: Literal["SIMULATED", "REAL DATA"] = (
             "SIMULATED" if meta.get("leo_pnt:synthetic") else "REAL DATA"
         )
@@ -620,6 +603,144 @@ def capture_cmd(
             typer.echo(f"recorded {info.data_path}")
         finally:
             src.close()
+
+
+@app.command("fix")
+def fix_cmd(
+    observations: Path = typer.Argument(..., help="observations.csv from `leo-pnt process`."),
+    tle_file: Path = typer.Option(...),
+    prior_lat: float = typer.Option(..., help="Coarse prior latitude [deg]."),
+    prior_lon: float = typer.Option(..., help="Coarse prior longitude [deg]."),
+    prior_h: float = typer.Option(0.0, help="Prior / assumed height [m]."),
+    grid_half_width: float = typer.Option(8.0, help="Grid search half width [deg]."),
+    grid_step: float = typer.Option(0.25),
+    sats: list[str] | None = typer.Option(None, "--sat", help="Use only these satellites (repeatable)."),
+    height_sigma: float | None = typer.Option(None, help="Height constraint sigma [m] (uses --prior-h)."),
+    truth_site: Path | None = typer.Option(
+        None, help="Site YAML with the true position (SIMULATED or surveyed)."
+    ),
+    label: str = typer.Option("SIMULATED", help="SIMULATED or REAL DATA (must match the observations)."),
+    save: str | None = typer.Option(None),
+    root: Path = typer.Option(Path(".")),
+) -> None:
+    """Static Doppler fix: association, mirror-aware initialisation, batch least squares."""
+    import json
+
+    import numpy as np
+
+    from leo_pnt.core.obs_io import read_observations_csv
+    from leo_pnt.estimation.batch_ls import StaticOptions
+    from leo_pnt.estimation.fix import static_fix
+    from leo_pnt.orbits.tle import load_tle_file
+
+    if label not in ("SIMULATED", "REAL DATA"):
+        raise typer.BadParameter("label must be SIMULATED or REAL DATA")
+    obs = read_observations_csv(observations)
+    recs = load_tle_file(tle_file)
+    opts = StaticOptions(
+        estimate_sat_freq=True,
+        sat_freq_prior_sigma=1e-5,
+        height_constraint_m=prior_h if height_sigma else None,
+        height_sigma_m=height_sigma or 5.0,
+    )
+    rep = static_fix(
+        obs,
+        recs,
+        prior_lat,
+        prior_lon,
+        prior_h,
+        opts=opts,
+        grid_half_width_deg=grid_half_width,
+        grid_step_deg=grid_step,
+        sats=sats,
+    )
+    lat, lon, h = rep.lat_lon_h()
+    best = rep.init.best
+    from leo_pnt.estimation.models import K_DOP
+
+    dop = rep.batch.kind == K_DOP
+    out: dict[str, Any] = {
+        "solution": {"lat_deg": lat, "lon_deg": lon, "h_m": h, "enu_sigma_m": rep.enu_sigma_m().tolist()},
+        "chi2": best.chi2,
+        "dof": best.dof,
+        "chi2_per_dof": best.chi2 / best.dof,
+        "ambiguity_resolved": rep.init.resolved,
+        "delta_chi2_second_solution": rep.init.delta_chi2 if np.isfinite(rep.init.delta_chi2) else None,
+        "n_distinct_solutions": len(rep.init.solutions),
+        "n_hypotheses": len(rep.hypotheses),
+        "hypotheses": [h_.source for h_ in rep.hypotheses],
+        "assignments": [a.__dict__ for a in rep.assignments],
+        "n_obs": len(rep.batch),
+        "sats": list(rep.batch.sat_ids),
+        "doppler_residual_rms_hz": {
+            s: float(np.sqrt(np.mean(rep.residual_hz[dop & (rep.batch.sat == i)] ** 2)))
+            for i, s in enumerate(rep.batch.sat_ids)
+            if np.any(dop & (rep.batch.sat == i))
+        },
+    }
+    truth_ecef = None
+    if truth_site is not None:
+        from leo_pnt.core.frames import geodetic_to_ecef
+
+        ts = load_site(truth_site)
+        g = ts.geodetic()
+        truth_ecef = geodetic_to_ecef(g.lat_rad, g.lon_rad, g.height_m)
+        e = rep.error_enu_m(truth_ecef)
+        out["error_enu_m"] = e.tolist()
+        out["horizontal_error_m"] = float(np.hypot(e[0], e[1]))
+        out["solutions_vs_truth"] = rep.solution_errors(truth_ecef)
+        if ts.approximate:
+            out["truth_note"] = "truth site is APPROXIMATE (not surveyed): errors are not accuracy figures"
+    typer.echo(json.dumps(out, indent=2, default=float))
+    if save:
+        from leo_pnt.analysis.plots import grid_cost_plot, residual_plot
+        from leo_pnt.apps.results import run_dir, write_run
+        from leo_pnt.core.frames import ecef_to_geodetic
+
+        d = run_dir(save, root / "results")
+        sat_lab = [rep.batch.sat_ids[i] for i in rep.batch.sat]
+        residual_plot(
+            rep.batch.t_s[dop],
+            rep.residual_hz[dop],
+            [s for s, m in zip(sat_lab, dop, strict=True) if m],
+            d / "doppler_residuals.png",
+            "Post-fit Doppler residuals",
+            label,
+        )
+        if rep.grid is not None:
+            marks = {"solution": (lat, lon)}
+            for k, (hh, _) in enumerate(rep.init.solutions[1:4]):
+                la_, lo_, _ = hh.lat_lon_h
+                marks[f"other start {k + 1}"] = (la_, lo_)
+            if truth_ecef is not None:
+                tl, tn, _ = ecef_to_geodetic(truth_ecef)
+                marks["truth"] = (math.degrees(float(tl)), math.degrees(float(tn)))
+            marks["prior"] = (prior_lat, prior_lon)
+            grid_cost_plot(
+                rep.grid.lat_deg,
+                rep.grid.lon_deg,
+                rep.grid.cost,
+                marks,
+                d / "grid_cost.png",
+                "Doppler grid-search cost",
+                label,
+            )
+        write_run(
+            d,
+            label,  # type: ignore[arg-type]
+            {
+                "command": "leo-pnt fix",
+                "observations": _posix(observations),
+                "tle_file": _posix(tle_file),
+                "prior": [prior_lat, prior_lon, prior_h],
+                "grid": [grid_half_width, grid_step],
+                "sats": sats,
+                "height_sigma_m": height_sigma,
+                "truth_site": _posix(truth_site),
+            },
+            out,
+        )
+        typer.echo(f"saved -> {d}")
 
 
 def _posix(p: Path | None) -> str | None:
