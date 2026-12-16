@@ -112,3 +112,56 @@ def bar_plot(
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
+
+
+def antenna_summary_plot(
+    pattern: object, freqs_hz: F64, s11_db: F64, path: Path, title: str, label: str
+) -> None:
+    """S11 vs frequency, azimuth-mean RHCP/LHCP gain vs elevation, and axial ratio vs elevation."""
+    from leo_pnt.antennas.patterns import AntennaPattern
+
+    assert isinstance(pattern, AntennaPattern)
+    fig, axs = plt.subplots(1, 3, figsize=(13, 3.8))
+    axs[0].plot(freqs_hz / 1e6, s11_db)
+    axs[0].axvline(pattern.freq_hz / 1e6, color="k", lw=0.8, ls="--")
+    axs[0].axhline(-10, color="r", lw=0.8, ls=":")
+    axs[0].set_xlabel("Frequency [MHz]")
+    axs[0].set_ylabel("S11 [dB] (50 ohm)")
+    for pol in ("RHCP", "LHCP"):
+        axs[1].plot(pattern.el_deg, pattern.azimuth_mean(pol), label=pol)
+    axs[1].set_xlabel("Elevation [deg]")
+    axs[1].set_ylabel("Realised gain, azimuth mean [dBi]")
+    axs[1].set_ylim(-30, 10)
+    axs[1].legend(fontsize=8)
+    ar = pattern.axial_ratio_db()
+    axs[2].plot(pattern.el_deg, np.min(ar, axis=1), label="best azimuth")
+    axs[2].plot(pattern.el_deg, np.max(ar, axis=1), label="worst azimuth")
+    axs[2].set_ylim(0, 30)
+    axs[2].set_xlabel("Elevation [deg]")
+    axs[2].set_ylabel("Axial ratio [dB]")
+    axs[2].legend(fontsize=8)
+    for a in axs:
+        a.grid(True, alpha=0.3)
+    fig.suptitle(f"{title} [{label}]", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def elevation_cuts(patterns: Mapping[str, object], pol: str, path: Path, title: str, label: str) -> None:
+    from leo_pnt.antennas.patterns import AntennaPattern
+
+    fig, ax = plt.subplots(figsize=(6.5, 4))
+    for name, p in patterns.items():
+        assert isinstance(p, AntennaPattern)
+        ax.plot(p.el_deg, p.azimuth_mean(pol), label=name)
+    ax.set_xlim(0, 90)
+    ax.set_ylim(-25, 8)
+    ax.set_xlabel("Elevation [deg]")
+    ax.set_ylabel(f"{pol} realised gain, azimuth mean [dBi]")
+    ax.grid(True, alpha=0.3)
+    ax.legend(fontsize=8)
+    ax.set_title(f"{title}\n[{label}]", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)

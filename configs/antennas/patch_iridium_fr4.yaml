@@ -1,0 +1,15 @@
+name: patch_iridium_fr4
+type: patch
+freq_hz: 1621.25e+6      # centre of Iridium 1616-1626.5 MHz
+substrate: FR4
+params:
+  sense: RHCP
+sweep: [1500.0e+6, 1750.0e+6, 501]
+sources:
+  - title: Balanis, Antenna Theory (4th ed.), ch. 14 - transmission-line and cavity models
+  - title: Garg et al., Microstrip Antenna Design Handbook, ch. 8 - single-feed CP by corner truncation
+verified_on: 2026-12-16
+unverified:
+  - infinite ground plane (finite-ground effects need openEMS)
+  - probe inductance and exact feed point (tune in openEMS / with a NanoVNA)
+  - which truncated diagonal gives RHCP for the chosen feed side (confirm in openEMS)

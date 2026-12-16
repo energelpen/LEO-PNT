@@ -1,0 +1,19 @@
+name: qfh_137
+type: qfh
+freq_hz: 137.5e+6
+design: auto            # loop lengths tuned for match + zenith circularity (free space)
+params:
+  sense: RHCP
+  d_over_h: 0.44
+  radius_m: 3.0e-3      # 6 mm copper/aluminium tube
+  height_m: 1.5         # bottom of the antenna above the roof
+conductivity_s_m: 3.5e+7
+ground: {kind: real, eps_r: 5.0, sigma_s_m: 0.01}
+sweep: [124.0e+6, 151.0e+6, 55]
+sources:
+  - title: Self-phased QFH (two bifilar loops, ~5% length difference, parallel feed)
+    note: classic topology; bend radius and feed details are not modelled
+verified_on: 2026-12-16
+unverified:
+  - roof ground constants
+  - feed/balun (infinite-balun coax along a leg not modelled; ideal parallel source)

@@ -1,0 +1,18 @@
+name: turnstile_137
+type: turnstile
+freq_hz: 137.5e+6
+params:
+  arm_m: 0.52
+  droop_deg: 30.0
+  radius_m: 1.5e-3
+  height_m: 1.5
+  sense: RHCP
+conductivity_s_m: 3.5e+7
+ground: {kind: real, eps_r: 5.0, sigma_s_m: 0.01}
+sweep: [124.0e+6, 151.0e+6, 55]
+sources:
+  - title: Crossed dipoles fed in quadrature by an ideal 90-degree hybrid
+verified_on: 2026-12-16
+unverified:
+  - roof ground constants
+  - hybrid/phasing line losses (ideal sources)
