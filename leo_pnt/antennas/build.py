@@ -451,6 +451,7 @@ def qfh_package(
             ],
         )
     shift = tuning_per_mm(freq_hz, rows[0][1])
+    dz = 15.0  # wire.qfh feed_dz_m default
     cut = "\n".join(
         f"| {lab} | {ln:.0f} | {dia:.0f} | {h:.0f} | 2 × {dia:.0f} | 2 × {leg:.0f} |"
         for lab, ln, dia, h, leg in rows
@@ -479,7 +480,12 @@ resonance: re-run `leo-pnt antenna sim` with the real radius before cutting.
 - Spreaders: print `stl/spreader_large.stl` ×5 and `stl/spreader_small.stl` ×5 (PETG or ASA
   for UV), or cut them from the DXF. Holes are {tube_d + 0.4:.1f} mm for the tube and
   {mast_d_mm + 0.4:.1f} mm for the mast.
-- Spreader positions, measured down from the top radial:
+- The spreaders are longer than most printer beds (about {rows[0][2] + 3 * tube_d:.0f} mm). Print
+  each one in two halves joined at the mast, or cut them from 6 mm plywood or acrylic using the
+  DXF.
+- The small loop's top radial sits {dz:.0f} mm below the large loop's, as simulated, so the two
+  feed points do not touch.
+- Spreader positions, measured down from each loop's own top radial:
 
 | Step | Large loop z [mm] | Small loop z [mm] | Rotation [deg] |
 |---|---|---|---|
