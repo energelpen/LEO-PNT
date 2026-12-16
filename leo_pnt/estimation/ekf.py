@@ -34,6 +34,7 @@ from scipy.stats import chi2
 
 from leo_pnt.channel.ionosphere import IonoModel
 from leo_pnt.core.constants import C
+from leo_pnt.estimation.integrity import ekf_hpl, innovation_fde
 from leo_pnt.estimation.models import K_DOP, K_PR, K_PRR, StateLayout, predict
 from leo_pnt.orbits.orbit_error import TleAgeErrorModel, cw_stm, ecef_maps, ric_basis
 from leo_pnt.sim.clocks import OscillatorProfile
@@ -63,6 +64,11 @@ class EKFConfig:
     iono: IonoModel | None = None  # apply this model's delay/rate (None: no iono term)
     iono_scale_sigma: float = 0.3  # prior sigma of the iono_scale state (if in the layout)
     iono_scale_tau_s: float = 3600.0
+    # integrity (Week 8): innovation FDE and protection levels (0 disables)
+    fde_p_fa: float = 0.0
+    fde_max_exclusions: int = 2
+    pl_p_md: float = 1e-3
+    pl_p_ff: float = 1e-7
 
 
 def mean_motions(batch: ObservationBatch, sat_pos: F64, sat_vel: F64) -> dict[str, float]:
@@ -118,6 +124,8 @@ class FilterHistory:
     nis: list[float] = field(default_factory=list)
     n_used: list[int] = field(default_factory=list)
     n_rejected: list[int] = field(default_factory=list)
+    hpl_m: list[float] = field(default_factory=list)  # horizontal protection level (FDE runs)
+    excluded: list[list[str]] = field(default_factory=list)  # satellites excluded by FDE
 
 
 @dataclass
@@ -142,8 +150,12 @@ class EKF:
         p0: F64 | None = None,
         n_sat: dict[str, float] | None = None,
         utc0_h: float = 0.0,
+        enu_rot: F64 | None = None,
     ) -> None:
         self.lay = layout
+        self.enu_rot = enu_rot  # ECEF -> ENU rotation at the site (protection levels)
+        self._last_hpl = math.nan
+        self._last_excluded: list[str] = []
         self.cfg = cfg
         self.x = np.array(x0, dtype=np.float64)
         self.n_sat: dict[str, float] = dict(n_sat or {})  # mean motion per satellite (CW dynamics)
@@ -241,6 +253,17 @@ class EKF:
         keep = np.ones(y.size, dtype=bool)
         if 0.0 < self.cfg.gate_p < 1.0:
             keep = nis_row <= chi2.ppf(self.cfg.gate_p, 1)
+        fde = self.cfg.fde_p_fa > 0.0
+        self._last_hpl = math.nan
+        self._last_excluded = []
+        if fde and keep.any():
+            idx = np.flatnonzero(keep)
+            s_full = big_h[idx] @ self.P @ big_h[idx].T + np.diag(r[idx])
+            kf, _, _ = innovation_fde(
+                y[idx], s_full, self.cfg.fde_p_fa, self.cfg.fde_max_exclusions, groups=batch.sat[idx]
+            )
+            self._last_excluded = sorted({batch.sat_ids[j] for j in batch.sat[idx[~kf]]})
+            keep[idx[~kf]] = False
         if not keep.any():
             return math.nan, 0, int(y.size)
         hk, yk, rk = big_h[keep], y[keep], r[keep]
@@ -251,6 +274,12 @@ class EKF:
         self.P = i_kh @ self.P @ i_kh.T + (k * rk) @ k.T
         self.P = 0.5 * (self.P + self.P.T)
         nis = float(yk @ np.linalg.solve(s, yk))
+        if fde:
+            rot = self.enu_rot if self.enu_rot is not None else np.eye(3)
+            ps = self.lay["pos"]
+            p_en = (rot @ self.P[ps, ps] @ rot.T)[:2, :2]
+            k_en = (rot @ k[ps])[:2]
+            self._last_hpl = ekf_hpl(p_en, k_en, s, self.cfg.fde_p_fa, self.cfg.pl_p_md, self.cfg.pl_p_ff)
         return nis, int(keep.sum()), int((~keep).sum())
 
     def measurement(
@@ -326,6 +355,8 @@ class EKF:
             h.nis.append(nis)
             h.n_used.append(nu)
             h.n_rejected.append(nr)
+            h.hpl_m.append(self._last_hpl)
+            h.excluded.append(list(self._last_excluded))
         return EKFResult(self.lay, h, self.x, self.P)
 
 
