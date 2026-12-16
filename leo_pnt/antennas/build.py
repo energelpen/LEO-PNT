@@ -535,16 +535,31 @@ resonance: re-run `leo-pnt antenna sim` with the real radius before cutting.
     pk.files["BOM.md"] = f"# {name}: bill of materials\n\n" + pk.bom_md()
 
     def draw(ax: Any) -> None:
-        for (lab, _ln, dia, h, _leg), c in zip(rows, ("tab:blue", "tab:orange"), strict=True):
+        for k, ((lab, _ln, dia, h, _leg), c) in enumerate(zip(rows, ("tab:blue", "tab:orange"), strict=True)):
+            z0 = -k * dz
             ax.plot(
-                [-dia / 2, dia / 2], [0, 0], color=c, lw=2, label=f"{lab} loop: D {dia:.0f}, H {h:.0f} mm"
+                [-dia / 2, dia / 2], [z0, z0], color=c, lw=2, label=f"{lab} loop: D {dia:.0f}, H {h:.0f} mm"
             )
-            ax.plot([-dia / 2, dia / 2], [-h, -h], color=c, lw=2)
-            ax.plot([-dia / 2, dia / 2], [0, -h], color=c, lw=1, ls="--")
-            ax.plot([dia / 2, -dia / 2], [0, -h], color=c, lw=1, ls="--")
-        ax.plot([0, 0], [60, -rows[0][3] - 120], "k-", lw=6, alpha=0.3, label=f"mast {mast_d_mm:.0f} mm")
+            ax.plot([-dia / 2, dia / 2], [z0 - h, z0 - h], color=c, lw=2)
+            u = [i / 40 for i in range(41)]
+            for sgn in (1.0, -1.0):  # half-turn helix seen from the side: x = r cos(pi u)
+                ax.plot(
+                    [sgn * dia / 2 * math.cos(math.pi * v) for v in u],
+                    [z0 - h * v for v in u],
+                    color=c,
+                    lw=1,
+                    ls="--",
+                )
+        ax.fill_between(
+            [-mast_d_mm / 2, mast_d_mm / 2],
+            60,
+            -rows[0][3] - 120,
+            color="k",
+            alpha=0.2,
+            label=f"mast {mast_d_mm:.0f} mm",
+        )
         ax.legend(fontsize=8, loc="lower right")
-        ax.set_xlabel("mm (side view; helical legs shown projected)")
+        ax.set_xlabel("mm (side view; both loops drawn in one plane for dimensions, really 90° apart)")
 
     _drawing(draw, f"{name}: QFH side view", pk.files, "drawing")
     return pk
