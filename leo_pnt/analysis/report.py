@@ -723,7 +723,125 @@ def _week6_models(c: _Ctx) -> None:
     )
 
 
-WEEKS: dict[int, Callable[[_Ctx], None]] = {1: week1, 2: week2, 3: week3, 4: week4, 5: week5, 6: week6}
+# ----------------------------------------------------------------------------- week 7
+def week7(c: _Ctx) -> None:
+    m = c.metrics("week07_meteor_tracking")
+    if m:
+        fig, axs = plt.subplots(1, 2, figsize=(11, 4))
+        for sat in sorted({x["sat_id"] for x in m["cases"]}):
+            cs = [x for x in m["cases"] if x["sat_id"] == sat]
+            cn0 = [x["true_cn0_dbhz_mean"] for x in cs]
+            rms = [x["doppler_err_rms_hz"] if x["doppler_err_rms_hz"] is not None else np.nan for x in cs]
+            sig = [x["median_sigma_freq_hz"] if x["median_sigma_freq_hz"] is not None else np.nan for x in cs]
+            ln = axs[0].semilogy(cn0, rms, "o-", label=f"{sat}: error RMS vs truth")
+            axs[0].semilogy(cn0, sig, "s--", color=ln[0].get_color(), label=f"{sat}: tracker σ")
+            axs[1].plot(cn0, [x["lock_fraction"] for x in cs], "o-", label=sat)
+        axs[0].axhline(0.5, color="k", ls=":", lw=0.8, label="0.5 Hz used in the fusion runs")
+        axs[0].set_xlabel("True C/N0 [dB-Hz]")
+        axs[0].set_ylabel("Doppler error [Hz]")
+        axs[0].legend(fontsize=7)
+        axs[1].set_xlabel("True C/N0 [dB-Hz]")
+        axs[1].set_ylabel("Lock fraction")
+        axs[1].legend(fontsize=7)
+        for ax in axs:
+            ax.grid(True, alpha=0.3)
+        _title(axs[0], "Meteor LRPT 4th-power carrier tracking on synthetic QPSK", m["label"])
+        _title(axs[1], "Lock vs C/N0 (EIRP stepped down from the assumed value)", m["label"])
+        c.save(fig, "w7_meteor_tracking.png", "Meteor QPSK carrier tracking: error and lock against C/N0.")
+        best = [x for x in m["cases"] if x["eirp_offset_db"] == 0 and x.get("t_s")]
+        if best:
+            fig, ax = plt.subplots(figsize=(8, 3.5))
+            for x in best:
+                ax.plot(x["t_s"], x["err_hz"], ".", ms=3, label=f"{x['sat_id']} error")
+                ax.plot(x["t_s"], x["sigma_hz"], "-", lw=1, label=f"{x['sat_id']} tracker σ")
+            ax.set_xlabel("Time [s]")
+            ax.set_ylabel("Tracked - true Doppler [Hz]")
+            ax.grid(True, alpha=0.3)
+            ax.legend(fontsize=7)
+            _title(ax, "Meteor tracking error over 20 s at the assumed EIRP", m["label"])
+            c.save(fig, "w7_meteor_error_time.png", "Meteor tracking error and tracker σ over time.")
+
+    runs = {
+        "Orbcomm only (Week 6 d)": "week06_ekf_v2_ablation_d",
+        "+ Meteor, shared LO": "week07_ekf_v2_orbcomm_meteor",
+        "+ Meteor, separate LO": "week07_ekf_v2_orbcomm_meteor_sep_lo",
+    }
+    ms = c.metrics_map(runs)
+    if ms:
+        fig, axs = plt.subplots(1, 2, figsize=(11, 4))
+        x = np.arange(len(ms))
+        axs[0].bar(
+            x - 0.2,
+            [v["final_horizontal_error_m"]["ekf"]["rms"] for v in ms.values()],
+            0.4,
+            label="MC horizontal RMS",
+        )
+        axs[0].bar(
+            x + 0.2,
+            [float(np.hypot(*v["final_mean_sigma_enu_m"]["ekf"][:2])) for v in ms.values()],
+            0.4,
+            label="filter horizontal σ",
+        )
+        axs[0].set_xticks(x, list(ms), fontsize=7)
+        axs[0].set_ylabel("[m]")
+        axs[0].legend(fontsize=7)
+        _title(axs[0], "Final accuracy after 6 h (50 runs, same truth errors)", "SIMULATED")
+        axs[1].bar(x - 0.2, [v["nees"]["ekf_time_avg_over_dof"] for v in ms.values()], 0.4, label="NEES/n")
+        axs[1].bar(x + 0.2, [v["nis"]["total_over_dof"] for v in ms.values()], 0.4, label="NIS/dof")
+        axs[1].axhline(1.0, color="k", lw=0.8)
+        axs[1].set_xticks(x, list(ms), fontsize=7)
+        axs[1].legend(fontsize=7)
+        _title(axs[1], "Consistency", "SIMULATED")
+        for ax in axs:
+            ax.grid(True, axis="y", alpha=0.3)
+        c.save(fig, "w7_fusion.png", "Orbcomm-only vs Orbcomm + Meteor (one SDR or two SDRs).")
+    c.copy(
+        "week07_ekf_v2_orbcomm_meteor",
+        "ekf_error_sigma.png",
+        "w7_error_sigma_fusion.png",
+        "Orbcomm + Meteor (shared LO): RMS error vs filter σ over time.",
+    )
+    _week7_sky(c)
+
+
+def _week7_sky(c: _Ctx) -> None:
+    from leo_pnt.channel.geometry import look_angles
+    from leo_pnt.core.config import load_site
+    from leo_pnt.core.time import TimeTag, UtcGrid
+    from leo_pnt.orbits.sgp4_prop import propagate_itrs
+    from leo_pnt.orbits.tle import load_tle_file
+
+    lab = "SIMULATED: SGP4 prediction from real published TLEs, Greenwich test site"
+    recs = load_tle_file(c.root / "tests/fixtures/orbcomm_2026-12-16.tle") + load_tle_file(
+        c.root / "tests/fixtures/meteor_2026-12-16.tle"
+    )
+    site = load_site(c.root / "configs/site.yaml").geodetic()
+    grid = UtcGrid.build(TimeTag.from_iso("2026-12-16T06:00:00Z"), 6 * 3600.0, 10.0)
+    prop = propagate_itrs(recs, grid)
+    la = look_angles(prop.pos_m, prop.vel_mps, site)
+    el = np.degrees(la.elevation_rad)
+    t = grid.offsets_s() / 3600
+    met = np.array(["METEOR" in r.name for r in recs])
+    fig, ax = plt.subplots(figsize=(8, 3.5))
+    ax.plot(t, np.sum(el[~met] >= 10, axis=0), label="Orbcomm")
+    ax.plot(t, np.sum(el >= 10, axis=0), label="Orbcomm + Meteor N2-3/N2-4")
+    ax.set_xlabel("Hours after 06:00 UTC")
+    ax.set_ylabel("Satellites above 10°")
+    ax.grid(True, alpha=0.3)
+    ax.legend(fontsize=8)
+    _title(ax, "Visible VHF satellites over the 6 h fusion scenario", lab)
+    c.save(fig, "w7_visibility.png", "How many VHF satellites are in view: Meteor fills some Orbcomm gaps.")
+
+
+WEEKS: dict[int, Callable[[_Ctx], None]] = {
+    1: week1,
+    2: week2,
+    3: week3,
+    4: week4,
+    5: week5,
+    6: week6,
+    7: week7,
+}
 
 
 def embed(md: Path, figs: list[Figure], notes: list[str], week: int) -> None:
