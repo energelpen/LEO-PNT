@@ -19,7 +19,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install
-        run: python -m pip install -e ".[dev]"
+        run: |
+          python -m pip install -e ".[dev]"
+          # NEC2 (GPL, optional): the wire-antenna tests skip if no wheel is available
+          python -m pip install PyNEC || echo "PyNEC not available; NEC2 antenna tests will be skipped"
       - name: Ruff
         run: ruff check . && ruff format --check .
       - name: Mypy (strict)
