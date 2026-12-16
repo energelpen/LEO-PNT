@@ -133,16 +133,24 @@ propagation with a 10×10 gravity field (no drag, solar pressure or third bodies
 
 ## Iridium patch (openEMS, tuned this week)
 
-Results from the openEMS sweeps (scratch runs; the final design is a saved run, see
-[docs/ANTENNAS.md](../ANTENNAS.md)):
+Exploratory openEMS sweeps on this PC, in scratch runs and not saved in `results/`. They used
+a looser energy end criterion (10⁻⁴) to run faster:
 - The Week 3 cavity-model dimensions produced **left-hand** CP with this feed position. The
   truncated corners must be on the other diagonal for RHCP. With that fixed, the zenith
   RHCP gain is about 5 dBi.
 - The axial ratio needed a smaller corner cut (3.5 mm) and side (48.2 mm) than the cavity
-  model gave, and the match needed the feed at 12 mm from the edge.
-- **The design is sensitive to manufacturing.** ±0.1 mm on the side, or ±0.05 on εr, pushes
-  the worst in-band axial ratio from 2.4 dB to 3.5–7.7 dB. Details and mitigations are in
-  `docs/ANTENNAS.md`.
+  model gave, and the match needed the feed 12 mm from the patch edge. These values are now
+  in `configs/antennas/openems_patch_iridium.yaml`.
+- One run of that design with the full 10⁻⁵ criterion gave a different axial ratio:
+  **1.05 dB at 1621.25 MHz, and 2.9 / 3.2 dB at the band edges**. The sweeps had said under
+  2.4 dB. So the 10⁻⁴ sweeps were not fully converged for the axial ratio. That run was
+  thrown away because its dirty flag was wrong (fixed in `patch_fdtd.py`).
+- In the sweeps, ±0.1 mm on the side or ±0.05 on εr pushed the worst in-band axial ratio to
+  3.5–7.7 dB: the design is sensitive to manufacturing.
+- **The saved, converged nominal and tolerance runs, and the build files, are part of the
+  full antenna set** (all antennas, requested today). They are being run now and will be
+  reported in `docs/ANTENNAS.md` with Week 10. No antenna number from this week's scratch
+  sweeps is used anywhere else.
 
 ## Not done this week (honest list)
 
