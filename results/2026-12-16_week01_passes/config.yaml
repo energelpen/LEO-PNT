@@ -1,0 +1,53 @@
+command: leo-pnt passes
+site:
+  name: greenwich-test-site
+  lat_deg: 51.4769
+  lon_deg: -0.0005
+  height_m: 46.0
+  min_elevation_deg: 10.0
+  note: Royal Observatory Greenwich, used only as a reproducible public test site.
+constellation:
+  name: orbcomm
+  band: VHF
+  downlink:
+    low_hz: 137000000.0
+    high_hz: 138000000.0
+  modulation: SDPSK, 4800 bit/s subscriber downlink
+  polarization: RHCP
+  observables:
+  - DOPPLER
+  - DOPPLER_RATE
+  - CARRIER_PHASE
+  tle:
+    provider: celestrak
+    group: orbcomm
+    catnr: []
+    name_prefix: null
+  expected_satellites: 14
+  sources:
+  - title: CelesTrak GP data, GROUP=orbcomm (TLE)
+    url: https://celestrak.org/NORAD/elements/gp.php?GROUP=orbcomm&FORMAT=tle
+    note: object list and count, fetched 2026-12-16
+  - title: Signal Identification Wiki - Orbcomm
+    url: https://sigidwiki.com/wiki/Orbcomm
+    note: 137-138 MHz downlink, SDPSK 4800 bit/s
+  - title: ESA - The Orbcomm Experience
+    url: https://connectivity.esa.int/sites/default/files/1_The_Orbcomm_Experience.pdf
+    note: subscriber downlink 137-138 MHz, 12 subscriber channels + 1 gateway channel
+  verified_on: '2026-12-16'
+  unverified:
+  - polarization
+  - per-channel centre frequencies (not listed here until checked against FCC/ITU
+    filings)
+  - which listed satellites are currently transmitting
+  - brief states "~12 OG2 operational"; CelesTrak lists 8 OG2 objects (see note above)
+  notes: 'Downlink also carries satellite ephemeris packets (to be decoded in Week
+    4). Receive-only: never decode or store subscriber message content.
+
+    '
+start_utc: '2026-12-16T06:00:00.000Z'
+hours: 24.0
+min_elevation_deg: 10.0
+coarse_step_s: 20.0
+tle_url: https://celestrak.org/NORAD/elements/gp.php?GROUP=orbcomm&FORMAT=tle
+tle_fetched_at: '2026-12-16T04:23:18.279Z'

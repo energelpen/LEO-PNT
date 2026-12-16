@@ -27,3 +27,6 @@ data/*
 Thumbs.db
 .idea/
 .vscode/
+
+# Local, private configs (e.g. your real antenna location)
+configs/**/*.local.yaml

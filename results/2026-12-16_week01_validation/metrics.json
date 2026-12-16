@@ -1,0 +1,29 @@
+{
+  "label": "REAL DATA",
+  "created_utc": "2026-12-16T04:23:51+00:00",
+  "git": {
+    "commit": "7c674b37a8b65cdbcedca8b1a73704ff419d90ab",
+    "dirty": false
+  },
+  "label_note": "Implementation check against Skyfield using real published TLEs",
+  "n_sat": 14,
+  "n_epochs": 1441,
+  "itrs_pos_diff_m": {
+    "max": 0.00021818392955212244,
+    "rms": 7.338228638724464e-05
+  },
+  "itrs_vel_diff_mps": {
+    "max": 6.142665844148613e-05,
+    "rms": 5.174912086953113e-05
+  },
+  "passes": {
+    "ours": 62,
+    "skyfield": 62
+  },
+  "pass_time_diff_s_max": {
+    "aos": 0.2486532500042813,
+    "tca": 0.11719822424493032,
+    "los": 0.25497524999809684
+  },
+  "max_elevation_diff_deg_max": 0.0006033844543793521
+}

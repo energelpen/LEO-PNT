@@ -1,0 +1,10 @@
+tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+start_utc: '2026-12-16T06:00:00Z'
+hours: 24.0
+step_s: 60.0
+site:
+- 51.4769
+- -0.0005
+- 46.0
+mask_deg: 10.0
+reference: Skyfield EarthSatellite (.at().frame_xyz_and_velocity(itrs), find_events)
