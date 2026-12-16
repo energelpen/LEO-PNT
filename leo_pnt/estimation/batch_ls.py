@@ -135,9 +135,9 @@ def solve_static(
     res, big_j = _system(lay, sol.x, batch, sat_pos, sat_vel, o, sat_clock_m)
     info = big_j.T @ big_j
     try:
-        cov = np.linalg.inv(info)
+        cov = np.asarray(np.linalg.inv(info), dtype=np.float64)
     except np.linalg.LinAlgError:
-        cov = np.linalg.pinv(info)
+        cov = np.asarray(np.linalg.pinv(info), dtype=np.float64)
     dof = max(res.size - lay.size, 1)
     return BatchLSResult(lay, sol.x, cov, bool(sol.success), int(sol.nfev), float(res @ res), dof, res)
 
