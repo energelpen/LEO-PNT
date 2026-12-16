@@ -1106,3 +1106,27 @@ def cubesat_cmd(
         fig.savefig(d / "cubesat_error.png", dpi=110)
         plt.close(fig)
         typer.echo(f"saved -> {d}")
+
+
+@app.command("trade-opt")
+def trade_opt_cmd(
+    pop: int = typer.Option(24, help="NSGA-II population size."),
+    gens: int = typer.Option(10, help="Number of generations."),
+    seed: int = typer.Option(1),
+    save: str | None = typer.Option(None),
+    root: Path = typer.Option(Path(".")),
+) -> None:
+    """NSGA-II (pymoo) search of the dedicated constellation design space (needs .[opt])."""
+    from leo_pnt.analysis.optimize import run_nsga2
+    from leo_pnt.analysis.trade_study import TradeConfig
+    from leo_pnt.apps.results import run_dir, write_run
+
+    m = run_nsga2(TradeConfig(), pop, gens, seed, log=typer.echo)
+    front = sorted((d for d in m["evaluated"] if d.get("pareto")), key=lambda d: d["n_sats"])
+    for d in front:
+        g = d["global"]
+        typer.echo(f"pareto {d['label']}: N={d['n_sats']} >=6 {g['p_ge6']:.4f} PDOP95 {g['pdop_p95']:.2f}")
+    if save:
+        d = run_dir(save, root / "results")
+        write_run(d, "SIMULATED", {"command": "leo-pnt trade-opt", "pop": pop, "gens": gens, "seed": seed}, m)
+        typer.echo(f"saved -> {d}")

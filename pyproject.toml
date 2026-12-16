@@ -39,6 +39,10 @@ orekit = [
     "orekit-jpype>=13.0",
     "jdk4py>=21",
 ]
+# multi-objective constellation search (leo-pnt trade-opt)
+opt = [
+    "pymoo>=0.6",
+]
 
 [project.scripts]
 leo-pnt = "leo_pnt.apps.cli:app"
@@ -65,7 +69,7 @@ packages = ["leo_pnt"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["sgp4.*", "skyfield.*", "scipy.*", "pyubx2.*", "georinex.*", "PyNEC", "rtlsdr", "SoapySDR", "jdk4py", "orekit_jpype.*", "org.*"]
+module = ["sgp4.*", "skyfield.*", "scipy.*", "pyubx2.*", "georinex.*", "PyNEC", "rtlsdr", "SoapySDR", "jdk4py", "orekit_jpype.*", "org.*", "pymoo.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
