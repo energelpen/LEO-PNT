@@ -1065,6 +1065,152 @@ def week9(c: _Ctx) -> None:
         c.save(fig, "w9_orekit.png", "Walker vs Orekit: tens of km (< 0.4° of orbital arc) over 7 days.")
 
 
+W10_MODES = {"GNSS only": "gnss", "LEO only": "leo", "Tight GNSS+LEO": "tight"}
+W10_CASES = ["open", "urban", "jammed", "spoofed"]
+
+
+def _w10(c: _Ctx, name: str) -> dict[str, Any] | None:
+    d = c.run(f"week10_w10_{name}")
+    if d is None or not (d / "metrics.json").exists():
+        c.notes.append(f"missing run `week10_w10_{name}`")
+        return None
+    m: dict[str, Any] = json.loads((d / "metrics.json").read_text(encoding="utf-8"))
+    return m
+
+
+def week10(c: _Ctx) -> None:
+    lab = "SIMULATED: 20 Monte Carlo runs, 1 h, Greenwich test site"
+    runs = {f"{v}_{k}": _w10(c, f"{v}_{k}") for v in W10_MODES.values() for k in W10_CASES}
+    runs = {k: v for k, v in runs.items() if v is not None}
+    if runs:
+        fig, ax = plt.subplots(figsize=(11, 4.5))
+        x = np.arange(len(W10_CASES))
+        for i, (lbl, key) in enumerate(W10_MODES.items()):
+            p50, p95 = [], []
+            for case in W10_CASES:
+                m = runs.get(f"{key}_{case}")
+                pc = m["gnss_leo"]["h_err_percentiles_all_epochs_after_600s_m"] if m else None
+                p50.append(pc["50"] if pc else np.nan)
+                p95.append(pc["95"] if pc else np.nan)
+            xi = x + (i - 1) * 0.27
+            ax.bar(xi, p95, 0.25, color=f"C{i}", alpha=0.35)
+            ax.bar(xi, p50, 0.25, color=f"C{i}", label=f"{lbl} (solid median, light 95th pct)")
+            for xx, v in zip(xi, p95, strict=True):
+                if np.isnan(v):
+                    ax.text(xx, 1.2, "n/a", ha="center", fontsize=7)
+        ax.set_yscale("log")
+        ax.set_xticks(
+            x, ["Open sky", "Urban canyon", "GNSS jammed\n(20-60 min)", "GNSS spoofed\n(from 20 min)"]
+        )
+        ax.set_ylabel("Horizontal error, all epochs after 10 min [m]")
+        ax.grid(True, axis="y", which="both", alpha=0.3)
+        ax.legend(fontsize=8)
+        _title(ax, "GNSS-only vs LEO-only vs tight GNSS+LEO fusion", lab)
+        c.save(
+            fig,
+            "w10_modes.png",
+            "Horizontal error by mode and case. LEO-only has no jamming/spoofing case (those attack GNSS).",
+        )
+
+    def series(ax: Any, name: str, label: str, color: str) -> dict[str, Any] | None:
+        m = _w10(c, name)
+        if m is None:
+            return None
+        s = m["gnss_leo"]["series"]
+        t = np.array(s["t_s"]) / 60
+        ax.plot(t, s["h_err_p50_m"], color=color, label=f"{label} median")
+        ax.fill_between(t, s["h_err_p50_m"], s["h_err_p95_m"], color=color, alpha=0.15)
+        return m
+
+    fig, axs = plt.subplots(1, 2, figsize=(13, 4.3))
+    series(axs[0], "gnss_jammed", "GNSS only", "C0")
+    series(axs[0], "tight_jammed", "Tight GNSS+LEO", "C2")
+    series(axs[0], "leo_open", "LEO only (never had GNSS)", "C1")
+    axs[0].axvspan(20, 60, color="red", alpha=0.07, label="GNSS jammed")
+    axs[0].set_ylabel("Horizontal error [m] (median, band to 95th pct)")
+    _title(axs[0], "Jamming: GNSS lost at 20 min", lab)
+    series(axs[1], "gnss_spoofed", "GNSS only", "C0")
+    series(axs[1], "tight_spoofed", "Tight, no monitor", "C3")
+    mm = series(axs[1], "tight_spoofed_monitor", "Tight + GNSS/LEO monitor", "C2")
+    axs[1].axvline(20, color="red", lw=0.8, ls="--", label="spoofing starts (1 m/s drag-off)")
+    if mm is not None:
+        al = mm["gnss_leo"].get("consistency_alarm", {})
+        tta = al.get("time_to_alarm_s")
+        if tta:
+            axs[1].axvline(20 + tta["p50"] / 60, color="C2", lw=0.8, ls=":", label="median alarm time")
+    _title(axs[1], "Spoofing: GNSS drags the solution away", lab)
+    for ax in axs:
+        ax.set_yscale("log")
+        ax.set_xlabel("Minutes")
+        ax.grid(True, which="both", alpha=0.3)
+        ax.legend(fontsize=7)
+    c.save(
+        fig,
+        "w10_jam_spoof.png",
+        "Holdover through a GNSS outage and spoofing detection by the GNSS/LEO monitor.",
+    )
+
+    fig, ax = plt.subplots(figsize=(8, 4))
+    series(ax, "gnss_urban", "GNSS only (40° mask)", "C0")
+    series(ax, "leo_urban", "LEO only (25° mask)", "C1")
+    series(ax, "tight_urban", "Tight GNSS+LEO", "C2")
+    ax.set_yscale("log")
+    ax.set_xlabel("Minutes")
+    ax.set_ylabel("Horizontal error [m]")
+    ax.grid(True, which="both", alpha=0.3)
+    ax.legend(fontsize=8)
+    _title(ax, "Urban canyon: few satellites above the buildings", lab)
+    c.save(fig, "w10_urban.png", "Urban canyon: horizontal error over time per mode.")
+    _week10_antennas(c)
+
+
+def _week10_antennas(c: _Ctx) -> None:
+    for run, file, cap in [
+        ("week09_patch_iridium_nominal", "w10_patch_iridium.png", "Iridium single-feed patch (openEMS)."),
+        (
+            "week10_patch_iridium_dual",
+            "w10_patch_iridium_dual.png",
+            "Iridium dual-feed patch with 90° hybrid.",
+        ),
+        ("week10_patch_gnss_l1_nominal", "w10_patch_gnss_l1.png", "GNSS L1 RHCP patch (openEMS)."),
+        (
+            "week10_patch_globalstar_s_nominal",
+            "w10_patch_globalstar_s.png",
+            "Globalstar S-band patch (openEMS).",
+        ),
+        ("week10_patch_cband_nominal", "w10_patch_cband.png", "C-band 5010-5030 MHz patch (openEMS)."),
+    ]:
+        d = c.run(run)
+        if d is not None and (d / "summary.png").exists():
+            c.copy(run, "summary.png", file, cap + " [SIMULATED]")
+    tol = c.metrics_map(
+        {
+            k: f"week09_patch_iridium_{k}"
+            for k in ("nominal", "side-0.1", "side+0.1", "eps-0.05", "eps+0.05", "trunc-0.2", "trunc+0.2")
+        }
+    )
+    if len(tol) > 1:
+        fig, ax = plt.subplots(figsize=(9, 4))
+        for i, (k, m) in enumerate(tol.items()):
+            fr = sorted(
+                (float(key[:-3]), v["ar_zenith_db"])
+                for key, v in m.items()
+                if isinstance(v, dict) and "ar_zenith_db" in v
+            )
+            ax.plot([f for f, _ in fr], [a for _, a in fr], "o-", color=f"C{i}", label=k)
+        ax.axhline(3, color="k", ls="--", lw=0.6)
+        ax.set_xlabel("Frequency [MHz]")
+        ax.set_ylabel("Axial ratio at zenith [dB]")
+        ax.grid(True, alpha=0.3)
+        ax.legend(fontsize=7, ncol=2)
+        _title(ax, "Single-feed Iridium patch: build-tolerance sensitivity", "SIMULATED: openEMS")
+        c.save(
+            fig,
+            "w10_patch_tolerance.png",
+            "Axial ratio when the patch side, εr or corner cut is off by a small amount.",
+        )
+
+
 WEEKS: dict[int, Callable[[_Ctx], None]] = {
     1: week1,
     2: week2,
@@ -1075,6 +1221,7 @@ WEEKS: dict[int, Callable[[_Ctx], None]] = {
     7: week7,
     8: week8,
     9: week9,
+    10: week10,
 }
 
 
