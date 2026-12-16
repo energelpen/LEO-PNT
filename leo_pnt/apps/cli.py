@@ -197,6 +197,7 @@ def passes_cmd(
 def sim_cmd(
     scenario: Path = typer.Option(..., help="Scenario YAML (configs/scenarios/*.yaml)."),
     runs: int | None = typer.Option(None, help="Monte Carlo runs (default from scenario)."),
+    seed: int | None = typer.Option(None, help="Override the scenario's Monte Carlo seed."),
     save: str | None = typer.Option(None, help="Save run to results/<date>_<SAVE>/."),
     root: Path = typer.Option(Path("."), help="Repository root for relative paths."),
 ) -> None:
@@ -207,6 +208,8 @@ def sim_cmd(
     from leo_pnt.sim.scenario import load_scenario
 
     cfg = load_scenario(scenario)
+    if seed is not None:
+        cfg = cfg.model_copy(update={"monte_carlo": cfg.monte_carlo.model_copy(update={"seed": seed})})
     if cfg.estimator.type in ("ekf", "rts"):
         _sim_ekf(cfg, scenario, runs, save, root)
         return
@@ -747,8 +750,6 @@ def fix_cmd(
 def _sim_ekf(cfg: Any, scenario: Path, runs: int | None, save: str | None, root: Path) -> None:
     import json
 
-    import numpy as np
-
     from leo_pnt.sim.ekf_runner import run_ekf_mc
 
     res = run_ekf_mc(cfg, root, runs)
@@ -798,14 +799,6 @@ def _sim_ekf(cfg: Any, scenario: Path, runs: int | None, save: str | None, root:
         f"{cfg.name}: RTS",
         "SIMULATED",
         brms,
-    )
-    np.savez_compressed(
-        d / "mc_arrays.npz",
-        t_s=res.t_s,
-        nees_ekf=res.nees_ekf,
-        nees_rts=res.nees_rts,
-        nis=res.nis,
-        nis_dof=res.nis_dof,
     )
     typer.echo(f"saved -> {d}")
 
