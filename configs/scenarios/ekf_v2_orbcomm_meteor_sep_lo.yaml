@@ -1,0 +1,53 @@
+# Week 7: Orbcomm + Meteor-M LRPT fusion with EKF v2 (orbit + iono states for every satellite).
+# Truth (SIMULATED) as in Week 6 variant d. Meteor carriers 137.9 / 137.1 MHz and the 0.5 Hz
+# Doppler sigma are ASSUMPTIONS (configs/constellations/meteor.yaml); the synthetic-IQ tracker
+# reaches far below 0.5 Hz at high C/N0, so 0.5 Hz is a conservative real-world allowance.
+# Meteor on a second SDR (own LO: a second drift state).
+name: ekf_v2_orbcomm_meteor_sep_lo
+start_utc: "2026-12-16T06:00:00Z"
+duration_s: 21600
+rate_hz: 0.1
+site: configs/site.yaml
+groups:
+  - name: orbcomm
+    tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+    carrier_hz: 137.5e+6
+    kinds: [DOPPLER]
+    sigma: {DOPPLER: 0.5}
+    frontend: vhf0
+    min_elevation_deg: 10
+    sat_freq_offset_sigma: 2.0e-8
+  - name: meteor_m23
+    tle_file: tests/fixtures/meteor_2026-12-16.tle
+    name_prefix: METEOR-M2 3
+    carrier_hz: 137.9e+6
+    kinds: [DOPPLER]
+    sigma: {DOPPLER: 0.5}
+    frontend: vhf1
+    min_elevation_deg: 10
+    sat_freq_offset_sigma: 2.0e-8
+  - name: meteor_m24
+    tle_file: tests/fixtures/meteor_2026-12-16.tle
+    name_prefix: METEOR-M2 4
+    carrier_hz: 137.1e+6
+    kinds: [DOPPLER]
+    sigma: {DOPPLER: 0.5}
+    frontend: vhf1
+    min_elevation_deg: 10
+    sat_freq_offset_sigma: 2.0e-8
+truth_errors:
+  orbit_error: true
+  tle_age_days: 1.0
+  iono: true
+  iono_scale_sigma: 0.3
+estimator:
+  type: ekf
+  init_horizontal_sigma_m: 1000
+  oscillator: TCXO
+  nis_gate_p: 0.0
+  orbit_states: true
+  iono_correction: true
+  iono_scale_state: true
+monte_carlo:
+  runs: 50
+  seed: 7
