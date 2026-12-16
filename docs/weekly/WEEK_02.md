@@ -86,3 +86,30 @@ pytest -q
 SigMF I/O, pass-driven capture/scheduler, synthetic IQ, FFT acquisition and FLL/PLL tracking,
 Orbcomm front end; antenna EM simulations (VHF V-dipole and QFH) per Sec 16.5. The first real
 Orbcomm recording needs hardware: it will be listed as PENDING HARDWARE.
+
+<!-- figures:begin -->
+## Figures
+
+Regenerate with `leo-pnt report --week 2`. Every figure is built from saved runs in `results/` (or recomputed from their configuration); titles carry the SIMULATED / REAL DATA label.
+
+![Orbcomm-only static batch LS: Monte Carlo horizontal errors with the CRLB ellipse.](figures/WEEK_02/w2_sop_errors.png)
+
+*Orbcomm-only static batch LS: Monte Carlo horizontal errors with the CRLB ellipse.*
+
+![Orbcomm-only: position NEES histogram against χ²(3).](figures/WEEK_02/w2_sop_nees.png)
+
+*Orbcomm-only: position NEES histogram against χ²(3).*
+
+![GPS + Orbcomm static batch LS: errors with the CRLB ellipse.](figures/WEEK_02/w2_gnss_errors.png)
+
+*GPS + Orbcomm static batch LS: errors with the CRLB ellipse.*
+
+![Monte Carlo RMS error against the Cramér-Rao bound per axis.](figures/WEEK_02/w2_rms_vs_crlb.png)
+
+*Monte Carlo RMS error against the Cramér-Rao bound per axis.*
+
+![Noise-free Doppler curves of the static_sop scenario (the batch LS input before noise).](figures/WEEK_02/w2_doppler_curves.png)
+
+*Noise-free Doppler curves of the static_sop scenario (the batch LS input before noise).*
+
+<!-- figures:end -->

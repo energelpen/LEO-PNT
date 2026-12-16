@@ -747,6 +747,23 @@ def fix_cmd(
         typer.echo(f"saved -> {d}")
 
 
+@app.command("report")
+def report_cmd(
+    week: int | None = typer.Option(None, help="Week number to (re)build figures for."),
+    all_weeks: bool = typer.Option(False, "--all", help="All weeks with a figure set."),
+    root: Path = typer.Option(Path("."), help="Repository root."),
+) -> None:
+    """Build the weekly figures from saved runs and embed them in docs/weekly/WEEK_XX.md."""
+    from leo_pnt.analysis.report import WEEKS, build_week
+
+    weeks = sorted(WEEKS) if all_weeks else ([week] if week is not None else [])
+    if not weeks:
+        raise typer.BadParameter("give --week N or --all")
+    for w in weeks:
+        figs, notes = build_week(w, root)
+        typer.echo(f"week {w}: {len(figs)} figures" + (f"; skipped: {'; '.join(notes)}" if notes else ""))
+
+
 def _sim_ekf(cfg: Any, scenario: Path, runs: int | None, save: str | None, root: Path) -> None:
     import json
 

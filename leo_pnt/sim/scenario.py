@@ -67,6 +67,31 @@ class EstimatorCfg(_M):
     sat_freq_rw_psd: float = 0.0  # [m^2/s^3] random walk of each satellite offset state in the filter
     nis_gate_p: float = 0.0  # per-row NIS gate probability; 0 disables (Monte Carlo consistency runs)
     init_clock_bias_sigma_s: float = 1e-4
+    # EKF v2 (Week 6)
+    orbit_states: bool = False  # RIC/CW orbit-error states for TLE-based groups
+    iono_correction: bool = False  # apply the ionosphere model (truth_errors.iono_model) in the filter
+    iono_scale_state: bool = False  # estimate the model's relative error
+
+
+class IonoCfg(_M):
+    vtec_night_tecu: float = 5.0
+    vtec_day_tecu: float = 25.0
+    peak_local_hour: float = 14.0
+    leo_fraction: float = 0.85
+
+
+class TruthErrorsCfg(_M):
+    """Error sources in the simulated truth that the estimator may or may not model."""
+
+    orbit_error: bool = False  # TLE-based groups: true orbit = TLE orbit + CW error drawn per run
+    tle_age_days: float = 1.0
+    sigma_r_m: float = 100.0
+    sigma_i0_m: float = 1000.0
+    sigma_c_m: float = 300.0
+    in_track_growth_m_per_day: float = 1500.0
+    iono: bool = False
+    iono_model: IonoCfg = IonoCfg()
+    iono_scale_sigma: float = 0.3  # truth VTEC = model x (1 + N(0, sigma)) per run
 
 
 class MonteCarloCfg(_M):
@@ -85,6 +110,7 @@ class ScenarioConfig(_M):
     receiver: ReceiverCfg = ReceiverCfg()
     groups: list[GroupCfg]
     estimator: EstimatorCfg = EstimatorCfg()
+    truth_errors: TruthErrorsCfg = TruthErrorsCfg()
     monte_carlo: MonteCarloCfg = MonteCarloCfg()
     notes: str = ""
 

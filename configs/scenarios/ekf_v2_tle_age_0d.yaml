@@ -1,0 +1,34 @@
+# Week 6 TLE-age sweep (0-day-old TLE), estimator as ablation (d): v2: orbit-error states + ionosphere model + model-scale state.
+# Truth (SIMULATED): Orbcomm Doppler, static receiver, TCXO, true orbits = TLE orbit + RIC/CW
+# error drawn from the TLE-age prior (0-day-old TLE; ASSUMPTION values, see
+# orbits/orbit_error.py), ionosphere = diurnal thin-shell model x (1 + N(0, 0.3)).
+name: ekf_v2_tle_age_0d
+start_utc: "2026-12-16T06:00:00Z"
+duration_s: 21600
+rate_hz: 0.1
+site: configs/site.yaml
+groups:
+  - name: orbcomm
+    tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+    carrier_hz: 137.5e+6
+    kinds: [DOPPLER]
+    sigma: {DOPPLER: 0.5}
+    frontend: vhf0
+    min_elevation_deg: 10
+    sat_freq_offset_sigma: 2.0e-8
+truth_errors:
+  orbit_error: true
+  tle_age_days: 0.0
+  iono: true
+  iono_scale_sigma: 0.3
+estimator:
+  type: ekf
+  init_horizontal_sigma_m: 1000
+  oscillator: TCXO
+  nis_gate_p: 0.0
+  orbit_states: true
+  iono_correction: true
+  iono_scale_state: true
+monte_carlo:
+  runs: 50
+  seed: 7

@@ -108,3 +108,30 @@ leo-pnt sim --scenario configs/scenarios/ekf_gnss_orbcomm_tight.yaml --save week
    (The `leo-pnt fix` command handles the batch side.) The CLI hook for EKF on recorded
    observations will be added together with the Week 6 orbit-error states, since TLE error
    dominates real data.
+
+<!-- figures:begin -->
+## Figures
+
+Regenerate with `leo-pnt report --week 5`. Every figure is built from saved runs in `results/` (or recomputed from their configuration); titles carry the SIMULATED / REAL DATA label.
+
+![week05_ekf_orbcomm_static: Monte Carlo RMS error vs filter 1σ, with the batch LS RMS.](figures/WEEK_05/w5_error_sigma_orbcomm_tcxo.png)
+
+*week05_ekf_orbcomm_static: Monte Carlo RMS error vs filter 1σ, with the batch LS RMS.*
+
+![week05_ekf_orbcomm_static: mean NEES with the 95% band.](figures/WEEK_05/w5_nees_orbcomm_tcxo.png)
+
+*week05_ekf_orbcomm_static: mean NEES with the 95% band.*
+
+![week05_ekf_gnss_orbcomm_tight: Monte Carlo RMS error vs filter 1σ, with the batch LS RMS.](figures/WEEK_05/w5_error_sigma_tight.png)
+
+*week05_ekf_gnss_orbcomm_tight: Monte Carlo RMS error vs filter 1σ, with the batch LS RMS.*
+
+![week05_ekf_gnss_orbcomm_tight: mean NEES with the 95% band.](figures/WEEK_05/w5_nees_tight.png)
+
+*week05_ekf_gnss_orbcomm_tight: mean NEES with the 95% band.*
+
+![Final accuracy of EKF, RTS and constant-drift batch LS, and NEES/NIS consistency per scenario.](figures/WEEK_05/w5_compare.png)
+
+*Final accuracy of EKF, RTS and constant-drift batch LS, and NEES/NIS consistency per scenario.*
+
+<!-- figures:end -->

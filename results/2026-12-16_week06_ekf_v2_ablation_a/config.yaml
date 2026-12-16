@@ -1,0 +1,63 @@
+command: leo-pnt sim
+scenario_file: configs/scenarios/ekf_v2_ablation_a.yaml
+runs: null
+scenario:
+  name: ekf_v2_ablation_a
+  label: SIMULATED
+  start_utc: '2026-12-16T06:00:00Z'
+  duration_s: 21600.0
+  rate_hz: 0.1
+  site: configs/site.yaml
+  receiver:
+    clock_drift: 0.0
+    clock_bias_s: 0.0
+    lo_offsets: {}
+  groups:
+  - name: orbcomm
+    carrier_hz: 137500000.0
+    kinds:
+    - DOPPLER
+    sigma:
+      DOPPLER: 0.5
+    frontend: vhf0
+    min_elevation_deg: 10.0
+    tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+    tle_group: null
+    name_prefix: null
+    walker: null
+    rinex_nav: null
+    sat_freq_offset_sigma: 2.0e-08
+  estimator:
+    type: ekf
+    init_horizontal_sigma_m: 1000.0
+    init_vertical_sigma_m: 0.0
+    estimate_sat_freq: false
+    sat_freq_prior_sigma: 1.0e-08
+    height_constraint_sigma_m: null
+    oscillator: TCXO
+    motion: static
+    sat_freq_rw_psd: 0.0
+    nis_gate_p: 0.0
+    init_clock_bias_sigma_s: 0.0001
+    orbit_states: false
+    iono_correction: false
+    iono_scale_state: false
+  truth_errors:
+    orbit_error: true
+    tle_age_days: 1.0
+    sigma_r_m: 100.0
+    sigma_i0_m: 1000.0
+    sigma_c_m: 300.0
+    in_track_growth_m_per_day: 1500.0
+    iono: true
+    iono_model:
+      vtec_night_tecu: 5.0
+      vtec_day_tecu: 25.0
+      peak_local_hour: 14.0
+      leo_fraction: 0.85
+    iono_scale_sigma: 0.3
+  monte_carlo:
+    runs: 50
+    seed: 7
+    workers: 1
+  notes: ''

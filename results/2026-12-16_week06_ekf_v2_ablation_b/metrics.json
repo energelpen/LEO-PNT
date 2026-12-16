@@ -1,0 +1,145 @@
+{
+  "label": "SIMULATED",
+  "created_utc": "2026-12-16T08:15:28+00:00",
+  "git": {
+    "commit": "1cf586ed04e1b15e734e61b6e06f9818d2937501",
+    "dirty": false
+  },
+  "scenario": "ekf_v2_ablation_b",
+  "estimators": [
+    "ekf_v1",
+    "rts",
+    "batch_ls"
+  ],
+  "n_runs": 50,
+  "n_epochs": 851,
+  "n_obs": 972,
+  "states": [
+    "pos",
+    "vel",
+    "drift:vhf0",
+    "df:ORBCOMM FM19",
+    "df:ORBCOMM FM20",
+    "df:ORBCOMM FM27",
+    "df:ORBCOMM FM110",
+    "df:ORBCOMM FM112",
+    "df:ORBCOMM FM113",
+    "df:ORBCOMM FM108",
+    "df:ORBCOMM FM116"
+  ],
+  "oscillator": {
+    "name": "TCXO",
+    "h0": 2e-19,
+    "h_m2": 2e-20,
+    "initial_offset_sigma": 5e-07,
+    "source": "typical TCXO (Brown & Hwang Table 9.2 order of magnitude)"
+  },
+  "nees": {
+    "dof": 12,
+    "band_95": [
+      10.680371009318653,
+      13.395383044328224
+    ],
+    "ekf_fraction_epochs_in_band": 0.0,
+    "ekf_time_avg_over_dof": 298.72624398363797,
+    "rts_fraction_epochs_in_band": 0.0,
+    "rts_time_avg_over_dof": 520.2253438898276,
+    "ekf_position_only_time_avg_over_3": 265.66282019671524,
+    "ekf_position_only_final_avg_over_3": 364.6740009143095,
+    "ekf_final_by_block_avg_over_dim": {
+      "df": 190.89743045017974,
+      "drift": 4.229509939826112,
+      "pos": 364.67400091430943
+    }
+  },
+  "truth_errors": {
+    "orbit_error": true,
+    "iono": true,
+    "tle_age_days": 1.0
+  },
+  "filter_models": {
+    "orbit_states": false,
+    "iono_correction": true,
+    "iono_scale_state": false
+  },
+  "nis": {
+    "fraction_epochs_in_band": 0.4218566392479436,
+    "total_over_dof": 2.3305173619320274,
+    "rows_rejected_by_gate": 0
+  },
+  "final_horizontal_error_m": {
+    "ekf": {
+      "mean": 3186.5130795733658,
+      "std": 1948.8756337823784,
+      "rms": 3725.052954995914,
+      "p50": 2768.4140205617114,
+      "p95": 6844.408102025291,
+      "max": 8057.253981535931
+    },
+    "rts": {
+      "mean": 3186.5130795733658,
+      "std": 1948.8756337823784,
+      "rms": 3725.052954995914,
+      "p50": 2768.4140205617114,
+      "p95": 6844.408102025291,
+      "max": 8057.253981535931
+    },
+    "batch_ls": {
+      "mean": 5016.296347303927,
+      "std": 3877.4710746997234,
+      "rms": 6316.432168590517,
+      "p50": 3650.4180242495795,
+      "p95": 12440.385958695035,
+      "max": 20609.25130553453
+    }
+  },
+  "initial_epoch_horizontal_error_m": {
+    "ekf": {
+      "mean": 1084.9432279099974,
+      "std": 580.2553528704407,
+      "rms": 1227.625413891334,
+      "p50": 1018.04465788422,
+      "p95": 1992.825656694493,
+      "max": 2104.2278709182
+    },
+    "rts": {
+      "mean": 3186.5130795960904,
+      "std": 1948.8756337964053,
+      "rms": 3725.052955022544,
+      "p50": 2768.4140205548565,
+      "p95": 6844.408102083136,
+      "max": 8057.253981595091
+    }
+  },
+  "final_rms_enu_m": {
+    "ekf": [
+      1279.7548415592187,
+      3498.3206060950924,
+      2250.0771106083757
+    ],
+    "rts": [
+      1279.7548415592187,
+      3498.3206060950924,
+      2250.0771106083757
+    ],
+    "batch_ls": [
+      1166.5051251930026,
+      6207.783914836563,
+      4957.385337176376
+    ]
+  },
+  "final_mean_sigma_enu_m": {
+    "ekf": [
+      66.03324447489801,
+      162.74010383086525,
+      159.76379126694619
+    ],
+    "rts": [
+      66.03324447489801,
+      162.74010383086525,
+      159.76379126694619
+    ]
+  },
+  "batch_ls_mean_reduced_chi2": 57.826734282926054,
+  "notes": "batch LS models a constant drift per front end; the truth oscillator is a random walk"
+}
