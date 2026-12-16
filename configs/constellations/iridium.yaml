@@ -1,0 +1,31 @@
+# Iridium NEXT (L-band). Values below were checked on verified_on against the listed sources.
+# Anything not checked is listed under `unverified` and must not be relied on.
+name: iridium
+band: L
+downlink:
+  low_hz: 1616.0e+6
+  high_hz: 1626.5e+6
+modulation: TDMA/FDMA bursts (DQPSK/BPSK); only burst time, frequency and frame type are used
+observables: [DOPPLER]
+tle:
+  provider: celestrak
+  group: iridium-NEXT
+# CelesTrak GROUP=iridium-NEXT on 2026-12-16 listed 80 objects (66 operational + spares;
+# being listed does not mean the satellite is in service). Fixture: tests/fixtures/iridium_2026-12-16.tle.
+expected_satellites: 80
+nominal_carrier_hz: 1621.25e+6   # band centre, used for Doppler scaling in simulation
+simplex_band_hz: [1626.0e+6, 1626.5e+6]  # ring alert / messaging channels used by gr-iridium
+sources:
+  - title: CelesTrak GP data, GROUP=iridium-NEXT (TLE)
+    url: https://celestrak.org/NORAD/elements/gp.php?GROUP=iridium-NEXT&FORMAT=tle
+    note: object list and count, fetched 2026-12-16
+  - title: docs/LEO_PNT_BRIEF.md Section 2 (Iridium NEXT 1616-1626.5 MHz, bursts, gr-iridium)
+verified_on: 2026-12-16
+unverified:
+  - simplex_band_hz (ring-alert channel placement; confirm on a real recording)
+  - per-burst frequency accuracy of gr-iridium (the simulation uses an ASSUMED sigma, see scenarios)
+  - which satellites are operational spares
+notes: >
+  Receive-only. Never decode, store or publish the content of user communications (voice,
+  messages, paging). The parser keeps only time, frequency, signal level and frame type, and
+  drops the demodulated bits as soon as a line is read.
