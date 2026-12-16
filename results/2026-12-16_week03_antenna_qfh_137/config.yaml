@@ -1,0 +1,28 @@
+command: leo-pnt antenna sim
+config_file: configs/antennas/qfh_137.yaml
+config:
+  name: qfh_137
+  type: qfh
+  freq_hz: 137500000.0
+  design: auto
+  params:
+    sense: RHCP
+    d_over_h: 0.44
+    radius_m: 0.003
+    height_m: 1.5
+  conductivity_s_m: 35000000.0
+  ground:
+    kind: real
+    eps_r: 5.0
+    sigma_s_m: 0.01
+  sweep:
+  - 124000000.0
+  - 151000000.0
+  - 55
+  sources:
+  - title: Self-phased QFH (two bifilar loops, ~5% length difference, parallel feed)
+    note: classic topology; bend radius and feed details are not modelled
+  verified_on: '2026-12-16'
+  unverified:
+  - roof ground constants
+  - feed/balun (infinite-balun coax along a leg not modelled; ideal parallel source)

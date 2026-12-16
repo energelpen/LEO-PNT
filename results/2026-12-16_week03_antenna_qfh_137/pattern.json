@@ -1,0 +1,30 @@
+{
+  "name": "qfh",
+  "freq_hz": 137500000.0,
+  "meta": {
+    "ground": "real(eps_r=5.0, sigma=0.01 S/m)",
+    "params": {
+      "loop_large_m": 2.3657284035356403,
+      "loop_small_m": 2.2097634517392457,
+      "d_over_h": 0.44,
+      "radius_m": 0.003,
+      "height_m": 1.5,
+      "sense": "RHCP",
+      "dims": {
+        "loop0": {
+          "length_m": 2.3657284035356403,
+          "diameter_m": 0.3143630940515645,
+          "height_m": 0.7144615773899193
+        },
+        "loop1": {
+          "length_m": 2.2097634517392457,
+          "diameter_m": 0.293638134780229,
+          "height_m": 0.6673593972277931
+        }
+      },
+      "top_z_m": 2.2144615773899194
+    },
+    "mismatch_loss_db": 0.002991160604285146,
+    "tool": "NEC2 (PyNEC)"
+  }
+}

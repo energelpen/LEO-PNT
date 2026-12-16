@@ -1,0 +1,50 @@
+{
+  "label": "SIMULATED",
+  "created_utc": "2026-12-16T05:13:38+00:00",
+  "git": {
+    "commit": "51fb6e653738fdaa2e5e867c9c8dd53e32643f63",
+    "dirty": false
+  },
+  "channels": [
+    {
+      "offset_hz": -12500.0,
+      "sat_hint": "ORBCOMM FM113",
+      "tracked": true,
+      "acq_peak_to_noise_db": 36.48875659464412,
+      "n_outputs": 2380,
+      "lock_fraction": 1.0,
+      "first_output_s": 2.0795833333333333,
+      "n_doppler_obs": 238,
+      "median_sigma_freq_hz": 0.016186613863612073,
+      "truth_sat": "ORBCOMM FM113",
+      "doppler_err_rms_hz": 0.00947490690705904,
+      "doppler_err_mean_hz": -0.0003005368387238662,
+      "kf_sigma_mean_hz": 0.016182198054298238,
+      "rms_over_sigma": 0.585514209829014,
+      "truth_cn0_dbhz_range": [
+        74.44195571543642,
+        78.38540687256375
+      ]
+    },
+    {
+      "offset_hz": 12500.0,
+      "sat_hint": "ORBCOMM FM117",
+      "tracked": true,
+      "acq_peak_to_noise_db": 33.80332030636036,
+      "n_outputs": 2380,
+      "lock_fraction": 1.0,
+      "first_output_s": 2.0795833333333333,
+      "n_doppler_obs": 238,
+      "median_sigma_freq_hz": 0.016465554612963833,
+      "truth_sat": "ORBCOMM FM117",
+      "doppler_err_rms_hz": 0.0038596738734902303,
+      "doppler_err_mean_hz": 0.0018171337029453,
+      "kf_sigma_mean_hz": 0.01648603243152698,
+      "rms_over_sigma": 0.23411781394468223,
+      "truth_cn0_dbhz_range": [
+        58.269484527146865,
+        70.25740817014734
+      ]
+    }
+  ]
+}

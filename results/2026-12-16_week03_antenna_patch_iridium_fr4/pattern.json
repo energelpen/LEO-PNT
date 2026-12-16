@@ -1,0 +1,12 @@
+{
+  "name": "patch_FR-4",
+  "freq_hz": 1621250000.0,
+  "meta": {
+    "tool": "analytic cavity model (infinite ground)",
+    "substrate": "FR-4",
+    "side_m": 0.044076430982815336,
+    "trunc_m": 0.006081879639173003,
+    "eff_rad": 0.4478467179581718,
+    "mismatch_loss_db": 2.007495361996577e-08
+  }
+}

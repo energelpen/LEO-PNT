@@ -1,0 +1,42 @@
+{
+  "label": "SIMULATED",
+  "created_utc": "2026-12-16T05:12:21+00:00",
+  "git": {
+    "commit": "51fb6e653738fdaa2e5e867c9c8dd53e32643f63",
+    "dirty": false
+  },
+  "model": "analytic cavity / transmission-line model, infinite ground plane",
+  "substrate": {
+    "name": "RO4003C",
+    "eps_r": 3.38,
+    "tan_d": 0.0027,
+    "h_m": 0.001524,
+    "source": "Rogers RO4003C datasheet (process Dk 3.38, Df 0.0027 at 10 GHz)"
+  },
+  "side_m": 0.0501458456245117,
+  "corner_truncation_leg_m": 0.005280926675880716,
+  "feed_from_edge_m": 0.01716592381953178,
+  "q_total": 45.08371005668313,
+  "q_rad": 54.335987015609795,
+  "radiation_efficiency": 0.8297210105658218,
+  "mode_freqs_hz": [
+    1603269558.750138,
+    1639230441.2498617
+  ],
+  "s11_db_at_f": -92.74122579701198,
+  "axial_ratio_broadside_db_at_f": 0.04817268835165088,
+  "axial_ratio_zenith_db": 0.0930325840760108,
+  "g_rhcp_azmean_el5_dbi": -2.6130622432358597,
+  "g_rhcp_azmean_el10_dbi": -1.7977560227573113,
+  "g_rhcp_azmean_el20_dbi": -0.2674366613852357,
+  "g_rhcp_azmean_el30_dbi": 1.1253869842843367,
+  "g_rhcp_azmean_el45_dbi": 2.916113790159935,
+  "g_rhcp_azmean_el60_dbi": 4.279056985888135,
+  "g_rhcp_azmean_el90_dbi": 5.424267407544253,
+  "sensitivity": {
+    "s11_10db_bandwidth_hz": 48799625.0,
+    "df_per_side_mm_hz": -31482292.22863984,
+    "df_per_eps_0p2_hz": -44526410.81750941,
+    "ar3db_bandwidth_hz": 12402562.5
+  }
+}

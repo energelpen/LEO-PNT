@@ -1,0 +1,27 @@
+command: leo-pnt antenna sim
+config_file: configs/antennas/turnstile_137.yaml
+config:
+  name: turnstile_137
+  type: turnstile
+  freq_hz: 137500000.0
+  params:
+    arm_m: 0.52
+    droop_deg: 30.0
+    radius_m: 0.0015
+    height_m: 1.5
+    sense: RHCP
+  conductivity_s_m: 35000000.0
+  ground:
+    kind: real
+    eps_r: 5.0
+    sigma_s_m: 0.01
+  sweep:
+  - 124000000.0
+  - 151000000.0
+  - 55
+  sources:
+  - title: Crossed dipoles fed in quadrature by an ideal 90-degree hybrid
+  verified_on: '2026-12-16'
+  unverified:
+  - roof ground constants
+  - hybrid/phasing line losses (ideal sources)
