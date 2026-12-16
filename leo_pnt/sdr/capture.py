@@ -16,7 +16,7 @@ the stated uncertainty (default 20 ms for NTP), not a measured value.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -56,7 +56,10 @@ class SyntheticSource:
         start: TimeTag | None = None,
         t0_s: float | None = None,
         seed: int = 0,
+        cn0_profiles: Sequence[tuple[NDArray[np.float64], NDArray[np.float64]] | None] | None = None,
     ) -> None:
+        """``cn0_profiles[k] = (t_s, cn0_dbhz)`` makes emitter k's C/N0 vary with generator time
+        (e.g. from a link budget along a pass); ``None`` keeps ``spec.cn0_dbhz``."""
         if not generators or len(generators) != len(offsets_hz):
             raise ValueError("need one offset per generator")
         fs = generators[0].spec.fs_hz
@@ -65,6 +68,7 @@ class SyntheticSource:
         if any(g.spec.add_noise for g in generators):
             raise ValueError("generators must be built with add_noise=False")
         self._amp = [float(np.sqrt(10 ** (g.spec.cn0_dbhz / 10) / fs)) for g in generators]
+        self._profiles = list(cn0_profiles) if cn0_profiles is not None else [None] * len(generators)
         self._rng = np.random.default_rng(seed)
         self.sample_rate_hz = fs
         self.center_freq_hz = center_freq_hz
@@ -76,11 +80,14 @@ class SyntheticSource:
 
     def _more(self) -> bool:
         parts = []
-        for it, off, amp in zip(self._its, self._offsets, self._amp, strict=True):
+        for it, off, amp0, prof in zip(self._its, self._offsets, self._amp, self._profiles, strict=True):
             try:
                 t, x = next(it)
             except StopIteration:
                 return False
+            amp: float | NDArray[np.float64] = amp0
+            if prof is not None:
+                amp = np.sqrt(10 ** (np.interp(t, prof[0], prof[1]) / 10) / self.sample_rate_hz)
             mix = np.exp(2j * np.pi * off * (np.arange(t.size) + self._n) / self.sample_rate_hz)
             parts.append(amp * x * mix)
         m = parts[0].size
@@ -140,7 +147,7 @@ class RtlSdrSource:  # pragma: no cover - needs hardware
         time_sigma_s: float = 0.02,
     ) -> None:
         try:
-            from rtlsdr import RtlSdr  # type: ignore[import-not-found]
+            from rtlsdr import RtlSdr
         except ImportError as e:
             raise RuntimeError("pyrtlsdr not installed: pip install pyrtlsdr (and librtlsdr)") from e
         self._dev: Any = RtlSdr(device_index)
@@ -178,7 +185,7 @@ class SoapySource:  # pragma: no cover - needs hardware
         time_sigma_s: float = 0.02,
     ) -> None:
         try:
-            import SoapySDR  # type: ignore[import-not-found]
+            import SoapySDR
         except ImportError as e:
             raise RuntimeError("SoapySDR Python bindings not installed") from e
         self._s = SoapySDR

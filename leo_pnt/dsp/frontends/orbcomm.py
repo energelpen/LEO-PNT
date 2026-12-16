@@ -21,6 +21,7 @@ association (Week 4).
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -158,20 +159,30 @@ def _acquire_with_rate(
     return best
 
 
+Predictor = Callable[[float], tuple[float, float]]
+
+
 def process_source(
     src: Source,
     duration_s: float,
     cfg: OrbcommFrontendConfig | None = None,
     channels_hz: list[float] | None = None,
-    fdot_hints: dict[float, float] | None = None,
+    predict: dict[float, Predictor] | None = None,
     constellation: str = "orbcomm",
 ) -> list[ChannelResult]:
     """Run detection, channelisation, acquisition and tracking over ``duration_s`` of ``src``.
 
-    The source is read in ``acq_block_s`` blocks that are whole multiples of the decimation
-    and of the tracker block, so the channel NCO can be re-centred on the tracked carrier at
-    tracker block boundaries (the tracker is told, see ``KalmanCarrierTracker.retune``)."""
+    ``channels_hz`` (offsets from the tuned centre) skips the wideband detection.
+    ``predict[offset](t)`` -> (predicted Doppler [Hz], Doppler rate [Hz/s]) at ``t`` seconds after
+    the recording start (from TLEs): while a channel is not yet tracked its NCO follows the
+    prediction and acquisition searches only ``acq_window_hz`` around it (brief: no blind search).
+    Unpredicted channels are searched around their channel centre over a grid of Doppler rates.
+
+    The source is read in ``acq_block_s`` blocks that hold whole tracker blocks at the
+    decimated rate, so the channel NCO can be re-centred on the tracked carrier at tracker block
+    boundaries (the tracker is told, see ``KalmanCarrierTracker.retune``)."""
     cfg = cfg or OrbcommFrontendConfig()
+    predict = predict or {}
     fs = src.sample_rate_hz
     start = src.start_time()
     if start is None:
@@ -184,8 +195,8 @@ def process_source(
     for n in (block, n_head):
         if n % (dec * n_trk):
             raise ValueError("acq_block_s and detect_s must hold whole tracker blocks at the input rate")
-    head = src.read(n_head)
-    offsets = channels_hz if channels_hz is not None else detect_channels(head, fs, cfg)
+    x = src.read(n_head)
+    offsets = channels_hz if channels_hz is not None else detect_channels(x, fs, cfg)
     decs = [Decimator(fs, off, cfg.fs_out_hz, cfg.channel_bw_hz) for off in offsets]
     results = [
         ChannelResult(
@@ -194,36 +205,36 @@ def process_source(
         for off in offsets
     ]
     n_acq = round(cfg.acq_block_s * cfg.fs_out_hz)
-    last = [d(head)[-n_acq:] for d in decs]
-    t_read = head.size / fs
-    first = True
-    x = head[:0]
-    while True:
-        for i, d in enumerate(decs):
-            r = results[i]
-            if r.tracker is None:
-                if not first:
-                    last[i] = d(x)
-                hint = None if fdot_hints is None else fdot_hints.get(r.offset_hz)
-                a, rate = _acquire_with_rate(last[i], cfg.fs_out_hz, cfg, hint)
-                r.acquisition = a
-                if a.detected:
-                    t_next = d.n_in / fs - d.group_delay_s  # time of the next decimated sample
-                    f_next = a.freq_hz + rate * (cfg.acq_block_s / 2)
-                    r.tracker = KalmanCarrierTracker(tc, f_next, t_next, rate)
-            else:
+    t_read = 0.0
+    while x.size:
+        t_mid = t_read + x.size / fs / 2
+        for d, r in zip(decs, results, strict=True):
+            pred = predict.get(r.offset_hz)
+            if r.tracker is not None:
                 res = r.tracker.residual_hz()
                 if abs(res) > 5.0:
                     d.retune(res)
                     r.tracker.retune(res, d.group_delay_s)
                 r.tracker.process(d(x))
-        first = False
+                continue
+            rate_hint = None
+            if pred is not None:
+                f_p, rate_hint = pred(t_mid)
+                d.f_shift = r.offset_hz + f_p
+            seg = d(x)[-n_acq:]
+            a, rate = _acquire_with_rate(seg, cfg.fs_out_hz, cfg, rate_hint)
+            r.acquisition = a
+            if a.detected:
+                t_next = d.n_in / fs - d.group_delay_s  # time of the next decimated sample
+                f_next = a.freq_hz + rate * (cfg.acq_block_s / 2)
+                r.tracker = KalmanCarrierTracker(tc, f_next, t_next, rate)
+                r.tracker.f_base_hz = d.f_shift - r.offset_hz
+        t_read += x.size / fs
         if t_read >= duration_s - 1e-9:
             break
         x = src.read(min(block, round((duration_s - t_read) * fs)))
         if x.size < block:
             break
-        t_read += x.size / fs
     for r in results:
         if r.tracker is not None:
             r.observations = tracker_observations(r, start, src.center_freq_hz, cfg, constellation)
