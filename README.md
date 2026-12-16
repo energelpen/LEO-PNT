@@ -5,8 +5,11 @@ signals of opportunity (Orbcomm, Meteor-M, Iridium; optional Globalstar/Starlink
 GNSS, plus simulation of a proposed dedicated LEO-PNT constellation. The full specification is
 in [docs/LEO_PNT_BRIEF.md](docs/LEO_PNT_BRIEF.md); progress is in [docs/weekly/](docs/weekly/).
 
-Status: **Week 1** — core time/frame/type model, TLE fetch + cache, vectorised SGP4 and pass
-prediction.
+Status: **Week 4**: time/frames, SGP4 and passes; Doppler models and static batch LS;
+SDR I/O, synthetic IQ, Orbcomm carrier tracking and EM-simulated antennas; satellite
+association, mirror-aware initialisation and a static Doppler fix (`leo-pnt fix`).
+All results so far are SIMULATED; the real-data steps are listed as PENDING HARDWARE
+in the weekly reports.
 
 ## Quick start
 
@@ -31,6 +34,8 @@ leo_pnt/core       time scales, frames, typed data model, config models
 leo_pnt/orbits     TLE fetch/cache, vectorised SGP4
 leo_pnt/channel    geometry and pass prediction
 leo_pnt/apps       `leo-pnt` CLI
+leo_pnt/association  carrier tracks -> satellites (TLE Doppler fit + Hungarian)
+leo_pnt/estimation batch LS, initialisation (TCA mirror pair, grid), static fix
 leo_pnt/antennas   NEC2 wire antennas, analytic patch, pattern tables (docs/ANTENNAS.md)
 leo_pnt/sensors    (Week 2+) GNSS / IMU / baro readers
 configs/           constellation, site, receiver, scenario, filter, antenna YAML
