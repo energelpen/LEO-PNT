@@ -45,7 +45,7 @@ def git_state(root: Path) -> dict[str, object]:
         ).stdout.strip()
         dirty = bool(
             subprocess.run(
-                ["git", "status", "--porcelain"], cwd=root, capture_output=True, text=True
+                ["git", "status", "--porcelain", "--untracked-files=no"], cwd=root, capture_output=True, text=True
             ).stdout.strip()
         )
     except OSError:
@@ -167,6 +167,7 @@ def summarise(p: dict, r: dict) -> dict:
         lin = 10 ** (g / 10)
         m[key] = {
             "g_rhcp_zenith_dbi": float(g[0].mean()),
+            "g_lhcp_zenith_dbi": float(blk["g_lhcp_dbi"][0].mean()),
             "ar_zenith_db": float(ar[0].mean()),
             "g_rhcp_azmean_dbi": {
                 f"el{int(e)}": float(10 * np.log10(lin[i].mean()))
