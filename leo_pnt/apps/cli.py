@@ -1059,3 +1059,50 @@ def orekit_check_cmd(
         }
         write_run(d, "SIMULATED", cfg, {"shells": out})
         typer.echo(f"saved -> {d}")
+
+
+@app.command("cubesat")
+def cubesat_cmd(
+    scenario: Path = typer.Option(..., help="configs/cubesat/<name>.yaml"),
+    runs: int | None = typer.Option(None),
+    save: str | None = typer.Option(None),
+    root: Path = typer.Option(Path(".")),
+) -> None:
+    """LEO-to-LEO: a CubeSat receiver in orbit positioning from GNSS and/or LEO-PNT (SIMULATED)."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+    import yaml
+
+    from leo_pnt.apps.results import run_dir, write_run
+    from leo_pnt.sim.cubesat import CubeSatCfg, run_cubesat
+
+    raw = yaml.safe_load(scenario.read_text(encoding="utf-8"))
+    cfg = CubeSatCfg.model_validate(raw)
+    m = run_cubesat(cfg, root, runs)
+    p = m["pos_err_3d_after_30min_m"]
+    typer.echo(
+        f"{cfg.name}: 3D position error after 30 min p50 {p['p50']:.2f} m, p95 {p['p95']:.2f} m; "
+        f"position NEES {m['mean_pos_nees_after_30min']:.2f} (3 if consistent)"
+    )
+    if save:
+        d = run_dir(save, root / "results")
+        write_run(d, "SIMULATED", {"command": "leo-pnt cubesat", "scenario": raw}, m)
+        s = m["series"]
+        fig, ax = plt.subplots(figsize=(8, 4))
+        tm = np.array(s["t_s"]) / 60
+        ax.plot(tm, s["pos_err_p50_m"], label="3D error median")
+        ax.fill_between(tm, s["pos_err_p50_m"], s["pos_err_p95_m"], alpha=0.2, label="to 95th pct")
+        ax.plot(tm, s["pos_sigma_mean_m"], "k--", lw=0.8, label="filter 3D σ (mean)")
+        ax.set_yscale("log")
+        ax.set_xlabel("Minutes")
+        ax.set_ylabel("Position error [m]")
+        ax.grid(True, which="both", alpha=0.3)
+        ax.legend(fontsize=8)
+        ax.set_title(f"{cfg.name}: CubeSat receiver in orbit [SIMULATED]", fontsize=10)
+        fig.tight_layout()
+        fig.savefig(d / "cubesat_error.png", dpi=110)
+        plt.close(fig)
+        typer.echo(f"saved -> {d}")

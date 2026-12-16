@@ -45,7 +45,7 @@ F64 = NDArray[np.float64]
 
 @dataclass(frozen=True)
 class EKFConfig:
-    motion: str = "static"  # static | cv
+    motion: str = "static"  # static | cv | orbit (ECEF two-body + J2, for a receiver in orbit)
     q_acc: float = 1e-4  # [m^2/s^3] per axis for cv
     q_pos_static: float = 1e-10  # [m^2/s] tiny random walk that keeps P well conditioned
     oscillator: OscillatorProfile | None = None
@@ -182,7 +182,7 @@ class EKF:
             if name == "pos":
                 d[sl] = c.init_pos_sigma_m**2
             elif name == "vel":
-                d[sl] = (c.init_vel_sigma_mps if c.motion == "cv" else 1e-6) ** 2
+                d[sl] = (c.init_vel_sigma_mps if c.motion in ("cv", "orbit") else 1e-6) ** 2
             elif name.startswith("drift:"):
                 d[sl] = c.init_drift_sigma_mps**2
             elif name.startswith("df:"):
@@ -211,7 +211,7 @@ class EKF:
         f = np.eye(n)
         q = np.zeros((n, n))
         p, v = self.lay["pos"], self.lay["vel"]
-        if self.cfg.motion == "cv":
+        if self.cfg.motion in ("cv", "orbit"):
             f[p, v] = np.eye(3) * dt
             qa = self.cfg.q_acc
             q[p, p] = np.eye(3) * qa * dt**3 / 3
@@ -247,7 +247,20 @@ class EKF:
     def predict_to(self, t: float) -> F64:
         dt = 0.0 if self.t is None else t - self.t
         f, q = self.transition(dt)
-        if dt > 0:
+        if dt > 0 and self.cfg.motion == "orbit":
+            from leo_pnt.orbits.ecef_dynamics import step_with_stm
+
+            pv = np.r_[
+                np.arange(self.lay["pos"].start, self.lay["pos"].stop),
+                np.arange(self.lay["vel"].start, self.lay["vel"].stop),
+            ]
+            s1, phi = step_with_stm(self.x[pv], dt)
+            f[np.ix_(pv, pv)] = phi
+            x_new = f @ self.x
+            x_new[pv] = s1
+            self.x = x_new
+            self.P = f @ self.P @ f.T + q
+        elif dt > 0:
             self.x = f @ self.x
             self.P = f @ self.P @ f.T + q
         self.t = t
