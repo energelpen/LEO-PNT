@@ -360,10 +360,12 @@ class EKF:
             h_rs = -big_h[:, lay["pos"]]
             h_vs = -big_h[:, lay["vel"]] if lay.has("vel") else np.zeros_like(h_rs)
             for m, sl in orb_rows:
-                big_h[np.ix_(m, range(sl.start, sl.start + 3))] = np.einsum(
+                big_h[np.ix_(m, np.arange(sl.start, sl.start + 3))] = np.einsum(
                     "ri,rij->rj", h_rs[m], maps[0][m]
                 ) + np.einsum("ri,rij->rj", h_vs[m], maps[1][m])
-                big_h[np.ix_(m, range(sl.start + 3, sl.stop))] = np.einsum("ri,rij->rj", h_vs[m], maps[2][m])
+                big_h[np.ix_(m, np.arange(sl.start + 3, sl.stop))] = np.einsum(
+                    "ri,rij->rj", h_vs[m], maps[2][m]
+                )
         if self.cfg.iono is not None:
             r_rx = x[lay["pos"]]
             lon = float(np.arctan2(r_rx[1], r_rx[0]))

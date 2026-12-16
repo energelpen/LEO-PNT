@@ -37,10 +37,10 @@ def start(data_zip: Path) -> None:
         import jdk4py
 
         os.environ["JAVA_HOME"] = str(jdk4py.JAVA_HOME)
-    import orekit_jpype  # type: ignore[import-untyped]
+    import orekit_jpype  # type: ignore[import-untyped,import-not-found,unused-ignore]
 
     orekit_jpype.initVM()
-    from orekit_jpype.pyhelpers import setup_orekit_data  # type: ignore[import-untyped]
+    from orekit_jpype.pyhelpers import setup_orekit_data  # type: ignore[import-untyped,import-not-found,unused-ignore]
 
     if not data_zip.exists():
         raise FileNotFoundError(f"Orekit data not found: {data_zip} (see module docstring)")
