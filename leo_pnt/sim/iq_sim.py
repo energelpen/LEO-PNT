@@ -19,7 +19,7 @@ from dataclasses import dataclass
 import numpy as np
 from numpy.typing import NDArray
 from scipy.interpolate import CubicSpline
-from scipy.signal import lfilter
+from scipy.signal import lfilter, upfirdn
 
 F64 = NDArray[np.float64]
 C64 = NDArray[np.complex64]
@@ -42,6 +42,7 @@ class IQSpec:
     sigma_phi_rad: float = 0.0
     scint_tau_s: float = 1.0
     seed: int = 0
+    add_noise: bool = True  # False: noise-free unit-power signal (mixers add common noise)
 
 
 def rrc_taps(beta: float, sps: int, span: int = 8) -> F64:
@@ -110,11 +111,11 @@ class IQGenerator:
         else:
             raise ValueError(s.modulation)
         # upsample then RRC pulse shaping
-        up = np.zeros(n_sym * sps, dtype=np.complex128)
-        up[::sps] = syms
-        shaped = np.convolve(up, rrc_taps(s.rolloff, sps), mode="same")
-        shaped /= np.sqrt(np.mean(np.abs(shaped) ** 2))
-        return shaped[:n]
+        taps = rrc_taps(s.rolloff, sps)
+        full = upfirdn(taps, syms, up=sps)  # polyphase: same result as zero-stuff + convolve
+        off = (taps.size - 1) // 2  # 'same' alignment
+        shaped = full[off : off + n_sym * sps] * np.sqrt(sps)  # unit mean power
+        return np.asarray(shaped[:n], dtype=np.complex128)
 
     def _scintillation(self, n: int) -> NDArray[np.complex128]:
         s = self.spec
@@ -146,8 +147,9 @@ class IQGenerator:
             if s.modulation == "burst":
                 on = np.mod(t - t0, s.burst_period_s) < s.burst_len_s
                 sig = sig * on
-            noise = (self.rng.normal(size=n) + 1j * self.rng.normal(size=n)) * np.sqrt(n0_var / 2)
-            yield t, (sig + noise).astype(np.complex64)
+            if s.add_noise:
+                sig = sig + (self.rng.normal(size=n) + 1j * self.rng.normal(size=n)) * np.sqrt(n0_var / 2)
+            yield t, sig.astype(np.complex64)
 
     def all_samples(self) -> tuple[F64, C64]:
         ts, xs = zip(*self.chunks(), strict=True)
