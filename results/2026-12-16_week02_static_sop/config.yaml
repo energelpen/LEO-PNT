@@ -1,0 +1,40 @@
+command: leo-pnt sim
+scenario_file: configs/scenarios/static_sop.yaml
+scenario:
+  name: static_sop_orbcomm
+  label: SIMULATED
+  start_utc: '2026-12-16T06:00:00Z'
+  duration_s: 21600.0
+  rate_hz: 1.0
+  site: configs/site.yaml
+  receiver:
+    clock_drift: 3.0e-07
+    clock_bias_s: 0.0
+    lo_offsets: {}
+  groups:
+  - name: orbcomm
+    carrier_hz: 137500000.0
+    kinds:
+    - DOPPLER
+    sigma:
+      DOPPLER: 0.5
+    frontend: rf0
+    min_elevation_deg: 10.0
+    tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+    tle_group: null
+    name_prefix: null
+    walker: null
+    rinex_nav: null
+    sat_freq_offset_sigma: 0.0
+  estimator:
+    type: batch
+    init_horizontal_sigma_m: 20000.0
+    init_vertical_sigma_m: 0.0
+    estimate_sat_freq: false
+    sat_freq_prior_sigma: 1.0e-08
+    height_constraint_sigma_m: null
+  monte_carlo:
+    runs: 200
+    seed: 1
+    workers: 1
+  notes: ''

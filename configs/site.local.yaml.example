@@ -10,3 +10,7 @@ lon_deg: 0.0          # TODO: degrees, east positive
 height_m: 0.0         # TODO: ellipsoidal height of the antenna [m]
 min_elevation_deg: 10.0
 note: rooftop antenna, coordinates from phone/GNSS survey
+approximate: true       # set to false once surveyed (>= 30 min GNSS log on the roof)
+source: "TODO: survey method and date"
+horizontal_sigma_m: 300.0
+vertical_sigma_m: 30.0

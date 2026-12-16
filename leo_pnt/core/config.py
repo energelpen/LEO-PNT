@@ -73,6 +73,10 @@ class SiteConfig(_Strict):
     height_m: float  # WGS-84 ellipsoidal height
     min_elevation_deg: float = Field(default=10.0, ge=-5, lt=90)
     note: str = ""
+    approximate: bool = False  # True until the antenna position is surveyed
+    source: str = ""
+    horizontal_sigma_m: float | None = None
+    vertical_sigma_m: float | None = None
 
     def geodetic(self) -> GeodeticPosition:
         return GeodeticPosition.from_degrees(self.lat_deg, self.lon_deg, self.height_m)
