@@ -1,0 +1,26 @@
+# Week 5: EKF v1 vs RTS vs batch LS, Orbcomm Doppler only, static receiver. SIMULATED.
+# Truth clock: TCXO random walk (sim/clocks.py, literature-order values, not measured on our
+# hardware); per-satellite transmit offsets drawn with sigma 2e-8 and estimated.
+name: ekf_orbcomm_static
+start_utc: "2026-12-16T06:00:00Z"
+duration_s: 21600          # 6 h
+rate_hz: 0.1
+site: configs/site.yaml
+groups:
+  - name: orbcomm
+    tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+    carrier_hz: 137.5e+6
+    kinds: [DOPPLER]
+    sigma: {DOPPLER: 0.5}
+    frontend: vhf0
+    min_elevation_deg: 10
+    sat_freq_offset_sigma: 2.0e-8
+estimator:
+  type: ekf
+  init_horizontal_sigma_m: 1000
+  oscillator: TCXO
+  sat_freq_rw_psd: 0.0
+  nis_gate_p: 0.0
+monte_carlo:
+  runs: 100
+  seed: 5

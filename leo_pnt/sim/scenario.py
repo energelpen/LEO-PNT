@@ -61,6 +61,12 @@ class EstimatorCfg(_M):
     estimate_sat_freq: bool = False
     sat_freq_prior_sigma: float = 1e-8
     height_constraint_sigma_m: float | None = None
+    # EKF / RTS (Week 5)
+    oscillator: str = "TCXO"  # truth clock model per front end and filter process noise (sim/clocks.py)
+    motion: Literal["static", "cv"] = "static"
+    sat_freq_rw_psd: float = 0.0  # [m^2/s^3] random walk of each satellite offset state in the filter
+    nis_gate_p: float = 0.0  # per-row NIS gate probability; 0 disables (Monte Carlo consistency runs)
+    init_clock_bias_sigma_s: float = 1e-4
 
 
 class MonteCarloCfg(_M):

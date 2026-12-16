@@ -216,3 +216,58 @@ def grid_cost_plot(
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
+
+
+def consistency_plot(
+    t_s: F64,
+    mean_nees: Mapping[str, F64],
+    band: tuple[float, float],
+    dof: int,
+    path: Path,
+    title: str,
+    label: str,
+) -> None:
+    """Monte Carlo mean NEES vs time with the two-sided 95% band."""
+    fig, ax = plt.subplots(figsize=(8, 4))
+    for name, v in mean_nees.items():
+        ax.plot(t_s / 3600, v, lw=1, label=name)
+    ax.axhspan(band[0], band[1], color="0.85", label="95% band", zorder=0)
+    ax.axhline(dof, color="k", lw=0.6, ls="--")
+    ax.set_xlabel("Time [h]")
+    ax.set_ylabel(f"Mean NEES (dof {dof})")
+    ax.set_yscale("log")
+    ax.grid(True, alpha=0.3)
+    ax.legend(fontsize=8)
+    ax.set_title(f"{title}\n[{label}]", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def error_sigma_plot(
+    t_s: F64,
+    err_enu: F64,
+    sig_enu: F64,
+    path: Path,
+    title: str,
+    label: str,
+    batch_rms: Sequence[float] | None = None,
+) -> None:
+    """Monte Carlo RMS error (solid) vs mean filter 1-sigma (dashed), per ENU axis."""
+    fig, axs = plt.subplots(3, 1, figsize=(8, 7), sharex=True)
+    rms = np.sqrt(np.mean(err_enu**2, axis=0))
+    sig = np.mean(sig_enu, axis=0)
+    for i, (ax, n) in enumerate(zip(axs, "ENU", strict=True)):
+        ax.plot(t_s / 3600, rms[:, i], lw=1, label="MC RMS error")
+        ax.plot(t_s / 3600, sig[:, i], "--", lw=1, label="mean filter 1σ")
+        if batch_rms is not None:
+            ax.axhline(batch_rms[i], color="r", lw=0.8, label="batch LS RMS")
+        ax.set_yscale("log")
+        ax.set_ylabel(f"{n} [m]")
+        ax.grid(True, alpha=0.3)
+    axs[0].legend(fontsize=7)
+    axs[-1].set_xlabel("Time [h]")
+    axs[0].set_title(f"{title}\n[{label}]", fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
