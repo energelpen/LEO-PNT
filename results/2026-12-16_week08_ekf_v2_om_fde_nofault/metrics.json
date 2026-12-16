@@ -1,0 +1,178 @@
+{
+  "label": "SIMULATED",
+  "created_utc": "2026-12-16T09:05:12+00:00",
+  "git": {
+    "commit": "570ffede6df348ae83f43a8853aa0faa30df80a6",
+    "dirty": false
+  },
+  "scenario": "ekf_v2_om_fde_nofault",
+  "estimators": [
+    "ekf_v1",
+    "rts",
+    "batch_ls"
+  ],
+  "n_runs": 50,
+  "n_epochs": 907,
+  "n_obs": 1089,
+  "states": [
+    "pos",
+    "vel",
+    "drift:vhf0",
+    "df:ORBCOMM FM19",
+    "df:ORBCOMM FM20",
+    "df:ORBCOMM FM27",
+    "df:ORBCOMM FM110",
+    "df:ORBCOMM FM112",
+    "df:ORBCOMM FM113",
+    "df:ORBCOMM FM108",
+    "df:ORBCOMM FM116",
+    "df:METEOR-M2 3",
+    "orb:ORBCOMM FM19",
+    "orb:ORBCOMM FM20",
+    "orb:ORBCOMM FM27",
+    "orb:ORBCOMM FM110",
+    "orb:ORBCOMM FM112",
+    "orb:ORBCOMM FM113",
+    "orb:ORBCOMM FM108",
+    "orb:ORBCOMM FM116",
+    "orb:METEOR-M2 3",
+    "iono_scale"
+  ],
+  "oscillator": {
+    "name": "TCXO",
+    "h0": 2e-19,
+    "h_m2": 2e-20,
+    "initial_offset_sigma": 5e-07,
+    "source": "typical TCXO (Brown & Hwang Table 9.2 order of magnitude)"
+  },
+  "nees": {
+    "dof": 68,
+    "band_95": [
+      64.80559591051205,
+      71.2701731193468
+    ],
+    "ekf_fraction_epochs_in_band": 0.814773980154355,
+    "ekf_time_avg_over_dof": 0.9724287518693686,
+    "rts_fraction_epochs_in_band": 0.6747519294377067,
+    "rts_time_avg_over_dof": 0.9555680939170872,
+    "ekf_position_only_time_avg_over_3": 1.0497876207260763,
+    "ekf_position_only_final_avg_over_3": 0.9489157391454807,
+    "ekf_final_by_block_avg_over_dim": {
+      "df": 0.9390467822337986,
+      "drift": 0.7413651893904496,
+      "iono_scale": 1.0428134949639967,
+      "orb": 0.9435122939300037,
+      "pos": 0.9489157391454807
+    }
+  },
+  "truth_errors": {
+    "orbit_error": true,
+    "iono": true,
+    "tle_age_days": 1.0
+  },
+  "filter_models": {
+    "orbit_states": true,
+    "iono_correction": true,
+    "iono_scale_state": true
+  },
+  "nis": {
+    "fraction_epochs_in_band": 0.9592061742006616,
+    "total_over_dof": 0.9939593038976892,
+    "rows_rejected_by_gate": 48
+  },
+  "final_horizontal_error_m": {
+    "ekf": {
+      "mean": 277.2040156063726,
+      "std": 127.34213997769436,
+      "rms": 304.52219372340465,
+      "p50": 267.0776069100963,
+      "p95": 480.3315525750545,
+      "max": 623.0709085000694
+    },
+    "rts": {
+      "mean": 277.2040156063726,
+      "std": 127.34213997769436,
+      "rms": 304.52219372340465,
+      "p50": 267.0776069100963,
+      "p95": 480.3315525750545,
+      "max": 623.0709085000694
+    },
+    "batch_ls": {
+      "mean": 3068.3051203402706,
+      "std": 2247.1098812588443,
+      "rms": 3789.8560755770714,
+      "p50": 2349.830913639071,
+      "p95": 7209.205468149092,
+      "max": 12163.158852851724
+    }
+  },
+  "initial_epoch_horizontal_error_m": {
+    "ekf": {
+      "mean": 1374.2867338194492,
+      "std": 690.2655359086206,
+      "rms": 1534.7967965219636,
+      "p50": 1435.2789899862414,
+      "p95": 2627.1704395285874,
+      "max": 3337.5840057855953
+    },
+    "rts": {
+      "mean": 277.2040156061385,
+      "std": 127.34213997785835,
+      "rms": 304.5221937232588,
+      "p50": 267.0776069114335,
+      "p95": 480.3315525758231,
+      "max": 623.070908497502
+    }
+  },
+  "final_rms_enu_m": {
+    "ekf": [
+      226.38603107144345,
+      203.67408133052732,
+      219.12733268556727
+    ],
+    "rts": [
+      226.38603107144345,
+      203.67408133052732,
+      219.12733268556727
+    ],
+    "batch_ls": [
+      1101.9991382328762,
+      3626.100794644633,
+      2570.84654523721
+    ]
+  },
+  "final_mean_sigma_enu_m": {
+    "ekf": [
+      251.27792655872625,
+      205.00162648063156,
+      231.65659060421282
+    ],
+    "rts": [
+      251.27792655872625,
+      205.00162648063156,
+      231.65659060421282
+    ]
+  },
+  "integrity": {
+    "fde_p_fa": 0.001,
+    "pl_p_md": 0.001,
+    "pl_p_ff": 1e-07,
+    "faults": [],
+    "fault_epochs_per_run": 0,
+    "detection_and_exclusion_rate": null,
+    "runs_with_fault_detected": null,
+    "first_detection_delay_s_median": null,
+    "false_exclusion_rate_fault_free_epochs": 0.0010584343991179713,
+    "hpl_m": {
+      "median": 2648.422585662908,
+      "p95": 4792.161840948538,
+      "final_median": 1348.0161875239778
+    },
+    "misleading_information_rate": 0.0,
+    "misleading_information_rate_fault_epochs": null,
+    "hpl_over_error_median": 4.7372972420361545
+  },
+  "fault_window_peak_horizontal_error_m": null,
+  "batch_ls_mean_reduced_chi2": 72.15125192102396,
+  "notes": "batch LS models a constant drift per front end; the truth oscillator is a random walk"
+}
