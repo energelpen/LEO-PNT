@@ -14,15 +14,15 @@ F64 = NDArray[np.float64]
 def crlb(information: F64) -> F64:
     """CRLB covariance = inverse Fisher information (pseudo-inverse if singular)."""
     try:
-        out: F64 = np.linalg.inv(information)
+        out: F64 = np.asarray(np.linalg.inv(information), dtype=np.float64)
     except np.linalg.LinAlgError:
-        out = np.linalg.pinv(information)
+        out = np.asarray(np.linalg.pinv(information), dtype=np.float64)
     return out
 
 
 def observability_rank(information: F64, rel_tol: float = 1e-10) -> tuple[int, F64]:
     """Numerical rank and normalised singular values of the information matrix."""
-    s = np.linalg.svd(information, compute_uv=False)
+    s = np.asarray(np.linalg.svd(information, compute_uv=False), dtype=np.float64)
     sn = s / s[0] if s[0] > 0 else s
     return int(np.sum(sn > rel_tol)), sn
 
