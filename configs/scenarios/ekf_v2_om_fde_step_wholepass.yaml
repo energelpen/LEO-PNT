@@ -1,0 +1,56 @@
+# Week 8 integrity: Orbcomm + Meteor (one SDR), 6 h, EKF v2; 5 Hz step present for the whole pass (from rise).
+# Truth (SIMULATED) as in Week 7. Innovation chi-square FDE (P_fa 1e-3) and snapshot protection levels.
+name: ekf_v2_om_fde_step_wholepass
+start_utc: "2026-12-16T06:00:00Z"
+duration_s: 21600
+rate_hz: 0.1
+site: configs/site.yaml
+groups:
+  - name: orbcomm
+    tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+    carrier_hz: 137.5e+6
+    kinds: [DOPPLER]
+    sigma: {DOPPLER: 0.5}
+    frontend: vhf0
+    min_elevation_deg: 10
+    sat_freq_offset_sigma: 2.0e-8
+  - name: meteor_m23
+    tle_file: tests/fixtures/meteor_2026-12-16.tle
+    name_prefix: METEOR-M2 3
+    carrier_hz: 137.9e+6
+    kinds: [DOPPLER]
+    sigma: {DOPPLER: 0.5}
+    frontend: vhf0
+    min_elevation_deg: 10
+    sat_freq_offset_sigma: 2.0e-8
+  - name: meteor_m24
+    tle_file: tests/fixtures/meteor_2026-12-16.tle
+    name_prefix: METEOR-M2 4
+    carrier_hz: 137.1e+6
+    kinds: [DOPPLER]
+    sigma: {DOPPLER: 0.5}
+    frontend: vhf0
+    min_elevation_deg: 10
+    sat_freq_offset_sigma: 2.0e-8
+truth_errors:
+  orbit_error: true
+  tle_age_days: 1.0
+  iono: true
+  iono_scale_sigma: 0.3
+  faults:
+    - {sat_id: ORBCOMM FM113, start_s: 10120, duration_s: 600, bias_hz: 5.0}
+estimator:
+  type: ekf
+  init_horizontal_sigma_m: 1000
+  oscillator: TCXO
+  nis_gate_p: 0.0
+  orbit_states: true
+  iono_correction: true
+  iono_scale_state: true
+  fde_p_fa: 1.0e-3
+  fde_max_exclusions: 1
+  pl_p_md: 1.0e-3
+  pl_p_ff: 1.0e-7
+monte_carlo:
+  runs: 50
+  seed: 7
