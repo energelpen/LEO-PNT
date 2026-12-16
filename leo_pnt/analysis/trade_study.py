@@ -238,14 +238,14 @@ def write_markdown(m: dict[str, Any], run_name: str) -> str:
         "",
         f"{c['sop_hours']:g} h at {c['sop_step_s']:g} s, {c['sop_grid_deg']:g}° grid, global.",
         "",
-        "| Constellation | Sats (TLE) | Mean visible | ≥1 | ≥4 | PDOP 95% | Doppler-DOP median | Hardware | Cost (assumed) |",
+        "| Constellation | Sats (TLE) | Mean visible | ≥1 | ≥4 | PDOP 95% | Doppler-DOP median [m/(m/s)] | Hardware | Cost (assumed) |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
     for k, v in m["sop"].items():
         g = v["global"]
         L.append(
             f"| {k} | {v['n_sats']} | {g['mean_visible']:.2f} | {100 * g['p_ge1']:.1f}% | {100 * g['p_ge4']:.1f}% | "
-            f"{_f(g['pdop_p95'])} | {_f(g['ddop_median'], 0)} m/(m/s) | {v['hardware']} | ${v['cost_usd']} |"
+            f"{_f(g['pdop_p95'])} | {_f(g['ddop_median'], 0)} | {v['hardware']} | ${v['cost_usd']} |"
         )
     L += [
         "",
@@ -308,7 +308,10 @@ def write_markdown(m: dict[str, Any], run_name: str) -> str:
     L += [
         f"- {m['radiation_note']}",
         "- Resolution is coarser than the brief's 7 days at 30 s on a 1-2° grid (see the config above).",
-        "- Walker orbits are two-body + J2 secular; Orekit verification is pending owner approval.",
+        "- Walker orbits are two-body + J2 secular mean elements. Checked against an Orekit numerical",
+        "  propagator (10x10 gravity) by `leo-pnt orekit-check`: differences of tens of km (< 0.5°",
+        "  of arc) over 7 days, small for coverage/DOP, not usable as broadcast ephemeris.",
+        '- "unavail." = fewer than 4 satellites in view at that percentile, so no snapshot DOP.',
         "- Snapshot DOPs need ≥4 satellites; the dedicated constellation's pseudoranges make a",
         "  snapshot fix possible, which SoP Doppler alone cannot.",
         "- Starlink/OneWeb and Globalstar are not included (no TLE fixtures; Starlink is a stretch goal).",

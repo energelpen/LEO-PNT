@@ -918,6 +918,9 @@ def trade_cmd(
     quick: bool = typer.Option(False, help="Tiny resolution for a smoke test (not for the report)."),
     save: str | None = typer.Option(None),
     write_doc: bool = typer.Option(True, help="Write docs/CONSTELLATION_TRADE.md from the saved run."),
+    doc_from: str | None = typer.Option(
+        None, help="Only re-render the doc from this saved run directory name."
+    ),
     root: Path = typer.Option(Path(".")),
 ) -> None:
     """Constellation trade study: SoP visibility/DOP and the dedicated LEO-PNT design space (SIMULATED)."""
@@ -926,6 +929,12 @@ def trade_cmd(
 
     from leo_pnt.analysis.trade_study import TradeConfig, recommendation, run_trade, write_markdown
     from leo_pnt.apps.results import run_dir, write_run
+
+    if doc_from:
+        m = json.loads((root / "results" / doc_from / "metrics.json").read_text(encoding="utf-8"))
+        (root / "docs" / "CONSTELLATION_TRADE.md").write_text(write_markdown(m, doc_from), encoding="utf-8")
+        typer.echo("wrote docs/CONSTELLATION_TRADE.md")
+        return
 
     cfg = TradeConfig()
     if quick:
