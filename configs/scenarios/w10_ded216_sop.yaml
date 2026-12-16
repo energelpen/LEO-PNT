@@ -1,0 +1,91 @@
+# Week 10 (brief Sections 9.2 and 16.4), SIMULATED. Dedicated LEO-PNT-216 + SoP (Orbcomm, Meteor, Iridium). Signal sigmas are ASSUMPTIONS.
+# All error parameters marked ASSUMPTION in docs/weekly/WEEK_10.md.
+duration_s: 3600
+estimator:
+  init_horizontal_sigma_m: 1000
+  iono_correction: true
+  iono_scale_state: true
+  nis_gate_p: 0.0
+  orbit_states: true
+  oscillator: TCXO
+  type: ekf
+groups:
+- name: leo_pnt_216
+  carrier_hz: 1575420000.0
+  kinds:
+  - PSEUDORANGE
+  - DOPPLER
+  sigma:
+    PSEUDORANGE: 1.5
+    DOPPLER: 0.1
+  frontend: pnt0
+  min_elevation_deg: 10.0
+  walker:
+  - inclination_deg: 55.0
+    total: 168
+    planes: 12
+    phasing: 1
+    altitude_km: 1200.0
+  - inclination_deg: 87.0
+    total: 48
+    planes: 6
+    phasing: 1
+    altitude_km: 1200.0
+    raan_offset_deg: 15.0
+    phase_offset_deg: 10.0
+  pr_gm_sigma_m: 1.0
+  pr_gm_tau_s: 600.0
+- name: orbcomm
+  tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+  carrier_hz: 137500000.0
+  kinds:
+  - DOPPLER
+  sigma:
+    DOPPLER: 0.5
+  frontend: vhf0
+  min_elevation_deg: 10
+  sat_freq_offset_sigma: 2.0e-08
+- name: meteor_m23
+  tle_file: tests/fixtures/meteor_2026-12-16.tle
+  name_prefix: METEOR-M2 3
+  carrier_hz: 137900000.0
+  kinds:
+  - DOPPLER
+  sigma:
+    DOPPLER: 0.5
+  frontend: vhf0
+  min_elevation_deg: 10
+  sat_freq_offset_sigma: 2.0e-08
+- name: meteor_m24
+  tle_file: tests/fixtures/meteor_2026-12-16.tle
+  name_prefix: METEOR-M2 4
+  carrier_hz: 137100000.0
+  kinds:
+  - DOPPLER
+  sigma:
+    DOPPLER: 0.5
+  frontend: vhf0
+  min_elevation_deg: 10
+  sat_freq_offset_sigma: 2.0e-08
+- name: iridium
+  tle_file: tests/fixtures/iridium_2026-12-16.tle
+  carrier_hz: 1621250000.0
+  kinds:
+  - DOPPLER
+  sigma:
+    DOPPLER: 10.0
+  frontend: lband0
+  min_elevation_deg: 10
+  sat_freq_offset_sigma: 2.0e-08
+monte_carlo:
+  runs: 20
+  seed: 10
+name: w10_ded216_sop
+rate_hz: 0.1
+site: configs/site.yaml
+start_utc: '2026-12-15T12:00:00Z'
+truth_errors:
+  iono: true
+  iono_scale_sigma: 0.3
+  orbit_error: true
+  tle_age_days: 1.0

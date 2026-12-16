@@ -68,6 +68,14 @@ class GroupCfg(_M):
     pr_gm_tau_s: float = 600.0
     outages: list[OutageCfg] = Field(default_factory=list)
     spoof: SpoofCfg | None = None
+    # loose coupling: the group's rows are replaced by position fixes of a separate receiver,
+    # available when >= loose_min_sats of its satellites are tracked; fix error = Gauss-Markov per
+    # ENU axis (truth) and the filter treats it as white with the same sigma (Week 10)
+    loose: bool = False
+    loose_sigma_h_m: float = 2.5
+    loose_sigma_v_m: float = 5.0
+    loose_tau_s: float = 300.0
+    loose_min_sats: int = 4
 
 
 class ReceiverCfg(_M):
@@ -102,6 +110,10 @@ class EstimatorCfg(_M):
     consistency_frontend: str | None = None
     consistency_window: int = 30
     consistency_p_fa: float = 1e-3
+    # barometric height aiding: truth error = bias (Gauss-Markov) + white noise (Week 10)
+    baro_sigma_m: float | None = None  # white noise per reading
+    baro_bias_sigma_m: float = 2.0
+    baro_bias_tau_s: float = 3600.0
 
 
 class IonoCfg(_M):

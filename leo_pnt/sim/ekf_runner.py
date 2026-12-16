@@ -222,6 +222,61 @@ def _spoof_deltas(
     return out
 
 
+def _gm(rng: np.random.Generator, n: int, dt: float, sigma: float, tau: float) -> F64:
+    a = math.exp(-dt / tau)
+    e = np.empty(n)
+    e[0] = rng.normal(0.0, sigma)
+    w = rng.normal(0.0, sigma * math.sqrt(1 - a * a), n)
+    for k in range(1, n):
+        e[k] = a * e[k - 1] + w[k]
+    return e
+
+
+def _aux_observations(
+    cfg: ScenarioConfig,
+    lay: StateLayout,
+    loose_fix: dict[str, NDArray[np.int64]],
+    site: F64,
+    rot: F64,
+    t_ep: F64,
+    rng: np.random.Generator,
+) -> dict[int, list[tuple[F64, F64, F64, str | None]]]:
+    """Loose GNSS position fixes (ENU components) and barometric heights, one truth draw per run."""
+    out: dict[int, list[tuple[F64, F64, F64, str | None]]] = {}
+    n = len(t_ep)
+    dt = float(t_ep[1] - t_ep[0]) if n > 1 else 1.0
+    h_pos = np.zeros((3, lay.size))
+    h_pos[:, lay["pos"]] = rot
+    z_site = rot @ site
+    for g in cfg.groups:
+        if g.name not in loose_fix:
+            continue
+        err = np.stack(
+            [
+                _gm(rng, n, dt, s, g.loose_tau_s)
+                for s in (g.loose_sigma_h_m, g.loose_sigma_h_m, g.loose_sigma_v_m)
+            ],
+            axis=1,
+        )
+        r = np.array([g.loose_sigma_h_m, g.loose_sigma_h_m, g.loose_sigma_v_m]) ** 2
+        for k in loose_fix[g.name]:
+            z = z_site + err[k]
+            if g.spoof is not None and t_ep[k] >= g.spoof.start_s:
+                az = math.radians(g.spoof.azimuth_deg)
+                z = z + g.spoof.drag_mps * (t_ep[k] - g.spoof.start_s) * np.array(
+                    [math.sin(az), math.cos(az), 0.0]
+                )
+            out.setdefault(int(k), []).append((h_pos, z, r, g.frontend))
+    est = cfg.estimator
+    if est.baro_sigma_m is not None:
+        bias = _gm(rng, n, dt, est.baro_bias_sigma_m, est.baro_bias_tau_s)
+        white = rng.normal(0.0, est.baro_sigma_m, n)
+        r_b = np.array([est.baro_sigma_m**2 + est.baro_bias_sigma_m**2])
+        for k in range(n):
+            out.setdefault(k, []).append((h_pos[2:3], np.array([z_site[2] + bias[k] + white[k]]), r_b, None))
+    return out
+
+
 def _gnss_leo_metrics(cfg: ScenarioConfig, ee: F64, se: F64, t: F64, alarm_t: F64) -> dict[str, Any]:
     """Error over time, per-window errors (outage / spoofing) and consistency-alarm statistics."""
     hh = np.hypot(ee[..., 0], ee[..., 1])
@@ -313,8 +368,27 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
     if drop.any():
         b0 = b0.select(~drop)
         row_group = row_group[~drop]
-    sp, sv = gather(geom.sat_pos, b0), gather(geom.sat_vel, b0)
+    # loose coupling: fix epochs of each loose group, then drop its rows
+    loose_fix: dict[str, NDArray[np.int64]] = {}
+    for g in cfg.groups:
+        if not g.loose:
+            continue
+        mg = row_group == g.name
+        ks = [
+            int(k)
+            for k in np.unique(b0.t_idx[mg])
+            if np.unique(b0.sat[mg & (b0.t_idx == k)]).size >= g.loose_min_sats
+        ]
+        loose_fix[g.name] = np.array(ks, dtype=np.int64)
+        b0 = b0.select(~mg)
+        row_group = row_group[~mg]
     rot = ecef_to_enu_matrix(site.lat_rad, site.lon_rad)
+    ep_idx = np.unique(b0.t_idx)
+    for fix_k in loose_fix.values():
+        ep_idx = np.union1d(ep_idx, fix_k)
+    if est.baro_sigma_m is not None:
+        ep_idx = np.arange(len(t_ep))
+    sp, sv = gather(geom.sat_pos, b0), gather(geom.sat_vel, b0)
     te = cfg.truth_errors
     orb_model = TleAgeErrorModel(te.sigma_r_m, te.sigma_i0_m, te.sigma_c_m, te.in_track_growth_m_per_day)
     im = te.iono_model
@@ -370,7 +444,7 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
     )
 
     n_runs = runs or cfg.monte_carlo.runs
-    n_ep = int(np.unique(b0.t_idx).size)
+    n_ep = int(ep_idx.size)
     out_nees: list[F64] = []
     out_nees_s: list[F64] = []
     out_nees_pos: list[F64] = []
@@ -391,7 +465,7 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
     chi_b: list[float] = []
     rej: list[int] = []
     fde_on = est.fde_p_fa > 0.0
-    ti_all = np.unique(b0.t_idx)
+    ti_all = ep_idx
     fault_rows = np.zeros(len(b0), dtype=bool)
     fault_sat_by_ep: dict[int, set[str]] = {}
     for fc in te.faults:
@@ -471,8 +545,9 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
         x0[lay["vel"]] = 0.0
         f = EKF(lay, ekf_cfg, x0, p0.copy(), n_sat=n_sat, utc0_h=utc0_h, enu_rot=rot)
         f.t = float(t_ep[0])  # the prior and the truth draw refer to the scenario start
-        res = f.run(noisy, sp, sv)
-        ti = np.unique(b0.t_idx)
+        aux = _aux_observations(cfg, lay, loose_fix, site_ecef, rot, t_ep, rng)
+        res = f.run(noisy, sp, sv, aux=aux)
+        ti = ep_idx
         _, xs, ps = res.arrays()
         xr, pr_s = rts_smooth(res)
         xt_e = xt[ti]
@@ -510,7 +585,7 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
     nees_s = np.array(out_nees_s)
     nis = np.array(out_nis)
     dof = np.array(out_dof)
-    t = t_ep[np.unique(b0.t_idx)]
+    t = t_ep[ep_idx]
     nd = est_idx.size
     lo_b, hi_b = _band(np.full(n_ep, nd * n_runs), n_runs)
     mean_nees = nees_e.mean(axis=0)

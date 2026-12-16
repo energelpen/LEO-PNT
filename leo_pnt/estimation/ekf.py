@@ -276,8 +276,12 @@ class EKF:
             self._last_excluded = sorted({batch.sat_ids[j] for j in batch.sat[idx[~kf]]})
             keep[idx[~kf]] = False
         cf = self.cfg.consistency_frontend
-        if cf is not None and cf in batch.frontends:
-            on_cf = batch.frontend == batch.frontends.index(cf)
+        if cf is not None:
+            on_cf = (
+                batch.frontend == batch.frontends.index(cf)
+                if cf in batch.frontends
+                else np.zeros(len(batch), dtype=bool)
+            )
             if self.alarm:
                 keep &= ~on_cf
             else:
@@ -367,12 +371,38 @@ class EKF:
                 big_h[:, lay["iono_scale"].start] = term
         return h, big_h
 
+    def aux_update(self, big_h: F64, z: F64, r: F64, frontend: str | None = None) -> bool:
+        """Linear update with a direct state observation ``z = H x + v`` (loose GNSS fix, barometer).
+
+        Skipped (returns False) once the consistency alarm has fired for ``frontend``.
+        """
+        if self.alarm and frontend is not None and frontend == self.cfg.consistency_frontend:
+            return False
+        y = z - big_h @ self.x
+        s = big_h @ self.P @ big_h.T + np.diag(r)
+        k = np.linalg.solve(s, big_h @ self.P).T
+        self.x = self.x + k @ y
+        i_kh = np.eye(self.lay.size) - k @ big_h
+        self.P = i_kh @ self.P @ i_kh.T + (k * r) @ k.T
+        self.P = 0.5 * (self.P + self.P.T)
+        return True
+
     def run(
-        self, batch: ObservationBatch, sat_pos: F64, sat_vel: F64, sat_clock_m: F64 | None = None
+        self,
+        batch: ObservationBatch,
+        sat_pos: F64,
+        sat_vel: F64,
+        sat_clock_m: F64 | None = None,
+        aux: dict[int, list[tuple[F64, F64, F64, str | None]]] | None = None,
     ) -> EKFResult:
-        """Process all epochs of ``batch`` in time order (``sat_pos``/``sat_vel`` per row)."""
+        """Process all epochs of ``batch`` in time order (``sat_pos``/``sat_vel`` per row).
+
+        ``aux`` maps an epoch index to extra linear observations (H, z, R diagonal, front end),
+        applied after the batch rows of that epoch; epochs with only aux data are processed too.
+        """
         h = self.hist
-        for k in np.unique(batch.t_idx):
+        aux = aux or {}
+        for k in np.union1d(np.unique(batch.t_idx), np.array(sorted(aux), dtype=int)):
             m = batch.t_idx == k
             t = float(batch.epochs_s[k])
             f = self.predict_to(t)
@@ -380,9 +410,15 @@ class EKF:
             h.f.append(f)
             h.x_pred.append(self.x.copy())
             h.p_pred.append(self.P.copy())
-            nis, nu, nr = self.update(
-                batch.select(m), sat_pos[m], sat_vel[m], None if sat_clock_m is None else sat_clock_m[m]
-            )
+            if m.any():
+                nis, nu, nr = self.update(
+                    batch.select(m), sat_pos[m], sat_vel[m], None if sat_clock_m is None else sat_clock_m[m]
+                )
+            else:
+                nis, nu, nr = math.nan, 0, 0
+                self._last_hpl, self._last_excluded = math.nan, []
+            for big_h, z, r, fe in aux.get(int(k), []):
+                self.aux_update(big_h, z, r, fe)
             h.x_upd.append(self.x.copy())
             h.p_upd.append(self.P.copy())
             h.nis.append(nis)

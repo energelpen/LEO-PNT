@@ -1,0 +1,69 @@
+# Week 10 (brief Sections 9.2 and 16.4), SIMULATED. w10_leo_urban plus barometric height aiding (0.5 m white + 2 m / 1 h Gauss-Markov bias).
+# All error parameters marked ASSUMPTION in docs/weekly/WEEK_10.md.
+name: w10_leo_urban_baro
+start_utc: '2026-12-15T12:00:00Z'
+duration_s: 3600
+rate_hz: 0.1
+site: configs/site.yaml
+groups:
+- name: orbcomm
+  tle_file: tests/fixtures/orbcomm_2026-12-16.tle
+  carrier_hz: 137500000.0
+  kinds:
+  - DOPPLER
+  sigma:
+    DOPPLER: 0.5
+  frontend: vhf0
+  min_elevation_deg: 25
+  sat_freq_offset_sigma: 2.0e-08
+- name: meteor_m23
+  tle_file: tests/fixtures/meteor_2026-12-16.tle
+  name_prefix: METEOR-M2 3
+  carrier_hz: 137900000.0
+  kinds:
+  - DOPPLER
+  sigma:
+    DOPPLER: 0.5
+  frontend: vhf0
+  min_elevation_deg: 25
+  sat_freq_offset_sigma: 2.0e-08
+- name: meteor_m24
+  tle_file: tests/fixtures/meteor_2026-12-16.tle
+  name_prefix: METEOR-M2 4
+  carrier_hz: 137100000.0
+  kinds:
+  - DOPPLER
+  sigma:
+    DOPPLER: 0.5
+  frontend: vhf0
+  min_elevation_deg: 25
+  sat_freq_offset_sigma: 2.0e-08
+- name: iridium
+  tle_file: tests/fixtures/iridium_2026-12-16.tle
+  carrier_hz: 1621250000.0
+  kinds:
+  - DOPPLER
+  sigma:
+    DOPPLER: 10.0
+  frontend: lband0
+  min_elevation_deg: 25
+  sat_freq_offset_sigma: 2.0e-08
+truth_errors:
+  orbit_error: true
+  tle_age_days: 1.0
+  iono: true
+  iono_scale_sigma: 0.3
+estimator:
+  type: ekf
+  init_horizontal_sigma_m: 1000
+  oscillator: TCXO
+  nis_gate_p: 0.0
+  orbit_states: true
+  iono_correction: true
+  iono_scale_state: true
+  baro_sigma_m: 0.5
+  baro_bias_sigma_m: 2.0
+  baro_bias_tau_s: 3600.0
+monte_carlo:
+  runs: 20
+  seed: 10
