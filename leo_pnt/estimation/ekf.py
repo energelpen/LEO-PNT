@@ -1,0 +1,237 @@
+"""EKF v1 and RTS smoother (brief Sections 9 and 12, Week 5).
+
+State (named blocks, :class:`~leo_pnt.estimation.models.StateLayout`):
+
+* ``pos`` (3) and ``vel`` (3): receiver ECEF [m, m/s]. Motion model ``static`` (velocity
+  fixed at zero, a tiny position random walk) or ``cv`` (constant velocity, white acceleration
+  with PSD ``q_acc`` [m^2/s^3] per axis);
+* ``drift:<frontend>`` (1): ``D = c * (clock drift + LO offset)`` [m/s] with random-walk PSD
+  from the oscillator's Allan parameters (``q_D = c^2 * 2 pi^2 h_-2``) plus white-FM noise
+  folded into the measurement (``h0``);
+* ``bias:<frontend>:<system>`` (1, only with pseudoranges): ``B`` [m], ``dB/dt = D``;
+* ``df:<sat>`` (1 per satellite): ``S = c * dtdot_s`` [m/s], a random walk with PSD ``q_sat``.
+
+Measurements use the same models and analytic Jacobians as the batch solver
+(:func:`~leo_pnt.estimation.models.predict`). Each epoch is a vector update; every row first
+passes a NIS gate (chi-square 1 dof, ``gate_p``). The epoch NIS of the accepted rows is stored
+for the consistency test. The Joseph form keeps P symmetric positive definite.
+:func:`rts_smooth` is the Rauch-Tung-Striebel smoother over the stored filter history.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+from numpy.typing import NDArray
+from scipy.stats import chi2
+
+from leo_pnt.core.constants import C
+from leo_pnt.estimation.models import K_PR, StateLayout, predict
+from leo_pnt.sim.clocks import OscillatorProfile
+from leo_pnt.sim.measurement_sim import ObservationBatch
+
+F64 = NDArray[np.float64]
+
+
+@dataclass(frozen=True)
+class EKFConfig:
+    motion: str = "static"  # static | cv
+    q_acc: float = 1e-4  # [m^2/s^3] per axis for cv
+    q_pos_static: float = 1e-10  # [m^2/s] tiny random walk that keeps P well conditioned
+    oscillator: OscillatorProfile | None = None
+    q_drift: float | None = None  # overrides the oscillator [m^2/s^3]
+    q_sat: float = (C * 1e-11) ** 2  # sat-offset random walk [m^2/s^3]
+    init_pos_sigma_m: float = 10e3
+    init_vel_sigma_mps: float = 0.01
+    init_drift_sigma_mps: float = C * 0.5e-6
+    init_sat_sigma_mps: float = C * 1e-6
+    init_bias_sigma_m: float = 1e5
+    gate_p: float = 0.999  # per-row NIS gate probability (0 or 1 disables)
+    light_time: bool = True
+
+
+def ekf_layout(batch: ObservationBatch, sat_freq_constellations: set[str] | None = None) -> StateLayout:
+    """Filter layout; ``df:<sat>`` only for constellations in ``sat_freq_constellations`` (all if None)."""
+    lay = StateLayout()
+    lay.add("pos", 3)
+    lay.add("vel", 3)
+    for fe in sorted(set(batch.frontend.tolist())):
+        lay.add(f"drift:{batch.frontends[fe]}", 1)
+    pr = batch.kind == K_PR
+    for fe in sorted(set(batch.frontend[pr].tolist())):
+        for sysname in sorted(
+            {batch.constellations[s] for s in batch.sat[pr & (batch.frontend == fe)].tolist()}
+        ):
+            lay.add(f"bias:{batch.frontends[fe]}:{sysname}", 1)
+    dop = ~pr
+    for s in sorted(set(batch.sat[dop].tolist())):
+        if sat_freq_constellations is not None and batch.constellations[s] not in sat_freq_constellations:
+            continue
+        lay.add(f"df:{batch.sat_ids[s]}", 1)
+    return lay
+
+
+@dataclass
+class FilterHistory:
+    t_s: list[float] = field(default_factory=list)
+    x_pred: list[F64] = field(default_factory=list)
+    p_pred: list[F64] = field(default_factory=list)
+    x_upd: list[F64] = field(default_factory=list)
+    p_upd: list[F64] = field(default_factory=list)
+    f: list[F64] = field(default_factory=list)  # transition into this epoch
+    nis: list[float] = field(default_factory=list)
+    n_used: list[int] = field(default_factory=list)
+    n_rejected: list[int] = field(default_factory=list)
+
+
+@dataclass
+class EKFResult:
+    layout: StateLayout
+    history: FilterHistory
+    x: F64
+    P: F64
+
+    def arrays(self, which: str = "upd") -> tuple[F64, F64, F64]:
+        xs = np.array(self.history.x_upd if which == "upd" else self.history.x_pred)
+        ps = np.array(self.history.p_upd if which == "upd" else self.history.p_pred)
+        return np.array(self.history.t_s), xs, ps
+
+
+class EKF:
+    def __init__(self, layout: StateLayout, cfg: EKFConfig, x0: F64, p0: F64 | None = None) -> None:
+        self.lay = layout
+        self.cfg = cfg
+        self.x = np.array(x0, dtype=np.float64)
+        self.P = p0 if p0 is not None else self.initial_covariance()
+        self.hist = FilterHistory()
+        self.t: float | None = None
+
+    def initial_covariance(self) -> F64:
+        c = self.cfg
+        d = np.zeros(self.lay.size)
+        for name, sl in self.lay.blocks.items():
+            if name == "pos":
+                d[sl] = c.init_pos_sigma_m**2
+            elif name == "vel":
+                d[sl] = (c.init_vel_sigma_mps if c.motion == "cv" else 1e-6) ** 2
+            elif name.startswith("drift:"):
+                d[sl] = c.init_drift_sigma_mps**2
+            elif name.startswith("df:"):
+                d[sl] = c.init_sat_sigma_mps**2
+            elif name.startswith("bias:"):
+                d[sl] = c.init_bias_sigma_m**2
+        return np.diag(d)
+
+    def _q_drift(self) -> float:
+        c = self.cfg
+        if c.q_drift is not None:
+            return c.q_drift
+        if c.oscillator is not None:
+            return float(C**2 * 2 * math.pi**2 * c.oscillator.h_m2)
+        return 0.0
+
+    def transition(self, dt: float) -> tuple[F64, F64]:
+        n = self.lay.size
+        f = np.eye(n)
+        q = np.zeros((n, n))
+        p, v = self.lay["pos"], self.lay["vel"]
+        if self.cfg.motion == "cv":
+            f[p, v] = np.eye(3) * dt
+            qa = self.cfg.q_acc
+            q[p, p] = np.eye(3) * qa * dt**3 / 3
+            q[p, v] = q[v, p] = np.eye(3) * qa * dt**2 / 2
+            q[v, v] = np.eye(3) * qa * dt
+        elif self.cfg.motion == "static":
+            q[p, p] = np.eye(3) * self.cfg.q_pos_static * dt
+        else:
+            raise ValueError(self.cfg.motion)
+        qd = self._q_drift()
+        osc = self.cfg.oscillator
+        sb = C**2 * osc.h0 / 2 if osc is not None else 0.0  # white FM -> bias random walk [m^2/s]
+        for name, sl in self.lay.blocks.items():
+            if name.startswith("drift:"):
+                q[sl, sl] = qd * dt
+                fe = name.split(":", 1)[1]
+                for bname, bsl in self.lay.blocks.items():
+                    if bname.startswith(f"bias:{fe}:"):
+                        f[bsl, sl] = dt
+                        q[bsl, bsl] = sb * dt + qd * dt**3 / 3
+                        q[bsl, sl] = q[sl, bsl] = qd * dt**2 / 2
+            elif name.startswith("df:"):
+                q[sl, sl] = self.cfg.q_sat * dt
+        return f, q
+
+    def predict_to(self, t: float) -> F64:
+        dt = 0.0 if self.t is None else t - self.t
+        f, q = self.transition(dt)
+        if dt > 0:
+            self.x = f @ self.x
+            self.P = f @ self.P @ f.T + q
+        self.t = t
+        return f
+
+    def update(
+        self, batch: ObservationBatch, sat_pos: F64, sat_vel: F64, sat_clock_m: F64 | None = None
+    ) -> tuple[float, int, int]:
+        h, big_h = predict(
+            self.lay, self.x, batch, sat_pos, sat_vel, sat_clock_m, self.cfg.light_time, bias_rate=False
+        )
+        r = batch.sigma**2
+        y = batch.value - h
+        s_diag = np.einsum("ij,jk,ik->i", big_h, self.P, big_h) + r
+        nis_row = y**2 / s_diag
+        keep = np.ones(y.size, dtype=bool)
+        if 0.0 < self.cfg.gate_p < 1.0:
+            keep = nis_row <= chi2.ppf(self.cfg.gate_p, 1)
+        if not keep.any():
+            return math.nan, 0, int(y.size)
+        hk, yk, rk = big_h[keep], y[keep], r[keep]
+        s = hk @ self.P @ hk.T + np.diag(rk)
+        k = np.linalg.solve(s, hk @ self.P).T
+        self.x = self.x + k @ yk
+        i_kh = np.eye(self.lay.size) - k @ hk
+        self.P = i_kh @ self.P @ i_kh.T + (k * rk) @ k.T
+        self.P = 0.5 * (self.P + self.P.T)
+        nis = float(yk @ np.linalg.solve(s, yk))
+        return nis, int(keep.sum()), int((~keep).sum())
+
+    def run(
+        self, batch: ObservationBatch, sat_pos: F64, sat_vel: F64, sat_clock_m: F64 | None = None
+    ) -> EKFResult:
+        """Process all epochs of ``batch`` in time order (``sat_pos``/``sat_vel`` per row)."""
+        h = self.hist
+        for k in np.unique(batch.t_idx):
+            m = batch.t_idx == k
+            t = float(batch.epochs_s[k])
+            f = self.predict_to(t)
+            h.t_s.append(t)
+            h.f.append(f)
+            h.x_pred.append(self.x.copy())
+            h.p_pred.append(self.P.copy())
+            nis, nu, nr = self.update(
+                batch.select(m), sat_pos[m], sat_vel[m], None if sat_clock_m is None else sat_clock_m[m]
+            )
+            h.x_upd.append(self.x.copy())
+            h.p_upd.append(self.P.copy())
+            h.nis.append(nis)
+            h.n_used.append(nu)
+            h.n_rejected.append(nr)
+        return EKFResult(self.lay, h, self.x, self.P)
+
+
+def rts_smooth(res: EKFResult) -> tuple[F64, F64]:
+    """Rauch-Tung-Striebel smoothed states and covariances, shape (n_epochs, n) and (n_epochs, n, n)."""
+    h = res.history
+    n = len(h.t_s)
+    xs = np.array(h.x_upd)
+    ps = np.array(h.p_upd)
+    for k in range(n - 2, -1, -1):
+        f = h.f[k + 1]
+        pp = h.p_pred[k + 1]
+        g = np.linalg.solve(pp.T, (ps[k] @ f.T).T).T  # P_k F^T P_pred^-1
+        xs[k] = xs[k] + g @ (xs[k + 1] - h.x_pred[k + 1])
+        ps[k] = ps[k] + g @ (ps[k + 1] - pp) @ g.T
+        ps[k] = 0.5 * (ps[k] + ps[k].T)
+    return xs, ps
