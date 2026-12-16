@@ -67,6 +67,7 @@ class KalmanCarrierTracker:
             ]
         )
         self.t = t0_s  # time of the state (start of next block)
+        self.f_base_hz = 0.0  # NCO retunes applied upstream (see :meth:`retune`)
         self.phase_total = 0.0  # unwrapped carrier phase of the power domain [rad]
         self.cn0_lin = 10 ** (cfg.cn0_init_dbhz / 10)
         self._buf = np.zeros(0, dtype=np.complex128)
@@ -79,6 +80,25 @@ class KalmanCarrierTracker:
         self.m = round(cfg.t_int_s * cfg.fs_hz)
         if self.m < cfg.nwpr_sub:
             raise ValueError("block too short")
+
+    def retune(self, delta_hz: float, delay_s: float) -> None:
+        """The upstream mixer moved down by ``delta_hz`` (signal now ``delta_hz`` lower), taking
+        effect after the channel filter delay ``delay_s``. Call only at a block boundary.
+        Reported frequencies stay absolute (``f_base_hz`` accumulates the shifts); the reported
+        phase is relative to the upstream NCO once retunes are used."""
+        if self._buf.size:
+            raise RuntimeError("retune only at a block boundary")
+        w = 2 * math.pi * self.cfg.power * delta_hz
+        self.x[1] -= w
+        self.x[0] += w * delay_s
+        self.f_base_hz += delta_hz
+
+    def residual_hz(self) -> float:
+        return float(self.x[1] / (2 * math.pi * self.cfg.power))
+
+    @property
+    def buffered(self) -> int:
+        return int(self._buf.size)
 
     def _f_q(self) -> tuple[F64, F64]:
         t = self.m / self.cfg.fs_hz
@@ -132,7 +152,7 @@ class KalmanCarrierTracker:
             two_pi_n = 2 * math.pi * n
             o = self.out
             o.t_s.append(self.t)
-            o.freq_hz.append(self.x[1] / two_pi_n)
+            o.freq_hz.append(self.f_base_hz + self.x[1] / two_pi_n)
             o.freq_rate_hz_s.append(self.x[2] / two_pi_n)
             o.phase_cycles.append((self.phase_total + self.x[0]) / two_pi_n)
             o.sigma_freq_hz.append(math.sqrt(self.P[1, 1]) / two_pi_n)
