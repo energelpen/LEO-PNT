@@ -114,3 +114,30 @@ This continues the Week 3 list (rooftop QFH, LNA/filter, SDR, NTP):
 4. `leo-pnt fix results/<date>_week04_process_real/observations.csv --tle-file <tles> --prior-lat <rough> --prior-lon <rough> --truth-site configs/site.local.yaml --label "REAL DATA" --save week04_fix_real`
 5. Expect a km-level error at first (TLE age, ionosphere). That number is the baseline the
    Week 5–6 filters must improve on.
+
+<!-- figures:begin -->
+## Figures
+
+Regenerate with `leo-pnt report --week 4`. Every figure is built from saved runs in `results/` (or recomputed from their configuration); titles carry the SIMULATED / REAL DATA label.
+
+![Grid-search cost around the prior, all 5 satellites.](figures/WEEK_04/w4_grid_cost_all.png)
+
+*Grid-search cost around the prior, all 5 satellites.*
+
+![Grid-search cost from a single pass (FM113).](figures/WEEK_04/w4_grid_cost_fm113.png)
+
+*Grid-search cost from a single pass (FM113).*
+
+![Post-fit Doppler residuals per satellite.](figures/WEEK_04/w4_residuals.png)
+
+*Post-fit Doppler residuals per satellite.*
+
+![Hungarian association of carrier tracks to TLE satellites: fit cost and margin.](figures/WEEK_04/w4_association.png)
+
+*Hungarian association of carrier tracks to TLE satellites: fit cost and margin.*
+
+![Every distinct batch-LS solution and its error: the mirror solution is rejected by χ².](figures/WEEK_04/w4_mirror.png)
+
+*Every distinct batch-LS solution and its error: the mirror solution is rejected by χ².*
+
+<!-- figures:end -->

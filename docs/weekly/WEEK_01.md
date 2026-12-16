@@ -80,3 +80,26 @@ download gives slightly different TLEs.)
 
 Doppler model, measurement simulator, static batch LS, Monte Carlo, Walker generator,
 `ephemeris_io.py`; plus the Sec 16.5 GNSS items (RINEX/UBX readers, broadcast ephemeris).
+
+<!-- figures:begin -->
+## Figures
+
+Regenerate with `leo-pnt report --week 1`. Every figure is built from saved runs in `results/` (or recomputed from their configuration); titles carry the SIMULATED / REAL DATA label.
+
+![Sky plot of Orbcomm passes over 6 h (SGP4 from the checked-in TLE fixture).](figures/WEEK_01/w1_skyplot.png)
+
+*Sky plot of Orbcomm passes over 6 h (SGP4 from the checked-in TLE fixture).*
+
+![Elevation and geometric Doppler (137.5 MHz nominal carrier) for each pass.](figures/WEEK_01/w1_elevation_doppler.png)
+
+*Elevation and geometric Doppler (137.5 MHz nominal carrier) for each pass.*
+
+![Sub-satellite ground tracks over 2 h.](figures/WEEK_01/w1_ground_tracks.png)
+
+*Sub-satellite ground tracks over 2 h.*
+
+![Week 1 acceptance check: our SGP4 and pass predictor against Skyfield.](figures/WEEK_01/w1_validation.png)
+
+*Week 1 acceptance check: our SGP4 and pass predictor against Skyfield.*
+
+<!-- figures:end -->

@@ -139,3 +139,46 @@ Tests: 84 passed, 1 skipped (opt-in network). `ruff check .` and `ruff format --
    first ones exist, and I will run `leo-pnt process` on them.
 7. **openEMS (approval needed):** reply "yes, install openEMS" before I download and install it
    for the patch FDTD check. Patch milling waits for that check.
+
+<!-- figures:begin -->
+## Figures
+
+Regenerate with `leo-pnt report --week 3`. Every figure is built from saved runs in `results/` (or recomputed from their configuration); titles carry the SIMULATED / REAL DATA label.
+
+![vdipole_137: EM-simulated S11, pattern cuts and axial ratio.](figures/WEEK_03/w3_antenna_vdipole_137.png)
+
+*vdipole_137: EM-simulated S11, pattern cuts and axial ratio.*
+
+![qfh_137: EM-simulated S11, pattern cuts and axial ratio.](figures/WEEK_03/w3_antenna_qfh_137.png)
+
+*qfh_137: EM-simulated S11, pattern cuts and axial ratio.*
+
+![turnstile_137: EM-simulated S11, pattern cuts and axial ratio.](figures/WEEK_03/w3_antenna_turnstile_137.png)
+
+*turnstile_137: EM-simulated S11, pattern cuts and axial ratio.*
+
+![patch_iridium_fr4: EM-simulated S11, pattern cuts and axial ratio.](figures/WEEK_03/w3_antenna_patch_iridium_fr4.png)
+
+*patch_iridium_fr4: EM-simulated S11, pattern cuts and axial ratio.*
+
+![patch_iridium_ro4003c: EM-simulated S11, pattern cuts and axial ratio.](figures/WEEK_03/w3_antenna_patch_iridium_ro4003c.png)
+
+*patch_iridium_ro4003c: EM-simulated S11, pattern cuts and axial ratio.*
+
+![RHCP gain vs elevation of the three VHF antennas.](figures/WEEK_03/w3_elevation_cuts.png)
+
+*RHCP gain vs elevation of the three VHF antennas.*
+
+![Simulated S11 of every antenna design against its band.](figures/WEEK_03/w3_s11.png)
+
+*Simulated S11 of every antenna design against its band.*
+
+![Carrier tracking on synthetic IQ: tracked vs true Doppler and the error (the weak channel at -30 dB never locked).](figures/WEEK_03/w3_tracking.png)
+
+*Carrier tracking on synthetic IQ: tracked vs true Doppler and the error (the weak channel at -30 dB never locked).*
+
+![Spectrogram of the synthetic recording the front end was tested on.](figures/WEEK_03/w3_spectrogram.png)
+
+*Spectrogram of the synthetic recording the front end was tested on.*
+
+<!-- figures:end -->
