@@ -58,7 +58,7 @@ class RaimResult:
 
 def _wls(h: F64, y: F64, w: F64) -> tuple[F64, F64]:
     hw = h.T * w
-    cov = np.linalg.inv(hw @ h)
+    cov = np.asarray(np.linalg.inv(hw @ h), dtype=np.float64)
     return cov @ (hw @ y), cov
 
 
