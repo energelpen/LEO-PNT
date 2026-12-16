@@ -823,8 +823,15 @@ def _week7_sky(c: _Ctx) -> None:
     t = grid.offsets_s() / 3600
     met = np.array(["METEOR" in r.name for r in recs])
     fig, ax = plt.subplots(figsize=(8, 3.5))
-    ax.plot(t, np.sum(el[~met] >= 10, axis=0), label="Orbcomm")
-    ax.plot(t, np.sum(el >= 10, axis=0), label="Orbcomm + Meteor N2-3/N2-4")
+    ax.fill_between(
+        t,
+        np.sum(el >= 10, axis=0),
+        step="mid",
+        alpha=0.4,
+        color="tab:orange",
+        label="Orbcomm + Meteor N2-3/N2-4",
+    )
+    ax.step(t, np.sum(el[~met] >= 10, axis=0), where="mid", color="tab:blue", lw=1.2, label="Orbcomm only")
     ax.set_xlabel("Hours after 06:00 UTC")
     ax.set_ylabel("Satellites above 10°")
     ax.grid(True, alpha=0.3)
