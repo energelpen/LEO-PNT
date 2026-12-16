@@ -25,11 +25,14 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.stats import chi2
 
+from leo_pnt.channel.doppler import doppler_hz, doppler_rate_hz_s, range_rate
+from leo_pnt.channel.ionosphere import IonoModel
 from leo_pnt.core.constants import C
 from leo_pnt.core.frames import ecef_to_enu_matrix, geodetic_to_ecef
 from leo_pnt.estimation.batch_ls import StaticOptions, solve_static
-from leo_pnt.estimation.ekf import EKF, EKFConfig, ekf_layout, rts_smooth
-from leo_pnt.estimation.models import K_DOP, K_PR, K_PRR, StateLayout, gather, static_layout
+from leo_pnt.estimation.ekf import EKF, EKFConfig, ekf_layout, mean_motions, rts_smooth
+from leo_pnt.estimation.models import K_DOP, K_DOPR, K_PR, K_PRR, StateLayout, gather, static_layout
+from leo_pnt.orbits.orbit_error import TleAgeErrorModel, apply_error, propagate_errors
 from leo_pnt.sim.clocks import PROFILES, simulate_clock
 from leo_pnt.sim.measurement_sim import ObservationBatch, ReceiverTruth, build_geometry
 from leo_pnt.sim.monte_carlo import run_seeds, summarize
@@ -54,8 +57,42 @@ class EKFMCResult:
     nees_dof: int
 
 
+def observables(b: ObservationBatch, sp: F64, sv: F64, r_rx: F64, lo: dict[str, float], df: F64) -> F64:
+    """Noise-free, clock-free rows of ``b`` from per-row satellite states (as ``build_geometry``)."""
+    rr = range_rate(sp, sv, np.broadcast_to(r_rx, sp.shape))
+    lo_row = np.array([lo.get(b.frontends[f], 0.0) for f in b.frontend])
+    prr = rr.rho_dot_mps + C * (lo_row - df[b.sat])
+    out = np.zeros(len(b))
+    k = b.kind
+    out[k == K_DOP] = doppler_hz(prr, 1.0)[k == K_DOP] * b.carrier_hz[k == K_DOP]
+    out[k == K_PRR] = prr[k == K_PRR]
+    out[k == K_DOPR] = doppler_rate_hz_s(rr.rho_ddot_mps2, 1.0)[k == K_DOPR] * b.carrier_hz[k == K_DOPR]
+    out[k == K_PR] = rr.rho_m[k == K_PR]
+    return out
+
+
+def iono_terms(b: ObservationBatch, sp: F64, sv: F64, r_rx: F64, model: IonoModel) -> F64:
+    """Ionosphere contribution to each row (DOPPLER +f/c dI/dt, PRR -dI/dt, PR +I)."""
+    lon = float(np.arctan2(r_rx[1], r_rx[0]))
+    utc_h = b.start.sod / 3600.0 + b.t_s / 3600.0
+    delay, rate = model.delay_and_rate(sp, sv, np.broadcast_to(r_rx, sp.shape), utc_h, lon, b.carrier_hz)
+    out = np.zeros(len(b))
+    k = b.kind
+    out[k == K_DOP] = (b.carrier_hz / C * rate)[k == K_DOP]
+    out[k == K_PRR] = -rate[k == K_PRR]
+    out[k == K_PR] = delay[k == K_PR]
+    return out
+
+
 def _truth_matrix(
-    lay: StateLayout, pos: F64, b: ObservationBatch, clocks: dict[str, F64], lo: dict[str, float], df: F64
+    lay: StateLayout,
+    pos: F64,
+    b: ObservationBatch,
+    clocks: dict[str, F64],
+    lo: dict[str, float],
+    df: F64,
+    dx_orb: F64 | None = None,
+    iono_k: float = 0.0,
 ) -> F64:
     """Truth state at every epoch, (n_ep, n)."""
     n_ep = b.epochs_s.size
@@ -70,6 +107,10 @@ def _truth_matrix(
             x[:, sl.start] = C * clocks[fe][:, 0]
         elif name.startswith("df:"):
             x[:, sl.start] = C * df[b.sat_ids.index(name.split(":", 1)[1])]
+        elif name.startswith("orb:") and dx_orb is not None:
+            x[:, sl] = dx_orb[b.sat_ids.index(name[4:])]
+        elif name == "iono_scale":
+            x[:, sl.start] = iono_k
     return x
 
 
@@ -101,9 +142,20 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
     b0 = geom.batch
     sp, sv = gather(geom.sat_pos, b0), gather(geom.sat_vel, b0)
     rot = ecef_to_enu_matrix(site.lat_rad, site.lon_rad)
+    te = cfg.truth_errors
+    orb_model = TleAgeErrorModel(te.sigma_r_m, te.sigma_i0_m, te.sigma_c_m, te.in_track_growth_m_per_day)
+    im = te.iono_model
+    iono_model = IonoModel(
+        im.vtec_night_tecu, im.vtec_day_tecu, im.peak_local_hour, leo_fraction=im.leo_fraction
+    )
+    tle_cons = {g.name for g in cfg.groups if g.tle_file or g.tle_group}
+    n_sat = mean_motions(b0, sp, sv)
+    n_arr = np.array([n_sat.get(sid, 1.05e-3) for sid in b0.sat_ids])
+    tle_idx = [j for j, c in enumerate(b0.constellations) if c in tle_cons]
+    with_truth_errors = te.orbit_error or te.iono
 
     df_cons = {g.name for g in cfg.groups if g.sat_freq_offset_sigma > 0}
-    lay = ekf_layout(b0, df_cons)
+    lay = ekf_layout(b0, df_cons, tle_cons if est.orbit_states else None, est.iono_scale_state)
     ekf_cfg = EKFConfig(
         motion=est.motion,
         oscillator=osc,
@@ -112,14 +164,22 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
         init_drift_sigma_mps=C * osc.initial_offset_sigma,
         init_bias_sigma_m=C * est.init_clock_bias_sigma_s,
         gate_p=est.nis_gate_p,
+        orbit_model=orb_model,
+        tle_age_days=te.tle_age_days,
+        iono=iono_model if est.iono_correction else None,
+        iono_scale_sigma=te.iono_scale_sigma,
+        iono_scale_tau_s=1e9,
     )
+    utc0_h = b0.start.sod / 3600.0
     sig_df = {g.name: g.sat_freq_offset_sigma for g in cfg.groups}
-    p0 = EKF(lay, ekf_cfg, np.zeros(lay.size)).initial_covariance()
+    p0 = EKF(lay, ekf_cfg, np.zeros(lay.size), n_sat=n_sat).initial_covariance()
     for name, sl in lay.blocks.items():
         if name.startswith("df:"):
             sid = name.split(":", 1)[1]
             p0[sl, sl] = (C * sig_df[b0.constellations[b0.sat_ids.index(sid)]]) ** 2
     est_idx = np.array([i for i in range(lay.size) if not (lay["vel"].start <= i < lay["vel"].stop)])
+    pos_idx = np.arange(lay["pos"].start, lay["pos"].stop)
+    chol_p0 = np.linalg.cholesky(p0 + 1e-12 * np.eye(lay.size))
     fes = sorted({g.frontend for g in cfg.groups})
     rows_fe = {fe: b0.frontend == b0.frontends.index(fe) for fe in fes if fe in b0.frontends}
 
@@ -133,6 +193,14 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
     n_ep = int(np.unique(b0.t_idx).size)
     out_nees: list[F64] = []
     out_nees_s: list[F64] = []
+    out_nees_pos: list[F64] = []
+    block_nees: dict[str, list[float]] = {}
+    groups_idx = {
+        g: np.concatenate(
+            [np.arange(sl.start, sl.stop) for n, sl in lay.blocks.items() if n.split(":")[0] == g]
+        )
+        for g in sorted({n.split(":")[0] for n in lay.blocks if n != "vel"})
+    }
     out_nis: list[F64] = []
     out_dof: list[F64] = []
     e_ekf: list[F64] = []
@@ -155,7 +223,24 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
             )
             for fe in fes
         }
-        val = b0.value.copy()
+        dx_orb = None
+        iono_k = 0.0
+        if with_truth_errors:
+            sp_t, sv_t = sp, sv
+            if te.orbit_error:
+                dx0 = np.zeros((len(b0.sat_ids), 6))
+                for j in tle_idx:
+                    dx0[j] = rng.multivariate_normal(
+                        np.zeros(6), orb_model.prior_cov(float(n_arr[j]), te.tle_age_days)
+                    )
+                dx_orb = propagate_errors(dx0, n_arr, t_ep)
+                sp_t, sv_t = apply_error(sp, sv, dx_orb[b0.sat, b0.t_idx])
+            val = observables(b0, sp_t, sv_t, site_ecef, lo, df)
+            if te.iono:
+                iono_k = float(rng.normal(0.0, te.iono_scale_sigma))
+                val += (1.0 + iono_k) * iono_terms(b0, sp_t, sv_t, site_ecef, iono_model)
+        else:
+            val = b0.value.copy()
         for fe, m in rows_fe.items():
             y = clocks[fe][b0.t_idx, 1]
             dop = m & (b0.kind == K_DOP)
@@ -165,10 +250,11 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
             pr = m & (b0.kind == K_PR)
             val[pr] += C * clocks[fe][b0.t_idx[pr], 0]
         noisy = b0.with_values(val + rng.normal(size=val.size) * b0.sigma)
-        xt = _truth_matrix(lay, site_ecef, b0, clocks, lo, df)
-        x0 = xt[0] + np.sqrt(np.diag(p0)) * rng.normal(size=lay.size)
+        xt = _truth_matrix(lay, site_ecef, b0, clocks, lo, df, dx_orb, iono_k)
+        x0 = xt[0] + chol_p0 @ rng.normal(size=lay.size)  # full P0 (orbit blocks are correlated)
         x0[lay["vel"]] = 0.0
-        f = EKF(lay, ekf_cfg, x0, p0.copy())
+        f = EKF(lay, ekf_cfg, x0, p0.copy(), n_sat=n_sat, utc0_h=utc0_h)
+        f.t = float(t_ep[0])  # the prior and the truth draw refer to the scenario start
         res = f.run(noisy, sp, sv)
         ti = np.unique(b0.t_idx)
         _, xs, ps = res.arrays()
@@ -178,6 +264,14 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
         for xx, pp, store in ((xs, ps, out_nees), (xr, pr_s, out_nees_s)):
             e = (xx - xt_e)[:, est_idx]
             store.append(np.einsum("ki,ki->k", e, np.linalg.solve(pp[:, ix[0], ix[1]], e[..., None])[..., 0]))
+        for grp, gi in groups_idx.items():
+            eg = (xs[-1] - xt_e[-1])[gi]
+            block_nees.setdefault(grp, []).append(
+                float(eg @ np.linalg.solve(ps[-1][np.ix_(gi, gi)], eg)) / gi.size
+            )
+        ep = (xs - xt_e)[:, pos_idx]
+        pp_pos = ps[:, pos_idx[0] : pos_idx[-1] + 1, pos_idx[0] : pos_idx[-1] + 1]
+        out_nees_pos.append(np.einsum("ki,ki->k", ep, np.linalg.solve(pp_pos, ep[..., None])[..., 0]))
         out_nis.append(np.array(res.history.nis))
         out_dof.append(np.array(res.history.n_used, dtype=np.float64))
         rej.append(int(sum(res.history.n_rejected)))
@@ -233,6 +327,15 @@ def run_ekf_mc(cfg: ScenarioConfig, root: Path, runs: int | None = None) -> EKFM
             "ekf_time_avg_over_dof": float(mean_nees.mean() / nd),
             "rts_fraction_epochs_in_band": float(np.mean((mean_nees_s >= lo_b) & (mean_nees_s <= hi_b))),
             "rts_time_avg_over_dof": float(mean_nees_s.mean() / nd),
+            "ekf_position_only_time_avg_over_3": float(np.array(out_nees_pos).mean() / 3.0),
+            "ekf_position_only_final_avg_over_3": float(np.array(out_nees_pos)[:, -1].mean() / 3.0),
+            "ekf_final_by_block_avg_over_dim": {k: float(np.mean(v)) for k, v in block_nees.items()},
+        },
+        "truth_errors": {"orbit_error": te.orbit_error, "iono": te.iono, "tle_age_days": te.tle_age_days},
+        "filter_models": {
+            "orbit_states": est.orbit_states,
+            "iono_correction": est.iono_correction,
+            "iono_scale_state": est.iono_scale_state,
         },
         "nis": {
             "fraction_epochs_in_band": float(np.mean((sum_nis[valid] >= lo_n) & (sum_nis[valid] <= hi_n))),
