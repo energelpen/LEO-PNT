@@ -200,40 +200,52 @@ def _normalise(day: int, sec: float, scale: TimeScale, sigma_s: float) -> TimeTa
 
 @dataclass(frozen=True)
 class UtcGrid:
-    """Uniform grid of epochs, kept as UTC Julian date split for SGP4 (``jd + fr``).
+    """Grid of epochs (seconds after ``start``), kept as UTC Julian date split for SGP4.
 
-    The grid is uniform in UTC; it is assumed no leap second falls inside it
-    (checked on construction).
+    Usually uniform (``build``); ``from_offsets`` allows arbitrary increasing offsets
+    (``step_s`` is then NaN). No leap second may fall inside the grid (checked).
     """
 
     start: TimeTag
     step_s: float
     jd: NDArray[np.float64]
     fr: NDArray[np.float64]
+    t_s: NDArray[np.float64]
 
     @classmethod
     def build(cls, start: TimeTag, duration_s: float, step_s: float) -> UtcGrid:
         if step_s <= 0 or duration_s < 0:
             raise ValueError("step must be > 0 and duration >= 0")
-        s = start.to_scale(TimeScale.UTC)
         n = math.floor(duration_s / step_s + 1e-9) + 1
-        offs = np.arange(n, dtype=np.float64) * step_s
-        end_mjd = s.mjd + math.floor((s.sod + float(offs[-1])) / SECONDS_PER_DAY)
-        if tai_minus_utc(end_mjd) != tai_minus_utc(s.mjd):
-            raise ValueError("leap second inside UtcGrid span is not supported")
+        return cls._make(start, np.arange(n, dtype=np.float64) * step_s, step_s)
+
+    @classmethod
+    def from_offsets(cls, start: TimeTag, offsets_s: NDArray[np.float64]) -> UtcGrid:
+        offs = np.asarray(offsets_s, dtype=np.float64)
+        if offs.ndim != 1 or offs.size == 0:
+            raise ValueError("offsets must be a non-empty 1-D array")
+        return cls._make(start, offs, float("nan"))
+
+    @classmethod
+    def _make(cls, start: TimeTag, offs: NDArray[np.float64], step_s: float) -> UtcGrid:
+        s = start.to_scale(TimeScale.UTC)
+        for o in (float(np.min(offs)), float(np.max(offs))):
+            end_mjd = s.mjd + math.floor((s.sod + o) / SECONDS_PER_DAY)
+            if tai_minus_utc(end_mjd) != tai_minus_utc(s.mjd):
+                raise ValueError("leap second inside UtcGrid span is not supported")
         jd0, fr0 = s.jd_split()
         fr = fr0 + offs / SECONDS_PER_DAY
         whole = np.floor(fr)
-        return cls(s, step_s, np.full(n, jd0) + whole, fr - whole)
+        return cls(s, step_s, np.full(offs.size, jd0) + whole, fr - whole, offs)
 
     def __len__(self) -> int:
         return int(self.jd.size)
 
     def offsets_s(self) -> NDArray[np.float64]:
-        return np.arange(len(self), dtype=np.float64) * self.step_s
+        return self.t_s
 
     def tag(self, i: int) -> TimeTag:
-        return self.start.add_seconds(float(i) * self.step_s)
+        return self.start.add_seconds(float(self.t_s[i]))
 
     def to_skyfield(self) -> Any:
         """Skyfield ``Time`` array for the grid."""
