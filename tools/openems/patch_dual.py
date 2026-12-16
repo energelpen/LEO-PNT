@@ -32,7 +32,7 @@ import numpy as np
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from patch_fdtd import C0, EPS0, Z0, git_state
+from patch_fdtd import C0, EPS0, Z0, git_state, merge_close_lines
 
 # ideal 3 dB 90° hybrid: port 1 input, 2 -> 0°, 3 -> -90°, 4 isolated (Pozar, branch-line)
 S_HYB = -np.array([[0, 1j, 1, 0], [1j, 0, 0, 1], [1, 0, 0, 1j], [0, 1, 1j, 0]]) / np.sqrt(2)
@@ -78,6 +78,7 @@ def run_one(p: dict, sim_dir: Path, excite: int) -> dict:
         ),
     ]
     mesh.SmoothMeshLines("all", res, 1.4)
+    merge_close_lines(mesh)
     nf2ff = fdtd.CreateNF2FFBox()
     fdtd.Run(str(sim_dir), cleanup=True, verbose=0)
     f = np.linspace(p["sweep_hz"][0], p["sweep_hz"][1], int(p["sweep_hz"][2]))

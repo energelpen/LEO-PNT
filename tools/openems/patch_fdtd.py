@@ -56,6 +56,23 @@ def git_state(root: Path) -> dict[str, object]:
     return {"commit": commit, "dirty": dirty}
 
 
+def merge_close_lines(mesh: object, tol_mm: float = 0.02) -> None:
+    """Drop mesh lines closer than ``tol_mm`` to the previous one.
+
+    Geometry snapping can put two lines a few micrometres apart (for example a truncation step
+    landing next to a patch-edge line). The FDTD time step follows the smallest cell, so one such
+    cell made a run 50x slower and stop at the step limit before it converged. The tolerance is
+    below every intentional cell in these models, so it leaves converged designs unchanged.
+    """
+    for d in "xyz":
+        lines = np.sort(np.asarray(mesh.GetLines(d)))  # type: ignore[attr-defined]
+        keep = [lines[0]]
+        for v in lines[1:]:
+            if v - keep[-1] >= tol_mm:
+                keep.append(v)
+        mesh.SetLines(d, np.array(keep))  # type: ignore[attr-defined]
+
+
 def simulate(p: dict, sim_dir: Path) -> dict:
     from CSXCAD import ContinuousStructure
     from openEMS import openEMS
@@ -111,6 +128,7 @@ def simulate(p: dict, sim_dir: Path) -> dict:
 
     port = fdtd.AddLumpedPort(1, 50.0, [feed_x, 0, 0], [feed_x, 0, h], "z", 1.0, priority=5, edges2grid="xy")
     mesh.SmoothMeshLines("all", res, 1.4)
+    merge_close_lines(mesh)
     nf2ff = fdtd.CreateNF2FFBox()
 
     fdtd.Run(str(sim_dir), cleanup=True, verbose=0)
