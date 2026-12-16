@@ -1,0 +1,5 @@
+command: leo-pnt orekit-check
+days: 7.0
+step_s: 1800.0
+n_sats: 3
+degree: 10
