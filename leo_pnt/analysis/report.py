@@ -636,7 +636,16 @@ def _week6_models(c: _Ctx) -> None:
     names, t, (prop, la) = _orbcomm_tracks(c.root, "2026-12-16T06:00:00Z", 6.0, 10.0)
     el = np.degrees(la.elevation_rad)
     i = int(np.argmax(np.max(el, axis=1)))
-    vis = el[i] >= 10.0
+    # the single contiguous pass around the highest elevation
+    k = int(np.argmax(el[i]))
+    lo_ = k
+    while lo_ > 0 and el[i, lo_ - 1] >= 10.0:
+        lo_ -= 1
+    hi_ = k
+    while hi_ < el.shape[1] - 1 and el[i, hi_ + 1] >= 10.0:
+        hi_ += 1
+    vis = np.zeros(el.shape[1], dtype=bool)
+    vis[lo_ : hi_ + 1] = True
     site = load_site(c.root / "configs/site.yaml").geodetic()
     r_rx = geodetic_to_ecef(site.lat_rad, site.lon_rad, site.height_m)
     im = IonoModel()
