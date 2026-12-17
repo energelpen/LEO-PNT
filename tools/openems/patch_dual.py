@@ -107,7 +107,7 @@ def run_one(p: dict, sim_dir: Path, excite: int) -> dict:
         "e_phi": np.array(ff.E_phi)
         / np.sqrt(p_inc)[:, None, None]
         * (a_ff / np.abs(a_ff))[:, None, None].conj(),
-        "r": float(ff.r),
+        "r": float(np.ravel(ff.r)[0]),
     }
 
 
