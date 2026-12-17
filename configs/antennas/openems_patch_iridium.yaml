@@ -21,11 +21,11 @@ params:
   truncate_diagonal: anti   # RHCP for this feed position
   cells_per_wavelength: 30
   substrate_cells: 4
-  max_timesteps: 200000
+  max_timesteps: 400000
   staircase_steps: 4        # corner cuts as staircases with mesh lines on the steps
   end_criteria: 1.0e-5
 sources:
   - title: openEMS Simple_Patch_Antenna tutorial (v0.37) - modelling approach
   - title: Rogers RO4003C datasheet - Dk 3.38 +/- 0.05 (process), Df 0.0027
 build:
-  results: 2026-12-16_week09_patch_iridium_nominal
+  results: 2026-12-17_week09_patch_iridium_nominal_400k

@@ -28,7 +28,7 @@ params:
   ground_mm: 70.0
   cells_per_wavelength: 30
   substrate_cells: 4
-  max_timesteps: 200000
+  max_timesteps: 400000
   end_criteria: 1.0e-05
   sense: RHCP
 sources:
