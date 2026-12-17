@@ -1080,7 +1080,12 @@ def _w10(c: _Ctx, name: str) -> dict[str, Any] | None:
 
 def week10(c: _Ctx) -> None:
     lab = "SIMULATED: 20 Monte Carlo runs, 1 h, Greenwich test site"
-    runs = {f"{v}_{k}": _w10(c, f"{v}_{k}") for v in W10_MODES.values() for k in W10_CASES}
+    runs = {
+        f"{v}_{k}": _w10(c, f"{v}_{k}")
+        for v in W10_MODES.values()
+        for k in W10_CASES
+        if not (v == "leo" and k in ("jammed", "spoofed"))
+    }
     runs = {k: v for k, v in runs.items() if v is not None}
     if runs:
         fig, ax = plt.subplots(figsize=(11, 4.5))
@@ -1161,34 +1166,102 @@ def week10(c: _Ctx) -> None:
     ax.legend(fontsize=8)
     _title(ax, "Urban canyon: few satellites above the buildings", lab)
     c.save(fig, "w10_urban.png", "Urban canyon: horizontal error over time per mode.")
+    _week10_nsga(c)
     _week10_antennas(c)
+
+
+def _csv(d: Path, file: str) -> Any:
+    return np.genfromtxt(d / file, delimiter=",", names=True)
 
 
 def _week10_antennas(c: _Ctx) -> None:
     for run, file, cap in [
-        ("week09_patch_iridium_nominal", "w10_patch_iridium.png", "Iridium single-feed patch (openEMS)."),
         (
-            "week10_patch_iridium_dual",
-            "w10_patch_iridium_dual.png",
-            "Iridium dual-feed patch with 90° hybrid.",
+            "week09_patch_iridium_nominal_400k",
+            "w10_patch_iridium.png",
+            "Iridium single-feed corner-cut patch (openEMS, converged run).",
         ),
         ("week10_patch_gnss_l1_nominal", "w10_patch_gnss_l1.png", "GNSS L1 RHCP patch (openEMS)."),
         (
             "week10_patch_globalstar_s_nominal",
             "w10_patch_globalstar_s.png",
-            "Globalstar S-band patch (openEMS).",
+            "Globalstar S-band LHCP patch (openEMS).",
         ),
         ("week10_patch_cband_nominal", "w10_patch_cband.png", "C-band 5010-5030 MHz patch (openEMS)."),
     ]:
         d = c.run(run)
         if d is not None and (d / "summary.png").exists():
             c.copy(run, "summary.png", file, cap + " [SIMULATED]")
-    tol = c.metrics_map(
-        {
-            k: f"week09_patch_iridium_{k}"
-            for k in ("nominal", "side-0.1", "side+0.1", "eps-0.05", "eps+0.05", "trunc-0.2", "trunc+0.2")
-        }
-    )
+        else:
+            c.notes.append(f"missing run `{run}`")
+    single = c.run("week09_patch_iridium_nominal_400k")
+    dual = c.run("week10_patch_iridium_dual_nominal")
+    if dual is not None and (dual / "s_params.csv").exists():
+        sp = _csv(dual, "s_params.csv")
+        pat = _csv(dual, "pattern_azmean.csv")
+        fig, axs = plt.subplots(1, 3, figsize=(15, 4.2))
+        f = sp["freq_hz"] / 1e6
+        axs[0].plot(f, sp["s11_db"], label="feed A alone (S11)")
+        axs[0].plot(f, sp["s22_db"], "--", label="feed B alone (S22)")
+        axs[0].plot(f, sp["s21_db"], label="feed coupling (S21)")
+        axs[0].plot(f, sp["hybrid_in_db"], label="hybrid input")
+        if single is not None and (single / "s11.csv").exists():
+            s1 = _csv(single, "s11.csv")
+            n1 = s1.dtype.names
+            axs[0].plot(s1[n1[0]] / 1e6, s1[n1[1]], "k:", lw=1, label="single-feed patch S11")
+        axs[0].axvspan(1616, 1626.5, color="green", alpha=0.08, label="Iridium band")
+        axs[0].axhline(-10, color="k", lw=0.5, ls="--")
+        axs[0].set_xlabel("Frequency [MHz]")
+        axs[0].set_ylabel("[dB]")
+        axs[0].set_ylim(-50, 1)
+        axs[0].legend(fontsize=7)
+        _title(axs[0], "Match (50 Ω)", "SIMULATED: openEMS")
+        for i, fr in enumerate(np.unique(pat["freq_hz"])):
+            m = (pat["freq_hz"] == fr) & (pat["elevation_deg"] >= 0)
+            axs[1].plot(
+                pat["elevation_deg"][m], pat["g_rhcp_dbi"][m], color=f"C{i}", label=f"{fr / 1e6:.2f} MHz"
+            )
+            axs[2].plot(
+                pat["elevation_deg"][m], pat["ar_db"][m], color=f"C{i}", label=f"dual, {fr / 1e6:.2f} MHz"
+            )
+        if single is not None and (single / "pattern_azmean.csv").exists():
+            ps = _csv(single, "pattern_azmean.csv")
+            for i, fr in enumerate(np.unique(ps["freq_hz"])):
+                m = (ps["freq_hz"] == fr) & (ps["elevation_deg"] >= 0)
+                axs[2].plot(
+                    ps["elevation_deg"][m],
+                    ps["ar_db"][m],
+                    ":",
+                    color=f"C{i}",
+                    label=f"single, {fr / 1e6:.2f} MHz",
+                )
+        axs[1].set_xlabel("Elevation [deg]")
+        axs[1].set_ylabel("RHCP realised gain, azimuth mean [dBi]")
+        axs[1].legend(fontsize=7)
+        _title(axs[1], "RHCP gain vs elevation", "SIMULATED: openEMS")
+        axs[2].axhline(3, color="k", lw=0.5, ls="--")
+        axs[2].set_xlabel("Elevation [deg]")
+        axs[2].set_ylabel("Axial ratio, azimuth mean [dB]")
+        axs[2].legend(fontsize=6, ncol=2)
+        _title(axs[2], "Axial ratio: dual (solid) vs single feed (dotted)", "SIMULATED: openEMS")
+        for ax in axs:
+            ax.grid(True, alpha=0.3)
+        c.save(
+            fig,
+            "w10_patch_iridium_dual.png",
+            "Iridium dual-feed patch with an ideal 90° hybrid: match, RHCP gain and axial ratio "
+            "against the single-feed patch.",
+        )
+    else:
+        c.notes.append("missing run `week10_patch_iridium_dual_nominal`")
+    keys = ("nominal", "side-0.1", "side+0.1", "eps-0.05", "eps+0.05", "trunc-0.2", "trunc+0.2")
+    runs = {}
+    for k in keys:
+        name = "week09_patch_iridium_nominal_400k" if k == "nominal" else f"week10_patch_iridium_{k}"
+        if c.run(name) is None:
+            name = f"week09_patch_iridium_{k}"
+        runs[k] = name
+    tol = c.metrics_map(runs)
     if len(tol) > 1:
         fig, ax = plt.subplots(figsize=(9, 4))
         for i, (k, m) in enumerate(tol.items()):
@@ -1209,6 +1282,60 @@ def _week10_antennas(c: _Ctx) -> None:
             "w10_patch_tolerance.png",
             "Axial ratio when the patch side, εr or corner cut is off by a small amount.",
         )
+
+
+def _week10_nsga(c: _Ctx) -> None:
+    s = c.metrics("week10_nsga2_design_search")
+    if s is None:
+        return
+    ev = s["evaluated"]
+    fig, axs = plt.subplots(1, 2, figsize=(13, 4.6))
+    n = np.array([m["n_sats"] for m in ev])
+    p6 = np.array([m["global"]["p_ge6"] for m in ev])
+    pd = np.array([min(m["global"]["pdop_p95"], 30.0) for m in ev])
+    par = np.array([bool(m.get("pareto")) for m in ev])
+    sc = axs[0].scatter(n[~par], p6[~par], c=pd[~par], cmap="viridis_r", vmin=2, vmax=10, s=14, alpha=0.5)
+    axs[0].scatter(n[par], p6[par], c=pd[par], cmap="viridis_r", vmin=2, vmax=10, s=40, edgecolors="k")
+    fig.colorbar(sc, ax=axs[0], label="PDOP 95th pct (capped at 30)")
+    axs[0].set_xlabel("Satellites")
+    axs[0].set_ylabel("Fraction of time/places with ≥ 6 in view")
+    axs[0].set_ylim(0, 1.02)
+    axs[0].grid(True, alpha=0.3)
+    _title(
+        axs[0],
+        f"NSGA-II search: {len(ev)} designs (outlined = Pareto front)",
+        f"SIMULATED: {s['grid_deg']:g}° grid, {s['hours']:g} h",
+    )
+    v = c.metrics("week10_nsga2_verify")
+    if v is not None:
+        items = sorted(v["designs"].items(), key=lambda kv: kv[1]["n_sats"])
+        labels = [
+            f"{lab}\n({d['n_sats']} sats)" + ("\nWeek 9 baseline" if lab == v["baseline"] else "")
+            for lab, d in items
+        ]
+        x = np.arange(len(items))
+        b1 = axs[1].bar(x - 0.2, [100 * d["global"]["p_ge6"] for _, d in items], 0.4, label="≥ 6 in view [%]")
+        ax2 = axs[1].twinx()
+        b2 = ax2.bar(
+            x + 0.2, [d["global"]["pdop_p95"] for _, d in items], 0.4, color="C1", label="PDOP 95th pct"
+        )
+        ax2.set_ylim(0, 5.5)
+        axs[1].set_xticks(x, labels, fontsize=7)
+        axs[1].set_ylabel("≥ 6 in view [%]")
+        ax2.set_ylabel("PDOP 95th pct")
+        axs[1].legend([b1, b2], [b1.get_label(), b2.get_label()], fontsize=7, loc="upper center", ncol=2)
+        axs[1].set_ylim(95, 100.6)
+        _title(
+            axs[1],
+            "Winners vs baseline, re-checked",
+            f"SIMULATED: {v['grid_deg']:g}° grid, {v['days']:g} days",
+        )
+    c.save(
+        fig,
+        "w10_nsga2.png",
+        "Constellation design search (pymoo NSGA-II) and the re-check of the winners "
+        "against the Week 9 baseline.",
+    )
 
 
 WEEKS: dict[int, Callable[[_Ctx], None]] = {
