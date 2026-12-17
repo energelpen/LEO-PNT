@@ -38,16 +38,16 @@ Every number below is from that simulation or from the config. Nothing here is m
    ground and the pin to the patch with a small, flat joint.
 
 ## NanoVNA tuning
-- Calibrate SOL at the end of the cable you will use. Measure S11 from 1.5 to 1.75 GHz.
-- A single-feed corner-cut patch shows a broad dip, often with two shallow minima (its two
-  orthogonal modes). The design centre is 1621.25 MHz.
+- Calibrate SOL at the end of the cable you will use. Measure S11 from 1.50 to 1.75 GHz.
+- A single-feed corner-cut patch shows a broad dip, often with two shallow minima
+  (its two orthogonal modes). The design centre is 1621.25 MHz.
 - **Size**: the resonance moves about -33.6 MHz per +1 mm of patch side. Trimming copper
   from all four edges evenly raises the frequency. Copper tape on the edges lowers it.
 - **Corner cuts** set the mode split, and with it the axial ratio. Change them only in
   0.1 mm steps, and only on both cut corners equally.
 - A NanoVNA cannot measure axial ratio. Check it by receiving a known carrier with a linear
   test antenna rotated in 45° steps (the level should vary by less than 3 dB), or compare
-  the RHCP and LHCP signal strengths from real Iridium bursts.
+  the RHCP and LHCP signal strengths from real satellite signals.
 - Save every sweep as a Touchstone `.s1p` in `data/antenna_measurements/` and log it as REAL DATA.
 
 ## Tolerance warning

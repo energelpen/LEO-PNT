@@ -356,6 +356,20 @@ def patch_package(
             for k, v in bands.items()
         )
     co = str(cfg.get("polarization", "RHCP"))
+    sweep = p.get("sweep_hz") or [0.9 * f0, 1.1 * f0]
+    sw0, sw1 = float(sweep[0]) / 1e9, float(sweep[1]) / 1e9
+    if dual:
+        vna_shape = """- Measure each feed on its own, with the other feed terminated in 50 Ω (not through the
+  hybrid): each should show one dip near the design centre, and the two dips should match.
+  Then measure the hybrid input with both feeds connected: it looks well matched even when the
+  feeds are not, because reflections go to the isolated port, so judge the match per feed."""
+        vna_ar = f"""- **Feed position** sets the match depth: moving a probe 1 mm toward the patch centre
+  lowers its input resistance. The simulated design value is {float(p["feed_mm"]):.1f} mm from the edge."""
+    else:
+        vna_shape = """- A single-feed corner-cut patch shows a broad dip, often with two shallow minima
+  (its two orthogonal modes)."""
+        vna_ar = """- **Corner cuts** set the mode split, and with it the axial ratio. Change them only in
+  0.1 mm steps, and only on both cut corners equally."""
     if dual:
         feed_txt = f"""- Feeds: two 4-hole flange SMAs on the ground side.
   Feed A at x = {feeds[0][0]:+.2f} mm, y = 0; feed B at x = 0, y = {feeds[1][1]:+.2f} mm
@@ -405,16 +419,14 @@ Every number below is from that simulation or from the config. Nothing here is m
    ground and the pin to the patch with a small, flat joint.
 
 ## NanoVNA tuning
-- Calibrate SOL at the end of the cable you will use. Measure S11 from 1.5 to 1.75 GHz.
-- A single-feed corner-cut patch shows a broad dip, often with two shallow minima (its two
-  orthogonal modes). The design centre is {f0 / 1e6:.2f} MHz.
+- Calibrate SOL at the end of the cable you will use. Measure S11 from {sw0:.2f} to {sw1:.2f} GHz.
+{vna_shape} The design centre is {f0 / 1e6:.2f} MHz.
 - **Size**: the resonance moves about {shift:.1f} MHz per +1 mm of patch side. Trimming copper
   from all four edges evenly raises the frequency. Copper tape on the edges lowers it.
-- **Corner cuts** set the mode split, and with it the axial ratio. Change them only in
-  0.1 mm steps, and only on both cut corners equally.
+{vna_ar}
 - A NanoVNA cannot measure axial ratio. Check it by receiving a known carrier with a linear
   test antenna rotated in 45° steps (the level should vary by less than 3 dB), or compare
-  the RHCP and LHCP signal strengths from real Iridium bursts.
+  the RHCP and LHCP signal strengths from real satellite signals.
 - Save every sweep as a Touchstone `.s1p` in `data/antenna_measurements/` and log it as REAL DATA.
 
 ## Tolerance warning
