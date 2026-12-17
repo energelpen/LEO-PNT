@@ -69,18 +69,27 @@ def gerber_region(polys: Sequence[Sequence[Pt]], comment: str, polarity_dark: bo
     return "\n".join(lines) + "\n"
 
 
-def gerber_ground_with_clearance(ground_mm: float, hole: Pt, clear_d_mm: float, comment: str) -> str:
-    """Solid square ground with a circular clearance (anti-pad) around the probe."""
+def gerber_ground_with_clearance(
+    ground_mm: float, hole: Pt | Sequence[Pt], clear_d_mm: float, comment: str
+) -> str:
+    """Solid square ground with a circular clearance (anti-pad) around each probe."""
+    holes: list[Pt] = (
+        [(float(hole[0]), float(hole[1]))]  # type: ignore[arg-type]
+        if isinstance(hole[0], (int, float))
+        else [(float(h[0]), float(h[1])) for h in hole]  # type: ignore[index]
+    )
     body = gerber_region([square(ground_mm)], comment).replace("M02*\n", "")
     n = 48
     r = clear_d_mm / 2
-    circ = [
-        (hole[0] + r * math.cos(2 * math.pi * k / n), hole[1] + r * math.sin(2 * math.pi * k / n))
-        for k in range(n)
-    ]
-    clear = ["%LPC*%", "G36*", f"X{_g(circ[0][0])}Y{_g(circ[0][1])}D02*"]
-    clear += [f"X{_g(x)}Y{_g(y)}D01*" for x, y in [*circ[1:], circ[0]]]
-    clear += ["G37*", "M02*"]
+    clear = ["%LPC*%"]
+    for hx, hy in holes:
+        circ = [
+            (hx + r * math.cos(2 * math.pi * k / n), hy + r * math.sin(2 * math.pi * k / n)) for k in range(n)
+        ]
+        clear += ["G36*", f"X{_g(circ[0][0])}Y{_g(circ[0][1])}D02*"]
+        clear += [f"X{_g(x)}Y{_g(y)}D01*" for x, y in [*circ[1:], circ[0]]]
+        clear += ["G37*"]
+    clear += ["M02*"]
     return body + "\n".join(clear) + "\n"
 
 
@@ -294,6 +303,8 @@ def patch_package(
     side, t, g = float(p["side_mm"]), float(p.get("trunc_mm", 0.0)), float(p["ground_mm"])
     diag = str(p.get("truncate_diagonal", "main"))
     feed = (-side / 2 + float(p["feed_mm"]), 0.0)
+    dual = cfg.get("type") == "openems_patch_dual"
+    feeds = [feed, (0.0, -side / 2 + float(p["feed_mm"]))] if dual else [feed]
     f0 = float(p["f0_hz"])
     sub = cfg.get("substrate", {"name": "RO4003C (Rogers)", "copper_um": 35})
     pk = BuildPackage(name)
@@ -302,15 +313,18 @@ def patch_package(
         [outline], f"{name} patch copper, mm, origin = patch centre"
     )
     pk.files["gerber/bottom_copper.gbl"] = gerber_ground_with_clearance(
-        g, feed, SMA_CLEAR_D_MM, f"{name} ground plane with probe clearance"
+        g, feeds, SMA_CLEAR_D_MM, f"{name} ground plane with probe clearance"
     )
     pk.files["gerber/board_outline.gko"] = gerber_outline(square(g), f"{name} board outline {g} x {g} mm")
     hp = SMA_HOLE_PITCH_MM / 2
-    mount = [((feed[0] + dx, feed[1] + dy), SMA_HOLE_DRILL_MM) for dx in (-hp, hp) for dy in (-hp, hp)]
-    pk.files["gerber/drill.drl"] = excellon([(feed, SMA_PIN_DRILL_MM), *mount])
+    mount = [
+        ((fx + dx, fy + dy), SMA_HOLE_DRILL_MM) for fx, fy in feeds for dx in (-hp, hp) for dy in (-hp, hp)
+    ]
+    pk.files["gerber/drill.drl"] = excellon([*((f, SMA_PIN_DRILL_MM) for f in feeds), *mount])
     pk.files["dxf/patch.dxf"] = dxf(
         [("PATCH", outline, True), ("BOARD", square(g), True)],
-        [("FEED", feed, SMA_PIN_DRILL_MM / 2), ("GND_CLEAR", feed, SMA_CLEAR_D_MM / 2)]
+        [("FEED", f, SMA_PIN_DRILL_MM / 2) for f in feeds]
+        + [("GND_CLEAR", f, SMA_CLEAR_D_MM / 2) for f in feeds]
         + [("MOUNT", c, d / 2) for c, d in mount],
     )
 
@@ -320,7 +334,10 @@ def patch_package(
         ol = [*outline, outline[0]]
         ax.fill([q[0] for q in ol], [q[1] for q in ol], color="#d9a441", alpha=0.6)
         ax.plot([q[0] for q in ol], [q[1] for q in ol], "k-", lw=1)
-        ax.plot(*feed, "ro")
+        for k, f in enumerate(feeds):
+            ax.plot(*f, "ro")
+            if dual:
+                ax.annotate(f"feed {'A (0°)' if k == 0 else 'B (−90°)'}", f, (f[0] + 2, f[1] + 2), fontsize=8)
         a = side / 2
         _dim(ax, (-a, -a), (a, -a), f"{side:.2f} mm", (0, -6))
         _dim(ax, (-g / 2, -g / 2), (g / 2, -g / 2), f"board {g:.1f} mm", (0, -3))
@@ -339,6 +356,22 @@ def patch_package(
             for k, v in bands.items()
         )
     co = str(cfg.get("polarization", "RHCP"))
+    if dual:
+        feed_txt = f"""- Feeds: two 4-hole flange SMAs on the ground side.
+  Feed A at x = {feeds[0][0]:+.2f} mm, y = 0; feed B at x = 0, y = {feeds[1][1]:+.2f} mm
+  (both {p["feed_mm"]:.2f} mm from their edge, on the centre
+  lines). Connect them to the two outputs of a 90° hybrid coupler for this band: feed A to the
+  0° output, feed B to the −90° output gives {co} (as simulated); swapping them gives the opposite
+  sense. Terminate the hybrid's isolated port in 50 Ω: reflections from the patch end up there.
+  Use equal-length cables from the hybrid to the two feeds (a length error is a phase error).
+- Polarization: {co}, set by the hybrid phasing. The patch is square with no corner cuts."""
+    else:
+        feed_txt = f"""- Feed: 4-hole flange SMA on the ground side. Its centre pin goes through the
+  {SMA_PIN_DRILL_MM} mm hole and is soldered to the patch at x = {feed[0]:+.2f} mm, y = 0
+  ({p["feed_mm"]:.2f} mm from the patch edge, on the centre line). Check the pin, insulator and
+  flange sizes against your connector's datasheet; the drill file assumes typical values.
+- Polarization: {co}. The corner cut on the {diag} diagonal sets the sense; cutting the other
+  diagonal gives the opposite sense."""
     readme = f"""# {name}: build package (SIMULATED design, not yet built or measured)
 
 Source design: `{cfg.get("_path", "")}`, simulated in `results/{results_dir}` (openEMS FDTD).
@@ -349,12 +382,7 @@ Every number below is from that simulation or from the config. Nothing here is m
   tan δ {p["tan_d"]}. Copper {sub.get("copper_um", 35)} µm both sides.
 - Top: patch copper only. Bottom: full ground plane ({g:.1f} × {g:.1f} mm), with a
   {SMA_CLEAR_D_MM} mm clearance around the probe.
-- Feed: 4-hole flange SMA on the ground side. Its centre pin goes through the
-  {SMA_PIN_DRILL_MM} mm hole and is soldered to the patch at x = {feed[0]:+.2f} mm, y = 0
-  ({p["feed_mm"]:.2f} mm from the patch edge, on the centre line). Check the pin, insulator and
-  flange sizes against your connector's datasheet; the drill file assumes typical values.
-- Polarization: {co}. The corner cut on the {diag} diagonal sets the sense; cutting the other
-  diagonal gives the opposite sense.
+{feed_txt}
 
 ## Files
 - `gerber/top_copper.gtl`, `gerber/bottom_copper.gbl`, `gerber/board_outline.gko`,
@@ -390,23 +418,35 @@ Every number below is from that simulation or from the config. Nothing here is m
 - Save every sweep as a Touchstone `.s1p` in `data/antenna_measurements/` and log it as REAL DATA.
 
 ## Tolerance warning
-See `docs/ANTENNAS.md`. Single-feed CP patches are narrowband in axial ratio: ±0.1 mm on the
-side or ±0.05 on εr can push the in-band axial ratio over 3 dB.
+{TOL_DUAL if dual else TOL_SINGLE}
 """
     pk.files["README.md"] = readme
     pk.bom = [
         BomLine(
             f"{sub['name']} board, {g:.0f} × {g:.0f} mm, {p['h_mm']} mm", "1", 25, "sample/offcut prices vary"
         ),
-        BomLine("SMA female, 4-hole flange, PCB mount", "1", 3),
+        BomLine("SMA female, 4-hole flange, PCB mount", str(len(feeds)), 3),
         BomLine("SMA–SMA or SMA–N cable to the LNA, low loss, 0.5 m", "1", 12),
         BomLine(
             "L-band LNA with a band filter (bias-tee powered)", "1", 35, "the filter must pass this band"
         ),
         BomLine("Radome: plastic enclosure, no metal above the patch", "1", 8),
     ]
+    if dual:
+        pk.bom += [
+            BomLine("90° hybrid coupler covering the band, SMA", "1", 30, "check its band and phase balance"),
+            BomLine("50 Ω SMA termination (hybrid isolated port)", "1", 4),
+            BomLine("Matched pair of short SMA cables, hybrid to feeds", "2", 10, "equal length"),
+        ]
     pk.files["BOM.md"] = f"# {name}: bill of materials\n\n" + pk.bom_md()
     return pk
+
+
+TOL_SINGLE = """See `docs/ANTENNAS.md`. Single-feed CP patches are narrowband in axial ratio: ±0.1 mm on the
+side or ±0.05 on εr can push the in-band axial ratio over 3 dB."""
+TOL_DUAL = """See `docs/ANTENNAS.md`. With a dual feed the axial ratio comes from the hybrid's phase and
+amplitude balance, not from the patch dimensions, so build errors mainly shift the match.
+A 1 dB amplitude imbalance alone gives about 1 dB axial ratio; a 10° phase error alone about 1.5 dB."""
 
 
 # ----------------------------------------------------------------------------- wire packages

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import re
+from pathlib import Path
 
 from leo_pnt.antennas import build
 
@@ -94,3 +95,17 @@ def test_array_factor_broadside_gain() -> None:
     assert abs(g[0] - (7.0 + 10 * np.log10(4))) < 1e-6
     assert g[2] < g[0]
     assert abs(grating_lobe_free_spacing_m(f) - lam) < 1e-12
+
+
+def test_dual_feed_patch_package_has_two_feeds() -> None:
+    import yaml
+
+    from leo_pnt.antennas import build
+
+    cfg = yaml.safe_load(Path("configs/antennas/openems_patch_iridium_dual.yaml").read_text(encoding="utf-8"))
+    pk = build.patch_package(cfg["name"], cfg, None, "none")
+    drl = pk.files["gerber/drill.drl"]
+    assert drl.count("\n") > 10
+    assert "hybrid" in pk.files["README.md"] and "corner cuts" in pk.files["README.md"]
+    assert pk.files["gerber/bottom_copper.gbl"].count("G36*") == 3  # ground + two clearances
+    assert any("hybrid" in b.item for b in pk.bom)

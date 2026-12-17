@@ -20,8 +20,8 @@ params:
   - 1616000000.0
   - 1621250000.0
   - 1626500000.0
-  side_mm: 48.0
-  feed_mm: 12.0
+  side_mm: 49.0
+  feed_mm: 16.0
   h_mm: 1.524
   eps_r: 3.38
   tan_d: 0.0027
@@ -34,3 +34,7 @@ params:
 sources:
 - title: openEMS Simple_Patch_Antenna tutorial (v0.37) - modelling approach
 - title: Rogers RO4003C datasheet - Dk 3.38 +/- 0.05 (process), Df 0.0027
+# Tuned from openEMS sweeps (scratch): side 48.0 -> resonance 1658 MHz; side 49.1 / feed 10-18 mm;
+# side 48.9 / feed 15-16 mm. Feed 16 mm matched best; side 49.0 centres the band.
+build:
+  results: 2026-12-17_week10_patch_iridium_dual_nominal

@@ -311,7 +311,7 @@ def antenna_build_cmd(
     if metrics.get("label") != "SIMULATED":
         raise typer.BadParameter(f"{run} is not a SIMULATED antenna run")
     kind = str(cfg.get("type", "openems_patch"))
-    if kind == "openems_patch":
+    if kind in ("openems_patch", "openems_patch_dual"):
         pk = build.patch_package(name, cfg, metrics, run)
     else:
         dp = metrics["design_params"]
