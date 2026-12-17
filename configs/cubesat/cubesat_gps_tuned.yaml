@@ -1,0 +1,33 @@
+# Week 11 LEO-to-LEO CubeSat receiver (500 km SSO, 1.5 h), SIMULATED. GPS only. Filter PR sigma inflated for the correlated (GM) error.
+# Signal sigmas, drag and process noise are ASSUMPTIONS (see docs/weekly/WEEK_11.md).
+name: cubesat_gps_tuned
+start_utc: '2026-12-15T12:00:00Z'
+duration_s: 5400.0
+rate_hz: 0.1
+orbit:
+  altitude_km: 500.0
+  inclination_deg: 97.4
+  raan_deg: 30.0
+  arg_lat_deg: 0.0
+  drag_mps2: 2.0e-06
+groups:
+- name: GPS
+  rinex_nav: tests/fixtures/brdc_gps_2026-12-15T12.rnx
+  carrier_hz: 1575420000.0
+  kinds:
+  - PSEUDORANGE
+  - DOPPLER
+  sigma:
+    PSEUDORANGE: 3.0
+    DOPPLER: 0.1
+  frontend: gnss0
+  min_elevation_deg: 0.0
+  pr_gm_sigma_m: 3.0
+  pr_gm_tau_s: 600.0
+oscillator: TCXO
+q_acc: 1.0e-09
+init_pos_sigma_m: 1000.0
+init_vel_sigma_mps: 1.0
+filter_pr_gm_inflation: 10.0
+runs: 20
+seed: 11

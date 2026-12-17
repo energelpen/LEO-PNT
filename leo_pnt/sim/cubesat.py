@@ -9,6 +9,7 @@ white acceleration noise. SIMULATED; all signal and error parameters are ASSUMPT
 
 from __future__ import annotations
 
+import dataclasses
 import math
 from pathlib import Path
 from typing import Any
@@ -54,6 +55,9 @@ class CubeSatCfg(_M):
     init_pos_sigma_m: float = 1000.0
     init_vel_sigma_mps: float = 1.0
     init_clock_bias_sigma_s: float = 1e-4
+    # Filter-side pseudorange sigma inflation: the filter's PR variance becomes
+    # sigma^2 + k * gm_sigma^2 (k = 0: the filter ignores the correlated error; a tuning choice).
+    filter_pr_gm_inflation: float = 0.0
     runs: int = 20
     seed: int = 11
 
@@ -163,6 +167,12 @@ def run_cubesat(cfg: CubeSatCfg, root: Path, runs: int | None = None) -> dict[st
                 mm = prg & (b0.sat == j)
                 val[mm] += e[b0.t_idx[mm]]
         noisy = b0.with_values(val + rng.normal(size=val.size) * b0.sigma)
+        if cfg.filter_pr_gm_inflation > 0:
+            sig_f = b0.sigma.copy()
+            for g in cfg.groups:
+                prg = (row_group == g.name) & (b0.kind == K_PR)
+                sig_f[prg] = np.sqrt(sig_f[prg] ** 2 + cfg.filter_pr_gm_inflation * g.pr_gm_sigma_m**2)
+            noisy = dataclasses.replace(noisy, sigma=sig_f)
         xt = np.zeros((t.size, lay.size))
         xt[:, lay["pos"]] = traj[:, :3]
         xt[:, lay["vel"]] = traj[:, 3:]

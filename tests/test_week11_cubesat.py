@@ -39,3 +39,14 @@ def test_cubesat_gps_short_run() -> None:
     m = run_cubesat(cfg, ROOT, runs=1)
     assert m["mean_visible_satellites"]["GPS"] > 6
     assert m["pos_err_3d_after_30min_m"]["max"] < 30.0
+
+
+def test_tuned_configs_load_and_inflate() -> None:
+    import yaml
+
+    from leo_pnt.sim.cubesat import CubeSatCfg
+
+    for n in ("cubesat_gps_tuned", "cubesat_gps_ded216_tuned"):
+        d = yaml.safe_load(Path(f"configs/cubesat/{n}.yaml").read_text(encoding="utf-8"))
+        c = CubeSatCfg(**d)
+        assert c.name == n and c.filter_pr_gm_inflation > 0
