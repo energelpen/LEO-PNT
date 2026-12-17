@@ -1,0 +1,4759 @@
+{
+  "label": "SIMULATED",
+  "created_utc": "2026-12-17T05:34:49+00:00",
+  "git": {
+    "commit": "3fc8f83ea0bfe85cc95d796d1e10fdff1e3c30a6",
+    "dirty": false
+  },
+  "algorithm": "pymoo NSGA-II",
+  "pop_size": 20,
+  "generations": 8,
+  "seed": 1,
+  "n_evaluated": 158,
+  "grid_deg": 6.0,
+  "hours": 6.0,
+  "step_s": 300.0,
+  "bounds": {
+    "lower": [
+      0,
+      45,
+      8,
+      6,
+      0,
+      0,
+      4
+    ],
+    "upper": [
+      10,
+      65,
+      16,
+      16,
+      7,
+      3,
+      12
+    ],
+    "polar_planes": [
+      0,
+      4,
+      6,
+      8
+    ]
+  },
+  "final_population_front": [
+    "48x112/8/4+87x44/4@1250km",
+    "53x208/16/4+87x72/8@1300km",
+    "51x72/8/2+87x96/8@1150km",
+    "51x224/16/2+87x96/8@1200km",
+    "47x112/8/4+87x40/4@1250km",
+    "48x144/16/4+87x96/8@1300km",
+    "53x176/16/5+87x60/6@900km",
+    "46x224/16/1+87x96/8@1250km",
+    "53x176/16/5+87x88/8@900km",
+    "49x88/8/1+87x88/8@1100km",
+    "53x182/14/4+87x60/6@1050km",
+    "59x182/14/1+87x36/6@1050km",
+    "53x112/8/2+87x80/8@1150km",
+    "47x112/8/4+87x48/4@1250km",
+    "51x72/8/2+87x96/8@1200km",
+    "48x112/8/2+87x96/8@1150km",
+    "47x112/8/2+87x40/4@1300km",
+    "49x208/16/7+87x60/6@1100km",
+    "51x182/14/4+87x72/6@1050km",
+    "53x224/16/4+87x72/8@900km"
+  ],
+  "evaluated": [
+    {
+      "label": "63x80/8/3@1050km",
+      "design": {
+        "altitude_km": 1050.0,
+        "incl_deg": 63.0,
+        "planes_a": 8,
+        "per_plane_a": 10,
+        "phasing_a": 3,
+        "planes_b": 0,
+        "per_plane_b": 0
+      },
+      "n_sats": 80,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 3.0074701537533164,
+        "min_visible": 0,
+        "p_ge1": 0.9943330675553964,
+        "p_ge2": 0.952952661561405,
+        "p_ge4": 0.3226007996963934,
+        "p_ge6": 0.02998157010257435,
+        "pdop_median": 1000000000.0,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 1000000000.0,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.311897639390196
+    },
+    {
+      "label": "60x154/14/5+87x36/6@1050km",
+      "design": {
+        "altitude_km": 1050.0,
+        "incl_deg": 60.0,
+        "planes_a": 14,
+        "per_plane_a": 11,
+        "phasing_a": 5,
+        "planes_b": 6,
+        "per_plane_b": 6
+      },
+      "n_sats": 190,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.158982375290719,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9821766758653843,
+        "p_ge6": 0.7323248369040489,
+        "pdop_median": 2.6575601923818875,
+        "pdop_p95": 26.83381047450548,
+        "ddop_median": 681.8772141832186,
+        "ddop_p95": 4955.808632010709,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.311897639390196
+    },
+    {
+      "label": "62x72/8/6+87x96/8@1200km",
+      "design": {
+        "altitude_km": 1200.0,
+        "incl_deg": 62.0,
+        "planes_a": 8,
+        "per_plane_a": 9,
+        "phasing_a": 6,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 168,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.351342412871292,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9936536727868994,
+        "p_ge6": 0.680638081148153,
+        "pdop_median": 3.1270801059457276,
+        "pdop_p95": 21.64931072335853,
+        "ddop_median": 661.0296750072309,
+        "ddop_p95": 2495.547231015884,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.515678449542065,
+      "pareto": false
+    },
+    {
+      "label": "56x70/10/6+87x32/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 56.0,
+        "planes_a": 10,
+        "per_plane_a": 7,
+        "phasing_a": 6,
+        "planes_b": 8,
+        "per_plane_b": 4
+      },
+      "n_sats": 102,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 4.8604025705529414,
+        "min_visible": 0,
+        "p_ge1": 0.9988112047641106,
+        "p_ge2": 0.9902848814449013,
+        "p_ge4": 0.784810671742491,
+        "p_ge6": 0.34396091755631325,
+        "pdop_median": 5.792300994558962,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 1922.4631169098916,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002
+    },
+    {
+      "label": "62x120/12/1+87x88/8@800km",
+      "design": {
+        "altitude_km": 800.0,
+        "incl_deg": 62.0,
+        "planes_a": 12,
+        "per_plane_a": 10,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 208,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 5.7239135577041536,
+        "min_visible": 1,
+        "p_ge1": 1.0,
+        "p_ge2": 0.9999881982616953,
+        "p_ge4": 0.8763429024328551,
+        "p_ge6": 0.4504534209045761,
+        "pdop_median": 4.268764346330173,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 670.0169016115694,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.948712364502512
+    },
+    {
+      "label": "51x144/12/4@850km",
+      "design": {
+        "altitude_km": 850.0,
+        "incl_deg": 51.0,
+        "planes_a": 12,
+        "per_plane_a": 12,
+        "phasing_a": 4,
+        "planes_b": 0,
+        "per_plane_b": 0
+      },
+      "n_sats": 144,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 4.247797401971871,
+        "min_visible": 0,
+        "p_ge1": 0.9408480272737284,
+        "p_ge2": 0.9189237555498618,
+        "p_ge4": 0.7292522431133781,
+        "p_ge6": 0.21029544876570458,
+        "pdop_median": 16.430263224262944,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 2966.4894163837625,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.58168442507659
+    },
+    {
+      "label": "54x99/9/6+87x36/6@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 54.0,
+        "planes_a": 9,
+        "per_plane_a": 11,
+        "phasing_a": 6,
+        "planes_b": 6,
+        "per_plane_b": 6
+      },
+      "n_sats": 135,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.160775481960715,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9382996388401973,
+        "p_ge6": 0.6572931578092255,
+        "pdop_median": 3.500554117076287,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 720.4919508166059,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206
+    },
+    {
+      "label": "61x224/16/2+87x80/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 61.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 304,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 14.479978703783834,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.500304447619549,
+        "pdop_p95": 2.47423315866503,
+        "ddop_median": 397.12942186390706,
+        "ddop_p95": 639.0499569163765,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "47x126/14/2+87x28/4@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 47.0,
+        "planes_a": 14,
+        "per_plane_a": 9,
+        "phasing_a": 2,
+        "planes_b": 4,
+        "per_plane_b": 7
+      },
+      "n_sats": 154,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 4.8569531049819865,
+        "min_visible": 0,
+        "p_ge1": 0.998852401401954,
+        "p_ge2": 0.9868546779704002,
+        "p_ge4": 0.7919210306486081,
+        "p_ge6": 0.35476601260799034,
+        "pdop_median": 4.73878710247263,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 855.9955526838414,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966
+    },
+    {
+      "label": "51x192/16/6@950km",
+      "design": {
+        "altitude_km": 950.0,
+        "incl_deg": 51.0,
+        "planes_a": 16,
+        "per_plane_a": 12,
+        "phasing_a": 6,
+        "planes_b": 0,
+        "per_plane_b": 0
+      },
+      "n_sats": 192,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.441055004076775,
+        "min_visible": 0,
+        "p_ge1": 0.9510565162951536,
+        "p_ge2": 0.9459008867725882,
+        "p_ge4": 0.9110580172259822,
+        "p_ge6": 0.69859645163625,
+        "pdop_median": 2.845345617087901,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 867.1088470106904,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.911615904643156
+    },
+    {
+      "label": "47x112/8/4+87x48/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 160,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.300156606857732,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9929753681359224,
+        "p_ge6": 0.8249007870261318,
+        "pdop_median": 2.7649680350138195,
+        "pdop_p95": 17.039322286867662,
+        "ddop_median": 605.7044470149509,
+        "ddop_p95": 3389.497006338012,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "54x224/14/4@1000km",
+      "design": {
+        "altitude_km": 1000.0,
+        "incl_deg": 54.0,
+        "planes_a": 14,
+        "per_plane_a": 16,
+        "phasing_a": 4,
+        "planes_b": 0,
+        "per_plane_b": 0
+      },
+      "n_sats": 224,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.978295697234485,
+        "min_visible": 0,
+        "p_ge1": 0.9717150144743998,
+        "p_ge2": 0.9519100710103441,
+        "p_ge4": 0.9480933139449746,
+        "p_ge6": 0.8580832092217131,
+        "pdop_median": 2.6213257698305594,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 737.4920951501563,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.603906499159393
+    },
+    {
+      "label": "65x100/10/5@950km",
+      "design": {
+        "altitude_km": 950.0,
+        "incl_deg": 65.0,
+        "planes_a": 10,
+        "per_plane_a": 10,
+        "phasing_a": 5,
+        "planes_b": 0,
+        "per_plane_b": 0
+      },
+      "n_sats": 100,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 3.360082627268511,
+        "min_visible": 0,
+        "p_ge1": 0.9945218953682733,
+        "p_ge2": 0.9787209894141121,
+        "p_ge4": 0.40676205656418124,
+        "p_ge6": 0.05833686247880955,
+        "pdop_median": 1000000000.0,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 1000000000.0,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.911615904643156
+    },
+    {
+      "label": "47x72/12/4+87x40/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 12,
+        "per_plane_a": 6,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 5
+      },
+      "n_sats": 112,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 5.11045600561448,
+        "min_visible": 1,
+        "p_ge1": 1.0,
+        "p_ge2": 0.9989718186229067,
+        "p_ge4": 0.8899388640418923,
+        "p_ge6": 0.3769696751076065,
+        "pdop_median": 5.040960520072732,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 892.7511634302035,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206
+    },
+    {
+      "label": "53x208/16/7+87x60/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 7,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 268,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.456437083243962,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9080043899379816,
+        "pdop_median": 2.6364707016557825,
+        "pdop_p95": 7.304658306811041,
+        "ddop_median": 567.921233375671,
+        "ddop_p95": 1531.935118802781,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": false
+    },
+    {
+      "label": "53x110/10/6+87x72/8@1000km",
+      "design": {
+        "altitude_km": 1000.0,
+        "incl_deg": 53.0,
+        "planes_a": 10,
+        "per_plane_a": 11,
+        "phasing_a": 6,
+        "planes_b": 8,
+        "per_plane_b": 9
+      },
+      "n_sats": 182,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.481986183216567,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9685278106612879,
+        "p_ge6": 0.6886601736469893,
+        "pdop_median": 3.1945912226955273,
+        "pdop_p95": 29.56593140246431,
+        "ddop_median": 586.6679178457628,
+        "ddop_p95": 2951.1933871218503,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.603906499159393
+    },
+    {
+      "label": "63x210/14/0+87x88/8@1150km",
+      "design": {
+        "altitude_km": 1150.0,
+        "incl_deg": 63.0,
+        "planes_a": 14,
+        "per_plane_a": 15,
+        "phasing_a": 0,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 298,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 12.404551598914702,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9996901464742867,
+        "pdop_median": 1.734185574268138,
+        "pdop_p95": 3.18867836725792,
+        "ddop_median": 414.4456744418329,
+        "ddop_p95": 700.569744048641,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.769023807237431,
+      "pareto": false
+    },
+    {
+      "label": "49x99/9/1+87x88/8@1100km",
+      "design": {
+        "altitude_km": 1100.0,
+        "incl_deg": 49.0,
+        "planes_a": 9,
+        "per_plane_a": 11,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 187,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.420264543992992,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9943807170054276,
+        "p_ge6": 0.8594869771016185,
+        "pdop_median": 2.9563636604067827,
+        "pdop_p95": 11.78170556846301,
+        "ddop_median": 613.0958084313585,
+        "ddop_p95": 1734.6522151172603,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.03404626991292,
+      "pareto": true
+    },
+    {
+      "label": "55x100/10/4+87x48/4@800km",
+      "design": {
+        "altitude_km": 800.0,
+        "incl_deg": 55.0,
+        "planes_a": 10,
+        "per_plane_a": 10,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 148,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 4.065441235272908,
+        "min_visible": 0,
+        "p_ge1": 0.9977783716751247,
+        "p_ge2": 0.9688253724340877,
+        "p_ge4": 0.6343117920405612,
+        "p_ge6": 0.18786105438389697,
+        "pdop_median": 21.92737472480873,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 2667.1785131283077,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.948712364502512
+    },
+    {
+      "label": "50x96/16/6+87x48/4@800km",
+      "design": {
+        "altitude_km": 800.0,
+        "incl_deg": 50.0,
+        "planes_a": 16,
+        "per_plane_a": 6,
+        "phasing_a": 6,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 144,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 3.9566398785696304,
+        "min_visible": 0,
+        "p_ge1": 0.998698369579047,
+        "p_ge2": 0.9833689438383637,
+        "p_ge4": 0.6041814174189266,
+        "p_ge6": 0.15532939203494672,
+        "pdop_median": 16.66205204875161,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 1744.2473482883563,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.948712364502512
+    },
+    {
+      "label": "62x48/8/6+87x96/8@1200km",
+      "design": {
+        "altitude_km": 1200.0,
+        "incl_deg": 62.0,
+        "planes_a": 8,
+        "per_plane_a": 6,
+        "phasing_a": 6,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 144,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.302140135951168,
+        "min_visible": 1,
+        "p_ge1": 1.0,
+        "p_ge2": 0.9995227010809696,
+        "p_ge4": 0.8911250095702199,
+        "p_ge6": 0.5080458468672298,
+        "pdop_median": 4.328286446379176,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 790.2086034939285,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.515678449542065
+    },
+    {
+      "label": "53x176/16/5+87x60/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 11,
+        "phasing_a": 5,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 236,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.4480779907769685,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9970315154450684,
+        "p_ge6": 0.8361167331724138,
+        "pdop_median": 2.6830224488438947,
+        "pdop_p95": 10.797053715825282,
+        "ddop_median": 494.503823409458,
+        "ddop_p95": 2116.339740804316,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": true
+    },
+    {
+      "label": "61x112/8/2+87x80/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 61.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 192,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.77644067451107,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9991979990045313,
+        "p_ge6": 0.9291462826258226,
+        "pdop_median": 2.3894871486587577,
+        "pdop_p95": 6.440334022485665,
+        "ddop_median": 564.1064516629249,
+        "ddop_p95": 1386.1658051171742,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "49x121/11/6+87x72/8@1100km",
+      "design": {
+        "altitude_km": 1100.0,
+        "incl_deg": 49.0,
+        "planes_a": 11,
+        "per_plane_a": 11,
+        "phasing_a": 6,
+        "planes_b": 8,
+        "per_plane_b": 9
+      },
+      "n_sats": 193,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.658686097556888,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9975505483248029,
+        "p_ge6": 0.913606620717809,
+        "pdop_median": 2.5655399741817666,
+        "pdop_p95": 6.631805899573416,
+        "ddop_median": 547.4364503300833,
+        "ddop_p95": 1090.6211665780452,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.03404626991292,
+      "pareto": true
+    },
+    {
+      "label": "55x224/14/7@1000km",
+      "design": {
+        "altitude_km": 1000.0,
+        "incl_deg": 55.0,
+        "planes_a": 14,
+        "per_plane_a": 16,
+        "phasing_a": 7,
+        "planes_b": 0,
+        "per_plane_b": 0
+      },
+      "n_sats": 224,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.962410495020034,
+        "min_visible": 0,
+        "p_ge1": 0.9758467141102489,
+        "p_ge2": 0.9689254987022919,
+        "p_ge4": 0.9510565162951536,
+        "p_ge6": 0.8682078925777829,
+        "pdop_median": 2.5332780016588328,
+        "pdop_p95": 1358.2783612102078,
+        "ddop_median": 545.612791531657,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.603906499159393
+    },
+    {
+      "label": "49x154/14/1+87x66/6@1100km",
+      "design": {
+        "altitude_km": 1100.0,
+        "incl_deg": 49.0,
+        "planes_a": 14,
+        "per_plane_a": 11,
+        "phasing_a": 1,
+        "planes_b": 6,
+        "per_plane_b": 11
+      },
+      "n_sats": 220,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.728383964529744,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9997852154864363,
+        "p_ge6": 0.9434981530748159,
+        "pdop_median": 2.3087225258769988,
+        "pdop_p95": 5.984761550301825,
+        "ddop_median": 456.7165218927051,
+        "ddop_p95": 937.9268791743566,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.03404626991292,
+      "pareto": true
+    },
+    {
+      "label": "47x72/12/3+87x40/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 12,
+        "per_plane_a": 6,
+        "phasing_a": 3,
+        "planes_b": 8,
+        "per_plane_b": 5
+      },
+      "n_sats": 112,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 5.109689703273814,
+        "min_visible": 1,
+        "p_ge1": 1.0,
+        "p_ge2": 0.99922149429353,
+        "p_ge4": 0.8821109210582716,
+        "p_ge6": 0.3877095172600119,
+        "pdop_median": 4.186361220817508,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 919.6759194406807,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206
+    },
+    {
+      "label": "54x88/8/4+87x36/6@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 54.0,
+        "planes_a": 8,
+        "per_plane_a": 11,
+        "phasing_a": 4,
+        "planes_b": 6,
+        "per_plane_b": 6
+      },
+      "n_sats": 124,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 5.657378841595278,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.8992207424508195,
+        "p_ge6": 0.5596355734952794,
+        "pdop_median": 3.801332177228852,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 817.0274136309321,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206
+    },
+    {
+      "label": "63x192/16/6@1200km",
+      "design": {
+        "altitude_km": 1200.0,
+        "incl_deg": 63.0,
+        "planes_a": 16,
+        "per_plane_a": 12,
+        "phasing_a": 6,
+        "planes_b": 0,
+        "per_plane_b": 0
+      },
+      "n_sats": 192,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.378497524760448,
+        "min_visible": 0,
+        "p_ge1": 0.9971758994843748,
+        "p_ge2": 0.9945218953682733,
+        "p_ge4": 0.9945218953682733,
+        "p_ge6": 0.8963563938400837,
+        "pdop_median": 2.2064521605537024,
+        "pdop_p95": 10.776782216265813,
+        "ddop_median": 707.6555505944216,
+        "ddop_p95": 2308.675780458689,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.515678449542065,
+      "pareto": true
+    },
+    {
+      "label": "47x108/12/4+87x32/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 12,
+        "per_plane_a": 9,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 4
+      },
+      "n_sats": 140,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.3837793783135215,
+        "min_visible": 1,
+        "p_ge1": 1.0,
+        "p_ge2": 0.9996017661581407,
+        "p_ge4": 0.9501254465293244,
+        "p_ge6": 0.7096906701471096,
+        "pdop_median": 3.1166414451083244,
+        "pdop_p95": 3691.0588827731053,
+        "ddop_median": 959.6708582662762,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206
+    },
+    {
+      "label": "59x182/14/7+87x36/6@1050km",
+      "design": {
+        "altitude_km": 1050.0,
+        "incl_deg": 59.0,
+        "planes_a": 14,
+        "per_plane_a": 13,
+        "phasing_a": 7,
+        "planes_b": 6,
+        "per_plane_b": 6
+      },
+      "n_sats": 218,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.204325318556384,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9965469793185479,
+        "p_ge6": 0.8560632891089812,
+        "pdop_median": 2.5433625797191945,
+        "pdop_p95": 11.667416983381527,
+        "ddop_median": 651.6016955069427,
+        "ddop_p95": 2553.754819902733,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.311897639390196,
+      "pareto": false
+    },
+    {
+      "label": "47x224/16/4+87x48/4@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 47.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 272,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 12.931352474462328,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9870012846406685,
+        "pdop_median": 1.763338752156709,
+        "pdop_p95": 3.283177867227807,
+        "ddop_median": 477.91552275286676,
+        "ddop_p95": 903.9776309351674,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "54x192/16/6@950km",
+      "design": {
+        "altitude_km": 950.0,
+        "incl_deg": 54.0,
+        "planes_a": 16,
+        "per_plane_a": 12,
+        "phasing_a": 6,
+        "planes_b": 0,
+        "per_plane_b": 0
+      },
+      "n_sats": 192,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.433177492796552,
+        "min_visible": 0,
+        "p_ge1": 0.9572788064653098,
+        "p_ge2": 0.9510565162951536,
+        "p_ge4": 0.9405225888653272,
+        "p_ge6": 0.6582086199552675,
+        "pdop_median": 2.8478008068692695,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 847.576598803986,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.911615904643156
+    },
+    {
+      "label": "53x99/9/1+87x88/8@1000km",
+      "design": {
+        "altitude_km": 1000.0,
+        "incl_deg": 53.0,
+        "planes_a": 9,
+        "per_plane_a": 11,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 187,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.6608714595063585,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9726464245580272,
+        "p_ge6": 0.7031543400590443,
+        "pdop_median": 3.467998328529497,
+        "pdop_p95": 40.67882276935158,
+        "ddop_median": 644.5985711696923,
+        "ddop_p95": 4480.792378379601,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.603906499159393
+    },
+    {
+      "label": "53x208/16/4+87x36/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 6,
+        "per_plane_b": 6
+      },
+      "n_sats": 244,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.6978017815275175,
+        "min_visible": 1,
+        "p_ge1": 1.0,
+        "p_ge2": 0.9971124726675935,
+        "p_ge4": 0.9767888638848087,
+        "p_ge6": 0.8203635884263007,
+        "pdop_median": 2.3817978758104337,
+        "pdop_p95": 22.700978785842466,
+        "ddop_median": 545.2280075824814,
+        "ddop_p95": 2542.016589779186,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966
+    },
+    {
+      "label": "60x99/9/5+87x48/8@1050km",
+      "design": {
+        "altitude_km": 1050.0,
+        "incl_deg": 60.0,
+        "planes_a": 9,
+        "per_plane_a": 11,
+        "phasing_a": 5,
+        "planes_b": 8,
+        "per_plane_b": 6
+      },
+      "n_sats": 147,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 5.537840426390426,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.8718649598375189,
+        "p_ge6": 0.4472281852423724,
+        "pdop_median": 4.485785864615699,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 829.3656610866493,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.311897639390196
+    },
+    {
+      "label": "61x224/16/4+87x80/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 61.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 304,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 14.485771020981188,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.5560071895993364,
+        "pdop_p95": 2.3960349591275594,
+        "ddop_median": 401.9164243973057,
+        "ddop_p95": 657.6804674169063,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "47x126/9/6+87x48/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 9,
+        "per_plane_a": 14,
+        "phasing_a": 6,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 174,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.934759258020086,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9956431927424774,
+        "p_ge6": 0.8879814335115291,
+        "pdop_median": 2.60560462021055,
+        "pdop_p95": 6.09387044891045,
+        "ddop_median": 582.3357293031609,
+        "ddop_p95": 1891.1970940958188,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "52x72/8/6+87x88/8@950km",
+      "design": {
+        "altitude_km": 950.0,
+        "incl_deg": 52.0,
+        "planes_a": 8,
+        "per_plane_a": 9,
+        "phasing_a": 6,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 160,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 5.3828190595855725,
+        "min_visible": 1,
+        "p_ge1": 1.0,
+        "p_ge2": 0.9987659114490568,
+        "p_ge4": 0.9084195640447059,
+        "p_ge6": 0.4308177300990769,
+        "pdop_median": 4.754674433961328,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 708.5218828643731,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.911615904643156
+    },
+    {
+      "label": "54x99/9/6+87x54/6@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 54.0,
+        "planes_a": 9,
+        "per_plane_a": 11,
+        "phasing_a": 6,
+        "planes_b": 6,
+        "per_plane_b": 9
+      },
+      "n_sats": 153,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.985915902935132,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9603973986403905,
+        "p_ge6": 0.7814428459041937,
+        "pdop_median": 2.931869273315768,
+        "pdop_p95": 66.82420286612447,
+        "ddop_median": 604.3056095604043,
+        "ddop_p95": 5260.936025139007,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206
+    },
+    {
+      "label": "47x182/14/7+87x72/6@1050km",
+      "design": {
+        "altitude_km": 1050.0,
+        "incl_deg": 47.0,
+        "planes_a": 14,
+        "per_plane_a": 13,
+        "phasing_a": 7,
+        "planes_b": 6,
+        "per_plane_b": 12
+      },
+      "n_sats": 254,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.547401535421688,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9687764740056214,
+        "pdop_median": 2.166557483525458,
+        "pdop_p95": 4.8137344512965985,
+        "ddop_median": 451.5329003935756,
+        "ddop_p95": 892.7191963630372,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.311897639390196,
+      "pareto": true
+    },
+    {
+      "label": "53x154/14/5+87x60/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 14,
+        "per_plane_a": 11,
+        "phasing_a": 5,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 214,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.754067961156934,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9745875643891607,
+        "p_ge6": 0.7555051168456964,
+        "pdop_median": 3.078992165315144,
+        "pdop_p95": 47.167498542625665,
+        "ddop_median": 628.4965078338744,
+        "ddop_p95": 5132.63066013957,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966
+    },
+    {
+      "label": "61x99/9/6+87x88/8@1000km",
+      "design": {
+        "altitude_km": 1000.0,
+        "incl_deg": 61.0,
+        "planes_a": 9,
+        "per_plane_a": 11,
+        "phasing_a": 6,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 187,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.661105118297636,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9594733440131527,
+        "p_ge6": 0.6072299828785664,
+        "pdop_median": 3.2296774366127043,
+        "pdop_p95": 148.1402050676944,
+        "ddop_median": 621.8227291634361,
+        "ddop_p95": 19656.385336752875,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.603906499159393
+    },
+    {
+      "label": "62x112/8/4+87x96/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 62.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 208,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.511172269635301,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9562519625544915,
+        "pdop_median": 2.290678440191598,
+        "pdop_p95": 5.790904126551521,
+        "ddop_median": 529.2751241700295,
+        "ddop_p95": 1123.5616729661408,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "53x208/16/4+87x80/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 288,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 13.712137621518211,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.586134929333765,
+        "pdop_p95": 2.3183543340143715,
+        "ddop_median": 394.7112749706117,
+        "ddop_p95": 691.4423331281827,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": true
+    },
+    {
+      "label": "46x196/14/0+87x88/8@1150km",
+      "design": {
+        "altitude_km": 1150.0,
+        "incl_deg": 46.0,
+        "planes_a": 14,
+        "per_plane_a": 14,
+        "phasing_a": 0,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 284,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 11.805829683435007,
+        "min_visible": 5,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9999522701080971,
+        "pdop_median": 1.7565139361437436,
+        "pdop_p95": 2.9010847175225654,
+        "ddop_median": 383.7091527853221,
+        "ddop_p95": 618.6460458098322,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.769023807237431,
+      "pareto": false
+    },
+    {
+      "label": "61x120/8/2+87x80/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 61.0,
+        "planes_a": 8,
+        "per_plane_a": 15,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 200,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.140172615591073,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9997757669722088,
+        "p_ge6": 0.9693044846629978,
+        "pdop_median": 2.266263627429268,
+        "pdop_p95": 5.538409812526507,
+        "ddop_median": 540.7284548804856,
+        "ddop_p95": 1203.7760314673467,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "60x224/16/4+87x80/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 60.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 304,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 14.478987984922005,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.546619720198111,
+        "pdop_p95": 2.357664115968668,
+        "ddop_median": 397.8679808720646,
+        "ddop_p95": 655.7603507854496,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "59x112/8/4+87x24/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 59.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 6
+      },
+      "n_sats": 136,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.204055475846918,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9400983298196681,
+        "p_ge6": 0.6187850357547215,
+        "pdop_median": 3.264005292844122,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 723.2715645174754,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206
+    },
+    {
+      "label": "49x176/16/1+87x66/6@1100km",
+      "design": {
+        "altitude_km": 1100.0,
+        "incl_deg": 49.0,
+        "planes_a": 16,
+        "per_plane_a": 11,
+        "phasing_a": 1,
+        "planes_b": 6,
+        "per_plane_b": 11
+      },
+      "n_sats": 242,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.600105513456203,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9794707364856686,
+        "pdop_median": 2.2323686472718154,
+        "pdop_p95": 6.518110274502206,
+        "ddop_median": 429.22018309436936,
+        "ddop_p95": 687.9540559615585,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.03404626991292,
+      "pareto": true
+    },
+    {
+      "label": "54x72/8/2+87x96/8@1200km",
+      "design": {
+        "altitude_km": 1200.0,
+        "incl_deg": 54.0,
+        "planes_a": 8,
+        "per_plane_a": 9,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 168,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.346985633183347,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9939720725753515,
+        "p_ge6": 0.7699365446231435,
+        "pdop_median": 2.9409167049519076,
+        "pdop_p95": 13.300927632653229,
+        "ddop_median": 665.2392807534626,
+        "ddop_p95": 1891.0598321208186,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.515678449542065,
+      "pareto": false
+    },
+    {
+      "label": "47x72/8/6+87x48/4@1200km",
+      "design": {
+        "altitude_km": 1200.0,
+        "incl_deg": 47.0,
+        "planes_a": 8,
+        "per_plane_a": 9,
+        "phasing_a": 6,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 120,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 5.2395675383963285,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.8413082149302118,
+        "p_ge6": 0.4507858663064173,
+        "pdop_median": 4.274077071102316,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 711.1110196813598,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.515678449542065
+    },
+    {
+      "label": "61x224/16/7+87x60/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 61.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 7,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 284,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.947948855032438,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9056005049937136,
+        "pdop_median": 2.4051592539181805,
+        "pdop_p95": 5.352731653947282,
+        "ddop_median": 509.9323185775501,
+        "ddop_p95": 1510.196339759424,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": false
+    },
+    {
+      "label": "64x135/9/6+87x48/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 64.0,
+        "planes_a": 9,
+        "per_plane_a": 15,
+        "phasing_a": 6,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 183,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.352779425391034,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9923549153992742,
+        "p_ge6": 0.7989941642578268,
+        "pdop_median": 2.3843300376822345,
+        "pdop_p95": 9.733376526446557,
+        "ddop_median": 570.5635716944121,
+        "ddop_p95": 1924.5401415737242,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "61x224/16/2+87x72/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 61.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 9
+      },
+      "n_sats": 296,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 14.092848725238877,
+        "min_visible": 6,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.5225507527064546,
+        "pdop_p95": 2.5386841392399386,
+        "ddop_median": 404.96247768061255,
+        "ddop_p95": 686.2942980059396,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "47x112/8/4+87x40/4@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 47.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 152,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.2339561596479305,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9966421958651162,
+        "p_ge6": 0.8211533912537484,
+        "pdop_median": 2.7277517412761085,
+        "pdop_p95": 14.65812997242495,
+        "ddop_median": 660.2257743531515,
+        "ddop_p95": 2900.2189303230557,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "47x224/16/6+87x48/4@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 47.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 6,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 272,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 12.931927728242517,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9870869263270898,
+        "pdop_median": 1.8144602116556212,
+        "pdop_p95": 3.6638103387762833,
+        "ddop_median": 509.69561209079166,
+        "ddop_p95": 1338.3868312334043,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "53x224/16/5+87x60/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 5,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 284,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.962761020906056,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9425452338411968,
+        "pdop_median": 2.2983291949872204,
+        "pdop_p95": 5.145650355947541,
+        "ddop_median": 500.84689413620276,
+        "ddop_p95": 1228.5465438360516,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": true
+    },
+    {
+      "label": "61x224/16/1+87x96/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 61.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 320,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 14.61919920280389,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.5043138566758831,
+        "pdop_p95": 2.529217465787294,
+        "ddop_median": 382.2478593870361,
+        "ddop_p95": 596.2787134795104,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "61x126/9/4+87x80/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 61.0,
+        "planes_a": 9,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 206,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.416308716329784,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9996957409131385,
+        "p_ge6": 0.9616254072412139,
+        "pdop_median": 2.1890766875281567,
+        "pdop_p95": 5.539537930242689,
+        "ddop_median": 522.0215240713463,
+        "ddop_p95": 1144.4647866040432,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "53x208/16/7+87x72/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 7,
+        "planes_b": 6,
+        "per_plane_b": 12
+      },
+      "n_sats": 280,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.839361919610656,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.92398181947172,
+        "pdop_median": 2.5020648397654695,
+        "pdop_p95": 6.359362266290052,
+        "ddop_median": 511.23128504368435,
+        "ddop_p95": 1433.8124072667026,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": true
+    },
+    {
+      "label": "51x72/8/2+87x96/8@1200km",
+      "design": {
+        "altitude_km": 1200.0,
+        "incl_deg": 51.0,
+        "planes_a": 8,
+        "per_plane_a": 9,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 168,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.3413727273148774,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9953489939757851,
+        "p_ge6": 0.801631379101533,
+        "pdop_median": 2.8993872551592488,
+        "pdop_p95": 11.031168445035217,
+        "ddop_median": 645.9045216480223,
+        "ddop_p95": 1685.4646830789254,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.515678449542065,
+      "pareto": true
+    },
+    {
+      "label": "54x208/16/4+87x80/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 54.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 288,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 13.712637415922122,
+        "min_visible": 6,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.5931074769569633,
+        "pdop_p95": 2.34274323472516,
+        "ddop_median": 392.96368392628216,
+        "ddop_p95": 695.5330464196212,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "60x112/8/4+87x48/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 60.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 160,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.308624066490763,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9504810623423438,
+        "p_ge6": 0.7387106297593669,
+        "pdop_median": 2.7333150136953326,
+        "pdop_p95": 2992.750542624974,
+        "ddop_median": 600.7950911803358,
+        "ddop_p95": 57826.67244075874,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206
+    },
+    {
+      "label": "47x112/8/5+87x60/6@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 47.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 5,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 172,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.18605340950188,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.997821926230091,
+        "p_ge6": 0.9399610357433869,
+        "pdop_median": 2.5310558221064503,
+        "pdop_p95": 5.286930405343608,
+        "ddop_median": 575.9664872163282,
+        "ddop_p95": 1412.466534694518,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": true
+    },
+    {
+      "label": "61x112/8/1+87x80/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 61.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 192,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.77689362220991,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.999339102654931,
+        "p_ge6": 0.9289583124236627,
+        "pdop_median": 2.399182662406373,
+        "pdop_p95": 5.987634148656706,
+        "ddop_median": 569.3252972574878,
+        "ddop_p95": 1364.4075021122455,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "47x224/16/6+87x40/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 6,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 264,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 12.030662370053022,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.960248788800873,
+        "pdop_median": 1.896253507472568,
+        "pdop_p95": 4.812254427868326,
+        "ddop_median": 559.9194026269676,
+        "ddop_p95": 1561.3691837324466,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "48x224/16/1+87x96/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 48.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 320,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 14.602320728646546,
+        "min_visible": 8,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.5477890184347278,
+        "pdop_p95": 2.235875979234735,
+        "ddop_median": 365.13653282096755,
+        "ddop_p95": 502.78877793450795,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "53x224/16/4+87x40/4@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 264,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.329379052423338,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9936264714851456,
+        "p_ge6": 0.856207588632698,
+        "pdop_median": 2.3070557275913632,
+        "pdop_p95": 10.71748040638294,
+        "ddop_median": 533.2543427831165,
+        "ddop_p95": 1664.0821529610303,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": false
+    },
+    {
+      "label": "60x120/8/2+87x96/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 60.0,
+        "planes_a": 8,
+        "per_plane_a": 15,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 216,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.87171123486899,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9886003689599733,
+        "pdop_median": 2.157909224994222,
+        "pdop_p95": 4.866396424405051,
+        "ddop_median": 504.94504922997584,
+        "ddop_p95": 952.9937274446479,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "59x208/16/7+87x48/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 59.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 7,
+        "planes_b": 8,
+        "per_plane_b": 6
+      },
+      "n_sats": 256,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 12.183595318231607,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9982642477400038,
+        "pdop_median": 1.8296081440868552,
+        "pdop_p95": 2.9871739036528666,
+        "ddop_median": 529.7087150331768,
+        "ddop_p95": 1088.497672431907,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "53x112/8/4+87x40/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 53.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 152,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.932504139653629,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9709648148952893,
+        "p_ge6": 0.7644514829340654,
+        "pdop_median": 2.687720239883517,
+        "pdop_p95": 66.27880209696913,
+        "ddop_median": 625.3296906095406,
+        "ddop_p95": 7246.944694633166,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206
+    },
+    {
+      "label": "53x224/16/5+87x40/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 5,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 264,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 12.036233978714854,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9848660020247596,
+        "pdop_median": 1.8364369914538063,
+        "pdop_p95": 2.879024910639274,
+        "ddop_median": 504.1769976317326,
+        "ddop_p95": 1043.0039884710914,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "48x224/16/6+87x44/4@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 48.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 6,
+        "planes_b": 4,
+        "per_plane_b": 11
+      },
+      "n_sats": 268,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 12.742332055922034,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9789463395117391,
+        "pdop_median": 1.827144485310375,
+        "pdop_p95": 3.7022902543032936,
+        "ddop_median": 525.7137770385193,
+        "ddop_p95": 1362.7364056104745,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "53x182/14/4+87x60/6@1050km",
+      "design": {
+        "altitude_km": 1050.0,
+        "incl_deg": 53.0,
+        "planes_a": 14,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 242,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.1018045632436,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.954612467808939,
+        "pdop_median": 2.3105725286801833,
+        "pdop_p95": 4.541615067318231,
+        "ddop_median": 521.2945992899291,
+        "ddop_p95": 1360.5042073700117,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.311897639390196,
+      "pareto": true
+    },
+    {
+      "label": "47x224/16/5+87x72/6@950km",
+      "design": {
+        "altitude_km": 950.0,
+        "incl_deg": 47.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 5,
+        "planes_b": 6,
+        "per_plane_b": 12
+      },
+      "n_sats": 296,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.93472920037721,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9661137426879298,
+        "pdop_median": 2.3102222407873456,
+        "pdop_p95": 5.320965778416914,
+        "ddop_median": 483.9186809994363,
+        "ddop_p95": 1136.7875355345277,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.911615904643156,
+      "pareto": false
+    },
+    {
+      "label": "53x224/16/7+87x60/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 7,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 284,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.962105240521163,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9414390781906403,
+        "pdop_median": 2.4643626937469265,
+        "pdop_p95": 5.795251835353657,
+        "ddop_median": 547.8953405573943,
+        "ddop_p95": 1481.2869296664617,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": false
+    },
+    {
+      "label": "49x112/8/4+87x60/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 49.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 172,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 5.413443643361124,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.8839627898870142,
+        "p_ge6": 0.5001110486704089,
+        "pdop_median": 4.2407714187836465,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 699.5397070172803,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966
+    },
+    {
+      "label": "47x112/8/4+87x60/6@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 47.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 172,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.187381961564755,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9990739563677682,
+        "p_ge6": 0.9426540370508429,
+        "pdop_median": 2.398241487916935,
+        "pdop_p95": 6.77332575208706,
+        "ddop_median": 552.0269440275588,
+        "ddop_p95": 1414.8813420031718,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": true
+    },
+    {
+      "label": "53x176/16/5+87x40/4@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 11,
+        "phasing_a": 5,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 216,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.81726767658827,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9891381893708768,
+        "p_ge6": 0.6987537833914801,
+        "pdop_median": 2.931062608798602,
+        "pdop_p95": 30.62768615122172,
+        "ddop_median": 573.3704366239652,
+        "ddop_p95": 3771.516838330764,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966
+    },
+    {
+      "label": "53x144/16/2+87x96/8@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 9,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 240,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.580599866541423,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9842747532732468,
+        "p_ge6": 0.8437222542871192,
+        "pdop_median": 2.707567044829518,
+        "pdop_p95": 11.489996412860753,
+        "ddop_median": 465.113724330177,
+        "ddop_p95": 1185.0362788568978,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966
+    },
+    {
+      "label": "49x126/9/1+87x96/8@1100km",
+      "design": {
+        "altitude_km": 1100.0,
+        "incl_deg": 49.0,
+        "planes_a": 9,
+        "per_plane_a": 14,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 222,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.808871542078977,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.999429591656528,
+        "p_ge6": 0.9587066183334925,
+        "pdop_median": 2.327236071023201,
+        "pdop_p95": 5.550871001888575,
+        "ddop_median": 466.31949611106006,
+        "ddop_p95": 872.6410476031766,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.03404626991292,
+      "pareto": true
+    },
+    {
+      "label": "48x224/16/1+87x48/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 48.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 1,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 272,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 12.403072896086336,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.98509431383215,
+        "pdop_median": 1.7170756803981677,
+        "pdop_p95": 3.334374666496705,
+        "ddop_median": 424.24882674171124,
+        "ddop_p95": 700.5251838685881,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "47x126/9/6+87x72/6@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 47.0,
+        "planes_a": 9,
+        "per_plane_a": 14,
+        "phasing_a": 6,
+        "planes_b": 6,
+        "per_plane_b": 12
+      },
+      "n_sats": 198,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.426231834230896,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9994072983913407,
+        "p_ge6": 0.9743913126350479,
+        "pdop_median": 2.15303474525765,
+        "pdop_p95": 4.049682591784493,
+        "ddop_median": 487.7113946505027,
+        "ddop_p95": 1074.941558140788,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": true
+    },
+    {
+      "label": "51x120/8/2+87x96/8@1200km",
+      "design": {
+        "altitude_km": 1200.0,
+        "incl_deg": 51.0,
+        "planes_a": 8,
+        "per_plane_a": 15,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 216,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.433876559314717,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9880335340279193,
+        "pdop_median": 2.1252829709431458,
+        "pdop_p95": 4.3950189185250474,
+        "ddop_median": 445.62393675981525,
+        "ddop_p95": 815.2570121148509,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.515678449542065,
+      "pareto": true
+    },
+    {
+      "label": "47x224/16/4+87x40/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 264,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 12.031630785482168,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9582961583504662,
+        "pdop_median": 1.8506272917365854,
+        "pdop_p95": 4.008003658578492,
+        "ddop_median": 515.3102068577773,
+        "ddop_p95": 1002.7878257692618,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "47x208/16/4+87x40/4@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 47.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 248,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 11.795033838107903,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9644735165275196,
+        "pdop_median": 1.718649865045316,
+        "pdop_p95": 3.669548605323084,
+        "ddop_median": 495.19907993019194,
+        "ddop_p95": 998.5210250581384,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "48x196/14/0+87x88/8@1150km",
+      "design": {
+        "altitude_km": 1150.0,
+        "incl_deg": 48.0,
+        "planes_a": 14,
+        "per_plane_a": 14,
+        "phasing_a": 0,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 284,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 11.83508681859452,
+        "min_visible": 5,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9999522701080971,
+        "pdop_median": 1.7587861155409783,
+        "pdop_p95": 2.900381577116087,
+        "ddop_median": 386.8227229346488,
+        "ddop_p95": 602.9833216506073,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.769023807237431,
+      "pareto": true
+    },
+    {
+      "label": "51x104/8/7+87x60/6@1200km",
+      "design": {
+        "altitude_km": 1200.0,
+        "incl_deg": 51.0,
+        "planes_a": 8,
+        "per_plane_a": 13,
+        "phasing_a": 7,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 164,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.1590098708583705,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9794282725988152,
+        "p_ge6": 0.8311296171796552,
+        "pdop_median": 2.9606269529103932,
+        "pdop_p95": 24.70320417042794,
+        "ddop_median": 641.5151695496098,
+        "ddop_p95": 4049.90819423565,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.515678449542065
+    },
+    {
+      "label": "47x88/8/4+87x44/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 8,
+        "per_plane_a": 11,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 11
+      },
+      "n_sats": 132,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.018125890725697,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9228207146411465,
+        "p_ge6": 0.6270086256108861,
+        "pdop_median": 3.3757464412304303,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 660.1029017306649,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206
+    },
+    {
+      "label": "53x224/16/4+87x72/8@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 9
+      },
+      "n_sats": 296,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.343182240611618,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9742392533105049,
+        "pdop_median": 2.1389650875715653,
+        "pdop_p95": 4.851222128302236,
+        "ddop_median": 452.0154264293935,
+        "ddop_p95": 923.7979018825083,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": true
+    },
+    {
+      "label": "47x112/8/4+87x40/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 152,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.933626669840624,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9926364565101868,
+        "p_ge6": 0.7720643575028424,
+        "pdop_median": 2.86644185090489,
+        "pdop_p95": 19.915045046566494,
+        "ddop_median": 678.3257484058571,
+        "ddop_p95": 3599.73162225748,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "61x72/8/2+87x80/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 61.0,
+        "planes_a": 8,
+        "per_plane_a": 9,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 152,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.952909871131894,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9892857043948441,
+        "p_ge6": 0.640594471028371,
+        "pdop_median": 3.1751408889429076,
+        "pdop_p95": 21.66416517896256,
+        "ddop_median": 797.4284448342618,
+        "ddop_p95": 3983.2019477120916,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206
+    },
+    {
+      "label": "53x112/8/4+87x48/4@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 160,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 5.051391667851413,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.8015207979228303,
+        "p_ge6": 0.3947338366382406,
+        "pdop_median": 5.026079849787215,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 767.7344221225901,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966
+    },
+    {
+      "label": "53x112/8/4+87x80/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 53.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 192,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.154722372265095,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.975513821405443,
+        "pdop_median": 2.097662912644295,
+        "pdop_p95": 5.097092780778458,
+        "ddop_median": 505.4445835357531,
+        "ddop_p95": 1030.1457789532528,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": true
+    },
+    {
+      "label": "46x224/16/1+87x96/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 46.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 320,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 14.594959253363472,
+        "min_visible": 8,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.5679462853840282,
+        "pdop_p95": 2.2280149132083236,
+        "ddop_median": 364.8704991770969,
+        "ddop_p95": 491.08190318083393,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "51x104/8/2+87x96/8@1200km",
+      "design": {
+        "altitude_km": 1200.0,
+        "incl_deg": 51.0,
+        "planes_a": 8,
+        "per_plane_a": 13,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 200,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.737499097354085,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.999515997994832,
+        "p_ge6": 0.9493327471323888,
+        "pdop_median": 2.3847386512697986,
+        "pdop_p95": 5.832703027630045,
+        "ddop_median": 489.9536240813703,
+        "ddop_p95": 1092.0508392281422,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.515678449542065,
+      "pareto": true
+    },
+    {
+      "label": "53x144/16/7+87x60/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 9,
+        "phasing_a": 7,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 204,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.436923208004841,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9680601377054088,
+        "p_ge6": 0.7162516911106159,
+        "pdop_median": 2.887823966828346,
+        "pdop_p95": 80.47488258645843,
+        "ddop_median": 576.0462829436209,
+        "ddop_p95": 8268.840361589493,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966
+    },
+    {
+      "label": "51x208/16/4+87x80/8@1200km",
+      "design": {
+        "altitude_km": 1200.0,
+        "incl_deg": 51.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 288,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 12.566390134901704,
+        "min_visible": 5,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9999291895701711,
+        "pdop_median": 1.6718799367273443,
+        "pdop_p95": 2.6508050918879,
+        "ddop_median": 403.6826359810196,
+        "ddop_p95": 715.4575384154972,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.515678449542065,
+      "pareto": true
+    },
+    {
+      "label": "54x72/8/2+87x96/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 54.0,
+        "planes_a": 8,
+        "per_plane_a": 9,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 168,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.008709322951526,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9996801764537318,
+        "p_ge6": 0.8638291700079461,
+        "pdop_median": 2.6742489233218913,
+        "pdop_p95": 8.211297701983938,
+        "ddop_median": 645.8187184202626,
+        "ddop_p95": 1448.6734976467728,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "54x210/15/4+87x96/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 54.0,
+        "planes_a": 15,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 306,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 14.56953870679668,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.5790481692804519,
+        "pdop_p95": 2.267202021396303,
+        "ddop_median": 405.49342983348123,
+        "ddop_p95": 620.8842188442993,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "49x99/9/7+87x88/8@1100km",
+      "design": {
+        "altitude_km": 1100.0,
+        "incl_deg": 49.0,
+        "planes_a": 9,
+        "per_plane_a": 11,
+        "phasing_a": 7,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 187,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.4202645439929915,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9920782340719686,
+        "p_ge6": 0.8490043435724708,
+        "pdop_median": 2.604549757034965,
+        "pdop_p95": 9.786277161639836,
+        "ddop_median": 495.8965742818604,
+        "ddop_p95": 1280.1049039386128,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.03404626991292,
+      "pareto": true
+    },
+    {
+      "label": "53x126/9/4+87x88/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 53.0,
+        "planes_a": 9,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 214,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 10.19465806152927,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9951910127737085,
+        "pdop_median": 2.005750153979233,
+        "pdop_p95": 3.93232234219897,
+        "ddop_median": 466.3088233282915,
+        "ddop_p95": 774.7031581806218,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": true
+    },
+    {
+      "label": "46x208/16/4+87x40/4@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 46.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 248,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.829634589428462,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9509494005359648,
+        "p_ge6": 0.7998134248367311,
+        "pdop_median": 2.4291028363836875,
+        "pdop_p95": 698.9716062127201,
+        "ddop_median": 577.9971775736403,
+        "ddop_p95": 35070.25700091822,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966
+    },
+    {
+      "label": "48x196/14/1+87x88/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 48.0,
+        "planes_a": 14,
+        "per_plane_a": 14,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 284,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 12.961873978088782,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.6133349926867087,
+        "pdop_p95": 2.5005925545325445,
+        "ddop_median": 390.08885511041143,
+        "ddop_p95": 627.8471721801234,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "47x126/9/4+87x40/4@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 47.0,
+        "planes_a": 9,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 166,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.893619154527613,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9979987572686096,
+        "p_ge6": 0.8954710193774844,
+        "pdop_median": 2.405837585599556,
+        "pdop_p95": 6.552080127234214,
+        "ddop_median": 570.6095954314446,
+        "ddop_p95": 1342.375423385048,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": true
+    },
+    {
+      "label": "53x81/9/2+87x40/4@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 9,
+        "per_plane_a": 9,
+        "phasing_a": 2,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 121,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 3.8213731408754703,
+        "min_visible": 0,
+        "p_ge1": 0.9997795502314784,
+        "p_ge2": 0.9721557468739351,
+        "p_ge4": 0.617719950013809,
+        "p_ge6": 0.1230041203107796,
+        "pdop_median": 16.871364072562496,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 2356.6843793580074,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966
+    },
+    {
+      "label": "59x182/14/1+87x36/6@1050km",
+      "design": {
+        "altitude_km": 1050.0,
+        "incl_deg": 59.0,
+        "planes_a": 14,
+        "per_plane_a": 13,
+        "phasing_a": 1,
+        "planes_b": 6,
+        "per_plane_b": 6
+      },
+      "n_sats": 218,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.204132296705929,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9924555109735193,
+        "p_ge6": 0.873470086187732,
+        "pdop_median": 2.462527409348483,
+        "pdop_p95": 9.218694441384722,
+        "ddop_median": 526.1685647763907,
+        "ddop_p95": 1314.4150976754122,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.311897639390196,
+      "pareto": true
+    },
+    {
+      "label": "47x208/16/4+87x48/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 256,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 11.666366180138622,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9823623440353089,
+        "pdop_median": 1.7504366475833781,
+        "pdop_p95": 3.4785347090838985,
+        "ddop_median": 469.00651024786873,
+        "ddop_p95": 991.5563217952563,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "54x112/8/7+87x66/6@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 54.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 7,
+        "planes_b": 6,
+        "per_plane_b": 11
+      },
+      "n_sats": 178,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.12912946731262,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.990461864899391,
+        "p_ge6": 0.8869730601312281,
+        "pdop_median": 2.5347796483529255,
+        "pdop_p95": 8.381203021780857,
+        "ddop_median": 563.0664203433679,
+        "ddop_p95": 1778.6359693073186,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "46x224/16/0+87x96/8@1150km",
+      "design": {
+        "altitude_km": 1150.0,
+        "incl_deg": 46.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 0,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 320,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 13.303101754476293,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.6118746932420218,
+        "pdop_p95": 2.681470021255259,
+        "ddop_median": 354.1021985633307,
+        "ddop_p95": 514.6991774940669,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.769023807237431,
+      "pareto": true
+    },
+    {
+      "label": "49x88/8/1+87x88/8@1100km",
+      "design": {
+        "altitude_km": 1100.0,
+        "incl_deg": 49.0,
+        "planes_a": 8,
+        "per_plane_a": 11,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 176,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.983160818537552,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9905223578196624,
+        "p_ge6": 0.7877237889757787,
+        "pdop_median": 3.1510876048040624,
+        "pdop_p95": 21.35674447251572,
+        "ddop_median": 596.4362920705292,
+        "ddop_p95": 2516.444038109867,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.03404626991292,
+      "pareto": true
+    },
+    {
+      "label": "53x208/16/4+87x72/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 9
+      },
+      "n_sats": 280,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 13.325007642973258,
+        "min_visible": 6,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.6119621245880116,
+        "pdop_p95": 2.369421248095143,
+        "ddop_median": 412.72340881832037,
+        "ddop_p95": 678.6912629326347,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": true
+    },
+    {
+      "label": "47x126/9/4+87x48/4@1200km",
+      "design": {
+        "altitude_km": 1200.0,
+        "incl_deg": 47.0,
+        "planes_a": 9,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 174,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.591821023253682,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9919670311419085,
+        "p_ge6": 0.8627389233712184,
+        "pdop_median": 2.5711773146675267,
+        "pdop_p95": 7.324356173407828,
+        "ddop_median": 542.9769837274229,
+        "ddop_p95": 1394.2443302634142,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.515678449542065,
+      "pareto": true
+    },
+    {
+      "label": "47x208/16/7+87x60/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 47.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 7,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 268,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.451902232649376,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9952725789095416,
+        "p_ge6": 0.8961822222845433,
+        "pdop_median": 2.557467461366849,
+        "pdop_p95": 12.216469957145106,
+        "ddop_median": 592.1449431695511,
+        "ddop_p95": 2099.901792919431,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": false
+    },
+    {
+      "label": "54x224/16/4+87x72/8@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 54.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 9
+      },
+      "n_sats": 296,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.322901556009102,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9725817817555251,
+        "pdop_median": 2.1325909711622373,
+        "pdop_p95": 4.975442630026827,
+        "ddop_median": 449.4119615523501,
+        "ddop_p95": 933.4925099751197,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": false
+    },
+    {
+      "label": "51x126/14/0+87x88/8@1200km",
+      "design": {
+        "altitude_km": 1200.0,
+        "incl_deg": 51.0,
+        "planes_a": 14,
+        "per_plane_a": 9,
+        "phasing_a": 0,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 214,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.342789129739996,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9999522701080971,
+        "p_ge6": 0.9850753810076868,
+        "pdop_median": 2.082750388491204,
+        "pdop_p95": 4.36738558338005,
+        "ddop_median": 455.6048115344443,
+        "ddop_p95": 748.7555502382804,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.515678449542065,
+      "pareto": true
+    },
+    {
+      "label": "46x210/15/1+87x96/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 46.0,
+        "planes_a": 15,
+        "per_plane_a": 14,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 306,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 13.955192318040382,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.5777506918125994,
+        "pdop_p95": 2.282072479609102,
+        "ddop_median": 363.6733466114369,
+        "ddop_p95": 548.0100850537489,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "48x112/8/2+87x96/8@1150km",
+      "design": {
+        "altitude_km": 1150.0,
+        "incl_deg": 48.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 208,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.666773015909568,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9994760170664343,
+        "p_ge6": 0.9596657101160048,
+        "pdop_median": 2.287868781788582,
+        "pdop_p95": 5.8390532975377765,
+        "ddop_median": 458.9714686318613,
+        "ddop_p95": 867.7400984733905,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.769023807237431,
+      "pareto": true
+    },
+    {
+      "label": "53x224/16/3+87x40/4@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 3,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 264,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.331294926332461,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9935408297987245,
+        "p_ge6": 0.8623925744788207,
+        "pdop_median": 2.3236264521364642,
+        "pdop_p95": 11.288179975590323,
+        "ddop_median": 475.5034983855184,
+        "ddop_p95": 1287.4268965380047,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": false
+    },
+    {
+      "label": "48x112/8/4+87x96/8@1150km",
+      "design": {
+        "altitude_km": 1150.0,
+        "incl_deg": 48.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 208,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.670464339027449,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9997374855945333,
+        "p_ge6": 0.9650741450869906,
+        "pdop_median": 2.3146878695489606,
+        "pdop_p95": 6.470080163773451,
+        "ddop_median": 474.06900074149695,
+        "ddop_p95": 1047.6848986063399,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.769023807237431,
+      "pareto": true
+    },
+    {
+      "label": "51x72/8/2+87x96/8@1150km",
+      "design": {
+        "altitude_km": 1150.0,
+        "incl_deg": 51.0,
+        "planes_a": 8,
+        "per_plane_a": 9,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 168,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.991831796715067,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9904642700032775,
+        "p_ge6": 0.7486187720469688,
+        "pdop_median": 3.0753322796354325,
+        "pdop_p95": 15.537592269079408,
+        "ddop_median": 662.3146070982314,
+        "ddop_p95": 2101.7196126729154,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.769023807237431,
+      "pareto": true
+    },
+    {
+      "label": "53x208/16/4+87x72/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 9
+      },
+      "n_sats": 280,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 12.772388432190473,
+        "min_visible": 5,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9999880675270243,
+        "pdop_median": 1.654017162739527,
+        "pdop_p95": 2.502352866476705,
+        "ddop_median": 413.9933839362737,
+        "ddop_p95": 691.0241005911822,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "45x224/16/0+87x88/8@1150km",
+      "design": {
+        "altitude_km": 1150.0,
+        "incl_deg": 45.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 0,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 312,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 12.962038541706624,
+        "min_visible": 6,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.6525202138563797,
+        "pdop_p95": 2.91872623847227,
+        "ddop_median": 364.90608149277034,
+        "ddop_p95": 560.8513993554708,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.769023807237431,
+      "pareto": true
+    },
+    {
+      "label": "49x99/9/1+87x66/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 49.0,
+        "planes_a": 9,
+        "per_plane_a": 11,
+        "phasing_a": 1,
+        "planes_b": 6,
+        "per_plane_b": 11
+      },
+      "n_sats": 165,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 5.201164109849002,
+        "min_visible": 1,
+        "p_ge1": 1.0,
+        "p_ge2": 0.9986755619693145,
+        "p_ge4": 0.8637325685888673,
+        "p_ge6": 0.44330356910340357,
+        "pdop_median": 5.570487239667902,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 900.178669029872,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966
+    },
+    {
+      "label": "47x112/8/0+87x96/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 47.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 0,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 208,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.904065759605958,
+        "min_visible": 5,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9969765486507214,
+        "pdop_median": 2.048985505815324,
+        "pdop_p95": 4.012012162436443,
+        "ddop_median": 464.4110790873617,
+        "ddop_p95": 752.486236657626,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": true
+    },
+    {
+      "label": "47x210/15/1+87x48/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 15,
+        "per_plane_a": 14,
+        "phasing_a": 1,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 258,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 11.757949412021183,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9822424456743192,
+        "pdop_median": 1.7399657303384204,
+        "pdop_p95": 3.6234395655769034,
+        "ddop_median": 431.5841963485164,
+        "ddop_p95": 832.4211398632382,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "53x224/16/4+87x40/4@1050km",
+      "design": {
+        "altitude_km": 1050.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 264,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.92883852508836,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9996660003288386,
+        "p_ge6": 0.9397633722993016,
+        "pdop_median": 1.9853311029182963,
+        "pdop_p95": 4.753396108356019,
+        "ddop_median": 496.49269828744553,
+        "ddop_p95": 1063.9554026612325,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.311897639390196,
+      "pareto": false
+    },
+    {
+      "label": "47x112/8/2+87x40/4@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 47.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 2,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 152,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.23372710740608,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.994091337858996,
+        "p_ge6": 0.8248015767424822,
+        "pdop_median": 2.6017022363105413,
+        "pdop_p95": 12.770612137709993,
+        "ddop_median": 608.6170527488383,
+        "ddop_p95": 1889.6362465380687,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": true
+    },
+    {
+      "label": "53x176/16/5+87x80/8@1100km",
+      "design": {
+        "altitude_km": 1100.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 11,
+        "phasing_a": 5,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 256,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 10.143773247566072,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9935275858681326,
+        "pdop_median": 1.9826474988519784,
+        "pdop_p95": 3.678097185033066,
+        "ddop_median": 428.5444628709599,
+        "ddop_p95": 794.9918307214015,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.03404626991292,
+      "pareto": true
+    },
+    {
+      "label": "46x224/16/4+87x40/4@1150km",
+      "design": {
+        "altitude_km": 1150.0,
+        "incl_deg": 46.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 264,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 10.96466831157289,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9945336823853983,
+        "p_ge6": 0.9226806049419676,
+        "pdop_median": 2.0171869708341137,
+        "pdop_p95": 6.7507591573572325,
+        "ddop_median": 533.8772308797011,
+        "ddop_p95": 1293.6034558124063,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.769023807237431,
+      "pareto": false
+    },
+    {
+      "label": "46x112/8/4+87x80/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 46.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 192,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.76449570403265,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9860698714272874,
+        "pdop_median": 2.2844044533376335,
+        "pdop_p95": 5.139719079523789,
+        "ddop_median": 518.678416058959,
+        "ddop_p95": 985.5459033962919,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "53x182/14/4+87x60/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 14,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 242,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.638451748276783,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9979613274650554,
+        "p_ge6": 0.8506839656218184,
+        "pdop_median": 2.862985842738396,
+        "pdop_p95": 7.763912556912079,
+        "ddop_median": 569.272816762841,
+        "ddop_p95": 1962.0627238505392,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": true
+    },
+    {
+      "label": "49x208/16/7+87x66/6@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 49.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 7,
+        "planes_b": 6,
+        "per_plane_b": 11
+      },
+      "n_sats": 274,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.624314025558377,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9988780939078804,
+        "p_ge6": 0.9203349139988662,
+        "pdop_median": 2.560540598904065,
+        "pdop_p95": 8.329699409833465,
+        "ddop_median": 565.3047398804497,
+        "ddop_p95": 1524.8268967804083,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": false
+    },
+    {
+      "label": "48x208/16/4+87x96/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 48.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 304,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 14.468123444337317,
+        "min_visible": 8,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.5285283388965547,
+        "pdop_p95": 2.2459529682666695,
+        "ddop_median": 379.5220236787969,
+        "ddop_p95": 596.2755738770467,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": true
+    },
+    {
+      "label": "47x126/9/4+87x40/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 9,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 166,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.5679105365791655,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9948800988352792,
+        "p_ge6": 0.8587237930556593,
+        "pdop_median": 2.509776556102661,
+        "pdop_p95": 7.935313834798427,
+        "ddop_median": 577.1554865871228,
+        "ddop_p95": 1429.9547501915451,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "53x99/9/0+87x80/8@1100km",
+      "design": {
+        "altitude_km": 1100.0,
+        "incl_deg": 53.0,
+        "planes_a": 9,
+        "per_plane_a": 11,
+        "phasing_a": 0,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 179,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.0945612159556095,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.987291260846188,
+        "p_ge6": 0.7820240414669447,
+        "pdop_median": 2.8312818231906354,
+        "pdop_p95": 12.893019471041086,
+        "ddop_median": 616.898696759146,
+        "ddop_p95": 2117.3324623600415,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.03404626991292
+    },
+    {
+      "label": "53x112/8/2+87x80/8@1150km",
+      "design": {
+        "altitude_km": 1150.0,
+        "incl_deg": 53.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 192,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.995420715620108,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9969441583461487,
+        "p_ge6": 0.8918390723876621,
+        "pdop_median": 2.5260925352326913,
+        "pdop_p95": 8.205289606405547,
+        "ddop_median": 523.3961587515796,
+        "ddop_p95": 1362.525971214449,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.769023807237431,
+      "pareto": true
+    },
+    {
+      "label": "59x182/14/1+87x60/6@1050km",
+      "design": {
+        "altitude_km": 1050.0,
+        "incl_deg": 59.0,
+        "planes_a": 14,
+        "per_plane_a": 13,
+        "phasing_a": 1,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 242,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.10939408523713,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9966444834956755,
+        "p_ge6": 0.9309369990082411,
+        "pdop_median": 2.236743310513208,
+        "pdop_p95": 7.160651948780525,
+        "ddop_median": 462.76860958112354,
+        "ddop_p95": 1002.28890861107,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.311897639390196,
+      "pareto": false
+    },
+    {
+      "label": "53x224/16/4+87x96/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 320,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 14.601422788578521,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.5226328932456656,
+        "pdop_p95": 2.2601205064405328,
+        "ddop_median": 376.4474005274086,
+        "ddop_p95": 608.916720362147,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "52x72/8/2+87x80/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 52.0,
+        "planes_a": 8,
+        "per_plane_a": 9,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 152,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.256758661012011,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9965154208038174,
+        "p_ge6": 0.7930831991395901,
+        "pdop_median": 2.85329473090463,
+        "pdop_p95": 9.631577092965346,
+        "ddop_median": 721.7781029894343,
+        "ddop_p95": 2192.1886631981542,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": true
+    },
+    {
+      "label": "60x112/8/1+87x36/6@1050km",
+      "design": {
+        "altitude_km": 1050.0,
+        "incl_deg": 60.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 1,
+        "planes_b": 6,
+        "per_plane_b": 6
+      },
+      "n_sats": 148,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 5.577127861937584,
+        "min_visible": 1,
+        "p_ge1": 1.0,
+        "p_ge2": 0.9998329453783394,
+        "p_ge4": 0.8711738025228063,
+        "p_ge6": 0.46240514365789664,
+        "pdop_median": 4.31057115069804,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 873.9411026484488,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.311897639390196
+    },
+    {
+      "label": "53x176/16/5+87x80/8@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 11,
+        "phasing_a": 5,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 256,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.084330241004912,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9987688092902091,
+        "p_ge6": 0.919124427006964,
+        "pdop_median": 2.4714294705682485,
+        "pdop_p95": 7.243521774227886,
+        "ddop_median": 451.8430099835198,
+        "ddop_p95": 1195.8170681989307,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": true
+    },
+    {
+      "label": "48x144/16/4+87x96/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 48.0,
+        "planes_a": 16,
+        "per_plane_a": 9,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 240,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 11.42945631869887,
+        "min_visible": 6,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.727933171902287,
+        "pdop_p95": 2.6308118996223615,
+        "ddop_median": 410.3377007286834,
+        "ddop_p95": 551.9697651649399,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": true
+    },
+    {
+      "label": "53x104/8/4+87x60/6@1050km",
+      "design": {
+        "altitude_km": 1050.0,
+        "incl_deg": 53.0,
+        "planes_a": 8,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 164,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.170735096111457,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9268542793011508,
+        "p_ge6": 0.677265074005539,
+        "pdop_median": 3.195370481586411,
+        "pdop_p95": 1000000000.0,
+        "ddop_median": 599.4683767033637,
+        "ddop_p95": 1000000000.0,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.311897639390196
+    },
+    {
+      "label": "53x176/16/5+87x88/8@900km",
+      "design": {
+        "altitude_km": 900.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 11,
+        "phasing_a": 5,
+        "planes_b": 8,
+        "per_plane_b": 11
+      },
+      "n_sats": 264,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 8.33824320890219,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9990516573731552,
+        "p_ge6": 0.9313239604488951,
+        "pdop_median": 2.377248459336668,
+        "pdop_p95": 6.508665762205138,
+        "ddop_median": 432.23733928455084,
+        "ddop_p95": 1119.6900164007873,
+        "gap_max_s": null
+      },
+      "link_margin_db": 17.236831593679966,
+      "pareto": true
+    },
+    {
+      "label": "46x72/8/1+87x96/8@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 46.0,
+        "planes_a": 8,
+        "per_plane_a": 9,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 168,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.675042162580301,
+        "min_visible": 3,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9993098775874703,
+        "p_ge6": 0.888397298155775,
+        "pdop_median": 2.8859055040696777,
+        "pdop_p95": 9.045040390008637,
+        "ddop_median": 629.3616262190925,
+        "ddop_p95": 1549.6486994918805,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "47x88/8/1+87x80/8@1100km",
+      "design": {
+        "altitude_km": 1100.0,
+        "incl_deg": 47.0,
+        "planes_a": 8,
+        "per_plane_a": 11,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 10
+      },
+      "n_sats": 168,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.656999102726966,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9860551274958356,
+        "p_ge6": 0.7740816643844164,
+        "pdop_median": 3.2786910267166447,
+        "pdop_p95": 20.81691278615533,
+        "ddop_median": 663.0717921474065,
+        "ddop_p95": 2469.8835557578736,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.03404626991292
+    },
+    {
+      "label": "48x208/16/4+87x72/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 48.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 9
+      },
+      "n_sats": 280,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 13.322202905198251,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.6043922567053532,
+        "pdop_p95": 2.480402057105775,
+        "ddop_median": 431.72886666953366,
+        "ddop_p95": 683.8551665161775,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "46x208/16/1+87x72/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 46.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 1,
+        "planes_b": 8,
+        "per_plane_b": 9
+      },
+      "n_sats": 280,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 13.337053143339242,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.590550915495465,
+        "pdop_p95": 2.7150009393366417,
+        "ddop_median": 402.1542019172756,
+        "ddop_p95": 594.6595174641828,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "51x182/14/4+87x72/6@1050km",
+      "design": {
+        "altitude_km": 1050.0,
+        "incl_deg": 51.0,
+        "planes_a": 14,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 6,
+        "per_plane_b": 12
+      },
+      "n_sats": 254,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 9.543840069851733,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9654982013830589,
+        "pdop_median": 2.2711760787212825,
+        "pdop_p95": 4.327548328817078,
+        "ddop_median": 486.23904537317395,
+        "ddop_p95": 1254.841545403207,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.311897639390196,
+      "pareto": true
+    },
+    {
+      "label": "47x196/14/4+87x48/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 14,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 12
+      },
+      "n_sats": 244,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 11.120097106294597,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9812185080846474,
+        "pdop_median": 2.01671667717033,
+        "pdop_p95": 4.404395884607995,
+        "ddop_median": 540.9505630146342,
+        "ddop_p95": 1614.8294251772966,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": false
+    },
+    {
+      "label": "53x208/16/7+87x60/6@1100km",
+      "design": {
+        "altitude_km": 1100.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 7,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 268,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 10.619744245769803,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.9898270455488076,
+        "pdop_median": 2.1034009951094523,
+        "pdop_p95": 3.8213611200243713,
+        "ddop_median": 513.5062023539864,
+        "ddop_p95": 1156.2902263907915,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.03404626991292,
+      "pareto": false
+    },
+    {
+      "label": "49x208/16/7+87x60/6@1100km",
+      "design": {
+        "altitude_km": 1100.0,
+        "incl_deg": 49.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 7,
+        "planes_b": 6,
+        "per_plane_b": 10
+      },
+      "n_sats": 268,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 10.633750329951829,
+        "min_visible": 4,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 0.995678434779641,
+        "pdop_median": 2.0952445463271863,
+        "pdop_p95": 4.140433311128923,
+        "ddop_median": 531.4243581731463,
+        "ddop_p95": 1252.149168623823,
+        "gap_max_s": null
+      },
+      "link_margin_db": 16.03404626991292,
+      "pareto": true
+    },
+    {
+      "label": "51x224/16/2+87x96/8@1200km",
+      "design": {
+        "altitude_km": 1200.0,
+        "incl_deg": 51.0,
+        "planes_a": 16,
+        "per_plane_a": 14,
+        "phasing_a": 2,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 320,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 13.96244336802541,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.6058467866844741,
+        "pdop_p95": 2.3660861984735866,
+        "ddop_median": 363.2882149017127,
+        "ddop_p95": 545.122911924185,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.515678449542065,
+      "pareto": true
+    },
+    {
+      "label": "48x112/8/4+87x44/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 48.0,
+        "planes_a": 8,
+        "per_plane_a": 14,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 11
+      },
+      "n_sats": 156,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 7.117584886439501,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9909650270080105,
+        "p_ge6": 0.7987408447694118,
+        "pdop_median": 2.7457233280836455,
+        "pdop_p95": 24.961483099308214,
+        "ddop_median": 628.3999166605518,
+        "ddop_p95": 3950.9767385092623,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206,
+      "pareto": true
+    },
+    {
+      "label": "53x208/16/4+87x96/8@1300km",
+      "design": {
+        "altitude_km": 1300.0,
+        "incl_deg": 53.0,
+        "planes_a": 16,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 8,
+        "per_plane_b": 12
+      },
+      "n_sats": 304,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 14.47092818211232,
+        "min_visible": 7,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 1.0,
+        "p_ge6": 1.0,
+        "pdop_median": 1.5357086310306656,
+        "pdop_p95": 2.2607985469866847,
+        "ddop_median": 369.1664215294395,
+        "ddop_p95": 614.2556028484028,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.040122943119002,
+      "pareto": false
+    },
+    {
+      "label": "47x104/8/4+87x40/4@1250km",
+      "design": {
+        "altitude_km": 1250.0,
+        "incl_deg": 47.0,
+        "planes_a": 8,
+        "per_plane_a": 13,
+        "phasing_a": 4,
+        "planes_b": 4,
+        "per_plane_b": 10
+      },
+      "n_sats": 144,
+      "global": {
+        "mask_deg": 10.0,
+        "lat_limit_deg": null,
+        "mean_visible": 6.565658004049664,
+        "min_visible": 2,
+        "p_ge1": 1.0,
+        "p_ge2": 1.0,
+        "p_ge4": 0.9747082702045653,
+        "p_ge6": 0.714182651843868,
+        "pdop_median": 2.9080190174302736,
+        "pdop_p95": 15.204744973361008,
+        "ddop_median": 661.5599729637532,
+        "ddop_p95": 3316.603572963851,
+        "gap_max_s": null
+      },
+      "link_margin_db": 15.273005376430206
+    }
+  ]
+}

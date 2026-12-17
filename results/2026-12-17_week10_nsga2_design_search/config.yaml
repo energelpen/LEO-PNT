@@ -1,0 +1,4 @@
+command: leo-pnt trade-opt
+pop: 20
+gens: 8
+seed: 1
