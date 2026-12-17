@@ -1,0 +1,40 @@
+# GNSS L1 (GPS L1 C/A, Galileo E1) RHCP patch, openEMS. SIMULATED.
+# Start: the Iridium design scaled by 1621.25/1575.42 (same substrate); the first openEMS pass met the targets.
+name: openems_patch_gnss_l1
+type: openems_patch
+polarization: RHCP
+substrate:
+  name: Rogers RO4003C
+  copper_um: 35
+params:
+  f0_hz: 1575420000.0
+  fc_hz: 400000000.0
+  sweep_hz:
+  - 1450000000.0
+  - 1700000000.0
+  - 501
+  band_hz:
+  - 1574420000.0
+  - 1576420000.0
+  farfield_hz:
+  - 1574420000.0
+  - 1575420000.0
+  - 1576420000.0
+  side_mm: 49.6
+  trunc_mm: 3.6
+  feed_mm: 12.35
+  h_mm: 1.524
+  eps_r: 3.38
+  tan_d: 0.0027
+  ground_mm: 72.0
+  truncate_diagonal: anti
+  cells_per_wavelength: 30
+  substrate_cells: 4
+  max_timesteps: 400000
+  staircase_steps: 4
+  end_criteria: 1.0e-05
+sources:
+- title: openEMS Simple_Patch_Antenna tutorial (v0.37) - modelling approach
+- title: Rogers RO4003C datasheet - Dk 3.38 +/- 0.05 (process), Df 0.0027
+build:
+  results: 2026-12-17_week10_patch_gnss_l1_nominal
