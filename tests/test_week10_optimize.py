@@ -32,3 +32,12 @@ def test_nsga2_runs_and_returns_pareto() -> None:
     assert m["n_evaluated"] >= 6
     for d in m["evaluated"]:
         assert d["n_sats"] == Design(**d["design"]).n_sats
+
+
+def test_verify_includes_baseline() -> None:
+    from leo_pnt.analysis.optimize import verify
+
+    cfg = dataclasses.replace(TradeConfig(), final_grid_deg=30.0, final_days=1 / 24, final_step_s=1800.0)
+    m = verify({"evaluated": []}, cfg, log=lambda *_: None)
+    assert m["baseline"] in m["designs"]
+    assert m["designs"][m["baseline"]]["n_sats"] == 216

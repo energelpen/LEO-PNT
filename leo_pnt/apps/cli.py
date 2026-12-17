@@ -1130,3 +1130,35 @@ def trade_opt_cmd(
         d = run_dir(save, root / "results")
         write_run(d, "SIMULATED", {"command": "leo-pnt trade-opt", "pop": pop, "gens": gens, "seed": seed}, m)
         typer.echo(f"saved -> {d}")
+
+
+@app.command("trade-opt-verify")
+def trade_opt_verify_cmd(
+    search: Path = typer.Option(..., help="results/<run>/metrics.json of a trade-opt run"),
+    days: float = typer.Option(3.0),
+    max_sats: int = typer.Option(216),
+    save: str | None = typer.Option(None),
+    root: Path = typer.Option(Path(".")),
+) -> None:
+    """Re-evaluate NSGA-II winners and the Week 9 baseline on the finer grid over several days."""
+    import dataclasses
+    import json
+
+    from leo_pnt.analysis.optimize import verify
+    from leo_pnt.analysis.trade_study import TradeConfig
+    from leo_pnt.apps.results import run_dir, write_run
+
+    s = json.loads(search.read_text(encoding="utf-8"))
+    cfg = dataclasses.replace(TradeConfig(), final_days=days)
+    m = verify(s, cfg, max_sats=max_sats, log=typer.echo)
+    for lab, d in sorted(m["designs"].items(), key=lambda kv: kv[1]["n_sats"]):
+        g = d["global"]
+        typer.echo(
+            f"{lab}: N={d['n_sats']} >=4 {g['p_ge4']:.4f} >=6 {g['p_ge6']:.4f} PDOP95 {g['pdop_p95']:.2f}"
+        )
+    if save:
+        out = run_dir(save, root / "results")
+        write_run(
+            out, "SIMULATED", {"command": "leo-pnt trade-opt-verify", "search": str(search), "days": days}, m
+        )
+        typer.echo(f"saved -> {out}")

@@ -189,3 +189,31 @@ def run_nsga2(
         "final_population_front": final,
         "evaluated": evaluated,
     }
+
+
+def verify(
+    search: dict[str, Any], cfg: TradeConfig, max_sats: int = 216, min_ge6: float = 0.99, log: Any = print
+) -> dict[str, Any]:
+    """Re-evaluate the screening winners (and the Week 9 baseline) on the finer, longer grid."""
+    cands = [
+        m
+        for m in search["evaluated"]
+        if m.get("pareto") and m["n_sats"] <= max_sats and m["global"]["p_ge6"] >= min_ge6
+    ]
+    designs = {m["label"]: Design(**m["design"]) for m in cands}
+    base = Design(1200.0, 55.0, 12, 14, 1, 6, 8)  # Week 9 baseline 55:168/12/1 + 87:48/6
+    designs.setdefault(base.label, base)
+    grid = Grid.build(cfg.final_grid_deg)
+    ug = UtcGrid.build(TimeTag.from_iso(EPOCH), cfg.final_days * 86400.0, cfg.final_step_s)
+    out = {}
+    for lab, d in designs.items():
+        log(f"verify {lab}")
+        out[lab] = evaluate(d, grid, ug, cfg)
+    return {
+        "grid_deg": cfg.final_grid_deg,
+        "days": cfg.final_days,
+        "step_s": cfg.final_step_s,
+        "baseline": base.label,
+        "selection": {"max_sats": max_sats, "min_p_ge6_screening": min_ge6},
+        "designs": out,
+    }
